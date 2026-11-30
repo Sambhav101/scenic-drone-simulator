@@ -39,7 +39,7 @@ We implement the scenario in Webots with a walking person and fly a baseline con
 scenes: 16 satisfy the specification. The person is hidden for more than 5\,s in 10 runs, the drone falls
 more than 15\,m behind in 9, and it comes within 0.5\,m of a wall in 6, hitting it in 5. All six near-collisions happen
 after the switch to the search mode, when the drone's target jumps and its momentum carries it into the
-wall: the gap between plan and dynamics that reachability analysis is meant to expose. Controller repair,
+wall: the gap between plan and dynamics that reachability analysis is meant to expose. A second scenario, a narrow road with tight corners, gave no failure in 10 scenes. Controller repair,
 guided search and hybrid zonotope reachability are planned for the final report.
 \end{abstract}
 
@@ -233,6 +233,14 @@ The baseline's Reacquire has no model of where the person went.
 \paragraph{Lag.} Three runs fail only by falling behind, by 0.8--1.7\,m. Even in passing runs the drone
 stays 8.7\,m from the person on average, against its 6\,m target, so it is slightly too slow to keep up.
 
+\paragraph{A narrow road.} A second scenario targets occlusion directly. Scenic places two parallel
+buildings 4--7\,m apart, the second positioned relative to the first, and keeps two more buildings at least
+32\,m away. The person walks through the road and then turns three corners of one of the two buildings,
+1.0--1.5\,m from its walls. In 10 sampled scenes (seeds 5000--5009) the baseline satisfies $\varphi$
+every time: the person is hidden for at most 4.0\,s, under the 5\,s limit, and the drone never comes
+closer than 1.49\,m to a wall. Random sampling finds no failure in this setting; whether one exists near the
+limits of road width, walking speed and corner distance is a question for the guided search below.
+
 \section{Planned Evaluation and Status}
 \label{sec:plan}
 
@@ -240,7 +248,8 @@ stays 8.7\,m from the person on average, against its 6\,m target, so it is sligh
 will limit how far the target may jump at a mode switch and brake before turning, predict the person's
 path from their walking direction, and close the distance faster. We will re-fly the same 30 scenes
 plus 30 new ones so that the fix is not judged only on the scenes used to design it. A robustness-guided search over walks, speed and
-building count, as in S-TaLiRo~\cite{annapureddy2011} and VerifAI~\cite{fremont2020}, will be compared
+building count (and, in the narrow road, road width and corner distance), as in
+S-TaLiRo~\cite{annapureddy2011} and VerifAI~\cite{fremont2020}, will be compared
 with random sampling; we expect failures near mode switches, such as two corners close together.
 
 \paragraph{Hybrid reachability.} For one building corner, then one or two full walks, we fit $A$, $B$
@@ -264,6 +273,7 @@ Vacuum replication and comparison & Done & Section~\ref{sec:vacuum} \\
 Drone simulation infrastructure & Done & Person, visibility, control, logging \\
 Scenario, controller, specification & Done & Section~\ref{sec:drone} \\
 Baseline falsification: failures in 30 scenes & Done & 14 of 30 fail (Section~\ref{sec:results}) \\
+Narrow-road scenario: failures in 10 scenes & Done & 0 of 10 fail (Section~\ref{sec:results}) \\
 Improved controller: failures in 60 scenes & Not started & \tbd \\
 Guided vs.\ random: flights to first failure & Not started & \tbd \\
 Reachability: proven boxes, baseline / improved & Not started & \tbd \\
