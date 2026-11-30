@@ -91,3 +91,32 @@ def test_no_room_raises():
     settings["max_attempts"] = 5
     with pytest.raises(WalkNotFound):
         generate_walk([wall], (0, 0, 0), 1.0, seed=1, settings=settings)
+
+
+def test_alley_walk_goes_through_the_road_and_round_corners():
+    from shapely.geometry import LineString, Polygon
+    from drone.geometry import footprint_corners
+    from drone.walk import alley_walk
+    yaw = 0.6
+    first = make_box("building_0", (0, 0, 10), (10, 14, 20), yaw)
+    # the second building 5 m to the right of the first (its local +x), same heading
+    offset = 10 / 2 + 5 + 8 / 2
+    second = make_box("building_1", (offset * math.cos(yaw), offset * math.sin(yaw), 15), (8, 12, 30), yaw)
+    drone_start = (-25 * -math.sin(yaw) + 7.5 * math.cos(yaw), -25 * math.cos(yaw) + 7.5 * math.sin(yaw), 0.1)
+    settings = {**default_walk_settings(), "route": "alley"}
+    walk = alley_walk([first, second], drone_start, 1.0, 3, settings)
+    path = LineString(walk.waypoints)
+    road = Polygon(footprint_corners(make_box("road", ((5 + 2.5) * math.cos(yaw), (5 + 2.5) * math.sin(yaw), 0),
+                                              (5, 12, 1), yaw)))
+    assert path.intersects(road)                                        # passes between the buildings
+    for box in (first, second):
+        assert Polygon(footprint_corners(box)).distance(path) >= 1.0 - 1e-9
+    assert len(walk.waypoints) == 5                                     # three tight corners after the road
+
+
+def test_alley_walk_needs_side_by_side_buildings():
+    from drone.walk import WalkNotFound, alley_walk
+    first = make_box("building_0", (0, 0, 10), (10, 14, 20), 0.0)
+    turned = make_box("building_1", (14, 0, 10), (8, 12, 20), 0.3)
+    with pytest.raises(WalkNotFound):
+        alley_walk([first, turned], (0, -30, 0.1), 1.0, 0, {**default_walk_settings(), "route": "alley"})

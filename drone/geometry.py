@@ -29,6 +29,21 @@ def world_to_box_frame(point, box):
     return (local_x, local_y, dz)
 
 
+def box_frame_to_world(local_xy, box):
+    """A ground-plan point (x, y) given in the box's own frame, in world coordinates (inverse of
+    world_to_box_frame in x, y)."""
+    cos_yaw, sin_yaw = math.cos(box["yaw"]), math.sin(box["yaw"])
+    x, y = local_xy
+    return (cos_yaw * x - sin_yaw * y + box["centre"][0], sin_yaw * x + cos_yaw * y + box["centre"][1])
+
+
+def closest_point_on_box(point, box):
+    """The point of the solid box nearest to `point` (the point itself if inside), in world coordinates."""
+    local = world_to_box_frame(point, box)
+    clamped = [min(max(value, -size / 2), size / 2) for value, size in zip(local, box["size"])]
+    return (*box_frame_to_world(clamped[:2], box), box["centre"][2] + clamped[2])
+
+
 def point_to_box_distance(point, box):
     """Exact shortest distance from a point to the surface of a solid box.
 
@@ -62,6 +77,24 @@ def box_corners(box):
     bottom = box["centre"][2] - box["size"][2] / 2
     top = box["centre"][2] + box["size"][2] / 2
     return [(x, y, z) for z in (bottom, top) for x, y in footprint_corners(box)]
+
+
+# DESIGN CHOICE: a Webots contact point counts as "on a box" if it is within 5 cm of it.
+# Contact points on the ground (take-off) are farther than that from any building.
+CONTACT_TOLERANCE_M = 0.05
+
+
+def touched_obstacle(contact_points, boxes, tolerance=CONTACT_TOLERANCE_M):
+    """Name of a box that one of the contact points (x, y, z) lies on (within tolerance), or None.
+
+    Webots reports contact points of the drone and all its parts; points on the
+    ground are far from every building, so only touches on a box count.
+    """
+    for point in contact_points:
+        distance, name = nearest_obstacle(point, boxes)
+        if distance <= tolerance:
+            return name
+    return None
 
 
 def nearest_obstacle(point, boxes):

@@ -174,14 +174,20 @@ def eventually_within(signal, times, window):
     return result
 
 
+# The person-following rule's limits (report Section 4); other code reads them from here.
+TRACKING_SAFE_MARGIN_M = 1 / 2
+TRACKING_MAX_DISTANCE_M = 15
+TRACKING_MAX_HIDDEN_S = 5
+
+
 def tracking_robustness(
     times,
     dist_to_buildings,
     dist_to_person,
     visibility_margin,
-    safe_margin=1 / 2,
-    max_distance=15,
-    max_hidden_s=5,
+    safe_margin=TRACKING_SAFE_MARGIN_M,
+    max_distance=TRACKING_MAX_DISTANCE_M,
+    max_hidden_s=TRACKING_MAX_HIDDEN_S,
 ):
     """G(d_o >= 1/2) and G(d_h <= 15) and G(s <= 0 -> F[0,5] (s > 0)): the person-following rule.
 

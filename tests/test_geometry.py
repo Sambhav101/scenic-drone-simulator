@@ -105,3 +105,20 @@ def test_nearest_obstacle_with_no_boxes():
 
 def test_distance_between_points():
     assert distance_between_points((0, 0, 0), (2, 3, 6)) == pytest.approx(7.0)
+
+
+def test_touched_obstacle_only_counts_points_on_a_box():
+    from drone.geometry import touched_obstacle
+    wall = make_box("building_3", (0, 0, 10), (2, 2, 20))
+    assert touched_obstacle([(1.03, 0, 5)], [wall], 0.05) == "building_3"
+    assert touched_obstacle([(5, 5, 0.0), (1.2, 0, 5)], [wall], 0.05) is None    # ground point; 0.2 m away
+    assert touched_obstacle([], [wall], 0.05) is None
+
+
+def test_closest_point_on_a_turned_box():
+    from drone.geometry import box_frame_to_world, closest_point_on_box, world_to_box_frame
+    box = make_box("b", (10, 0, 5), (4, 2, 10), yaw=math.pi / 2)            # 2 m wide in x, 4 m long in y
+    assert closest_point_on_box((0, 0, 3), box) == pytest.approx((9, 0, 3))
+    assert closest_point_on_box((10, 10, 20), box) == pytest.approx((10, 2, 10))
+    assert closest_point_on_box((10, 0, 5), box) == pytest.approx((10, 0, 5))     # inside: itself
+    assert box_frame_to_world(world_to_box_frame((3.0, -7.0, 0.0), box)[:2], box) == pytest.approx((3, -7))

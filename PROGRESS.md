@@ -49,6 +49,17 @@
   - 3D animations (AeroBench anim3d style): `analysis/anim_tracking_3d.py` ->
     `results/media/tracking_3d_run_NNN.mp4`; fixed view, drone purple, person green.
   - Report now 6 pages (Sam asked for "a little" more than 4); offered cuts to reach 5.
+  - Contact logging added to the tracking log (trace columns nearest_building, contact_points,
+    touching_building; summary first_touch_*). Baseline re-flown with it:
+    `results/tracking/baseline_contacts` = all 30 robustness values identical; Webots contact
+    (a hit) in 5 runs (6, 13, 15, 20, 25); run 14 got to 0.35 m without touching. In the report.
+  - Narrow-road scenario `tracking_alley.scenic` (two parallel buildings 4-7 m apart, walk
+    route "alley" in drone/walk.py: through the road, then tightly round one building's
+    corners). 10 runs (seeds 5000-5009, `results/tracking/alley`): all pass; longest hidden 4.0 s.
+    Not in the report. Random sampling found no failure here: a guided search over road width,
+    speed and corner distance is the obvious next test.
+  - 3D animations: `python -m analysis.anim_tracking_3d [batch] [runs]`; wall approaches shown
+    red with slow motion and an X (no banner, per Sam).
   - Repo: `.gitignore`, `README.md`, `.env.example` written; nothing committed or pushed yet.
   - Video-world runs reproduce baseline robustness exactly; delivery re-flights drift (PROBLEMS D10).
 

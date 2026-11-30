@@ -20,7 +20,8 @@ import math
 import numpy as np
 
 from drone.follow_planner import default_follow_settings
-from drone.geometry import footprint_corners, horizontal_clearance, horizontal_distance, segment_hits_box
+from drone.geometry import (box_frame_to_world, footprint_corners, horizontal_clearance, horizontal_distance,
+                            segment_hits_box, world_to_box_frame)
 
 
 class WalkNotFound(Exception):
@@ -30,6 +31,7 @@ class WalkNotFound(Exception):
 def default_walk_settings():
     follow = default_follow_settings()
     return {
+        "route": "random",          # or "alley" (tracking_alley.scenic): see generate_walk
         "duration_s": 60.0,
         # DESIGN CHOICE (report): at least 1 m from buildings.
         "clearance_m": 1.0,
@@ -134,10 +136,7 @@ def corner_route(box, rng, settings):
     a = min(rng.uniform(*settings["face_run_m"]), u_length)
     b = min(rng.uniform(*settings["face_run_m"]), v_length)
     local = [corner + a * u - c * v, corner - c * u - c * v, corner - c * u + b * v]
-    cos_yaw, sin_yaw = math.cos(box["yaw"]), math.sin(box["yaw"])
-    rotation = np.array([[cos_yaw, -sin_yaw], [sin_yaw, cos_yaw]])
-    centre = np.asarray(box["centre"][:2], dtype=float)
-    return [rotation @ point + centre for point in local]
+    return [np.array(box_frame_to_world(point, box)) for point in local]
 
 
 def random_leg(position, heading, rng, settings):
@@ -180,9 +179,49 @@ def try_walk(boxes, drone_start, speed, rng, settings):
     return waypoints
 
 
+def alley_walk(boxes, drone_start, speed, seed, settings):
+    """Through the narrow road between boxes[0] and boxes[1], then tightly round one of them.
+
+    The two buildings must be parallel and side by side (tracking_alley.scenic places them so).
+    In the first building's frame the road runs along y. The person starts 3 m ahead of the
+    drone on the road's centre line, walks through the road, and loops round the outside of
+    one building (chosen by the seed) at clearance + 0-0.5 m from its walls: round the far
+    corner, down its outer face, round the near corner, back to the road's mouth. Every leg is
+    checked against every building; if one side does not fit the other is tried.
+    """
+    a, b = boxes[0], boxes[1]
+    bx, by, _ = world_to_box_frame(b["centre"], a)
+    if abs(math.remainder(a["yaw"] - b["yaw"], math.pi)) > 1e-6 or abs(by) > 1e-6:
+        raise WalkNotFound("the first two buildings are not side by side")
+    side = math.copysign(1.0, bx)
+    (wa, la), (wb, lb) = a["size"][:2], b["size"][:2]
+    road_x = side * (wa / 2 + (abs(bx) - wa / 2 - wb / 2) / 2)      # centre line of the road
+    rng = np.random.default_rng(seed)
+    c = settings["clearance_m"] + rng.uniform(0.0, 0.5)
+    start_y = world_to_box_frame((*drone_start[:2], 0.0), a)[1] + 3.0
+    far_y = max(la, lb) / 2 + c
+    # (outer x, near end y) of the loop round B or round A
+    loops = [(bx + side * (wb / 2 + c), -lb / 2 - c), (-side * (wa / 2 + c), -la / 2 - c)]
+    if rng.random() < 0.5:
+        loops.reverse()
+    for outer_x, near_y in loops:
+        local = [(road_x, start_y), (road_x, far_y), (outer_x, far_y), (outer_x, near_y), (road_x, near_y)]
+        waypoints = [np.array(box_frame_to_world(point, a)) for point in local]
+        if point_is_free(waypoints[0], boxes, settings) and all(
+                leg_is_free(p, q, boxes, settings) for p, q in zip(waypoints, waypoints[1:])):
+            return Walk(waypoints, speed)
+    raise WalkNotFound(f"no alley walk fits (seed {seed})")
+
+
 def generate_walk(boxes, drone_start, speed, seed, settings=None):
-    """The first walk (attempt 0, 1, ...) that meets all rules. Raises WalkNotFound."""
-    settings = settings or default_walk_settings()
+    """The walk for this scene. Raises WalkNotFound.
+
+    route "random" (default): the first random walk (attempt 0, 1, ...) that meets all rules.
+    route "alley": alley_walk, through the road between the first two buildings.
+    """
+    settings = {**default_walk_settings(), **(settings or {})}     # settings saved before "route" existed
+    if settings["route"] == "alley":
+        return alley_walk(boxes, drone_start, speed, seed, settings)
     for attempt in range(settings["max_attempts"]):
         rng = np.random.default_rng([seed, attempt])
         waypoints = try_walk(boxes, drone_start, speed, rng, settings)

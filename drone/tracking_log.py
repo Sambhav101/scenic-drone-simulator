@@ -11,7 +11,7 @@ import csv
 import math
 
 from drone import tracking_message
-from drone.geometry import nearest_obstacle
+from drone.geometry import nearest_obstacle, touched_obstacle
 from drone.visibility import ShadowSet, line_of_sight
 
 # Pedestrian.proto's root is at hip height (its stock controller uses 1.27 m).
@@ -37,6 +37,9 @@ def trace_columns():
         "drone_sees", "drone_margin",     # line of sight and visibility margin s from the real drone
         "follower_sees", "follower_margin",   # same for the ideal follower (geometry only)
         "message",                        # the text written into the drone's customData
+        "nearest_building",               # name of the building dist_nearest_building is measured to
+        "contact_points",                 # how many contact points Webots reports on the drone this step
+        "touching_building",              # name of a building one of them lies on (empty if none)
     ]
 
 
@@ -60,6 +63,10 @@ class TrackingRecorder:
         self.translation = person_node.getField("translation")
         self.rotation = person_node.getField("rotation")
         self.custom_data = drone_node.getField("customData")
+        # Same contact rule as the delivery log (drone/geometry.py touched_obstacle).
+        drone_node.enableContactPointsTracking(int(supervisor.getBasicTimeStep()), True)
+        self.first_touch = None           # (walk time, building) of the first touch after the walk began
+        self.touch_steps = 0
         self.trace_file = open(trace_path, "w", newline="")
         self.writer = csv.writer(self.trace_file)
         self.writer.writerow(trace_columns())
@@ -106,6 +113,12 @@ class TrackingRecorder:
         follower = (*self.walk.position(t - self.follow_lag_s), self.follow_height)
         follower_sees, follower_margin = self.observe(eye, follower, shadows)
         message = tracking_message.encode(webots_time, t, drone_sees, (x, y), self.run_dir)
+        building_distance, building_name = nearest_obstacle(drone, self.boxes)
+        contacts = [contact.point for contact in self.drone_node.getContactPoints(True)]
+        touching = touched_obstacle(contacts, self.boxes)
+        if touching and walking:
+            self.touch_steps += 1
+            self.first_touch = self.first_touch or (round(t, 3), touching)
         self.custom_data.setSFString(message)
 
         self.writer.writerow([
@@ -113,9 +126,9 @@ class TrackingRecorder:
             f"{x:.4f}", f"{y:.4f}", f"{field[0]:.4f}", f"{field[1]:.4f}",
             f"{node_position[0]:.4f}", f"{node_position[1]:.4f}",
             f"{drone[0]:.4f}", f"{drone[1]:.4f}", f"{drone[2]:.4f}",
-            f"{nearest_obstacle(drone, self.boxes)[0]:.4f}", f"{math.dist(drone[:2], (x, y)):.4f}",
+            f"{building_distance:.4f}", f"{math.dist(drone[:2], (x, y)):.4f}",
             int(drone_sees), f"{drone_margin:.4f}", int(follower_sees), f"{follower_margin:.4f}",
-            message,
+            message, building_name, len(contacts), touching or "",
         ])
         self.steps += 1
         self.last_time = now
@@ -126,4 +139,7 @@ class TrackingRecorder:
 
     def summary(self):
         return {"steps": self.steps, "sim_duration_s": self.last_time, "walk_duration_s": self.walk.duration,
-                "walk_start_s": self.walk_start, "takeoff_timed_out": self.takeoff_timed_out}
+                "walk_start_s": self.walk_start, "takeoff_timed_out": self.takeoff_timed_out,
+                "first_touch_walk_time_s": self.first_touch[0] if self.first_touch else None,
+                "first_touch_building": self.first_touch[1] if self.first_touch else None,
+                "touch_steps": self.touch_steps}

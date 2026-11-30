@@ -62,7 +62,7 @@ def main():
 
     scores = {row["run"]: row for row in read_csv_rows(out_dir / "robustness.csv")}
     settings = animation_settings()
-    fig, draw_frame, rows, run = build_animation(folder, read_json(folder / "scene.json"), scores[RUN], settings)
+    fig, draw_frame, rows, run = build_animation(folder, read_json(folder / "scene.json"), scores[RUN], settings, still=True)
     draw_frame(int(np.searchsorted(run["walk_time"][rows], WALK_TIME_S)))
     fig.savefig(figures / "tracking_moment_3d.png", dpi=plotting.style()["dpi"])
     plotting.plt.close(fig)

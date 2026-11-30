@@ -37,7 +37,7 @@ a hybrid automaton with a hidden-time clock, and we express visibility as a real
 the buildings' shadows, so that one STL specification covers collisions, distance and loss of sight.
 We implement the scenario in Webots with a walking person and fly a baseline controller in 30 sampled
 scenes: 16 satisfy the specification. The person is hidden for more than 5\,s in 10 runs, the drone falls
-more than 15\,m behind in 9, and it comes within 0.5\,m of a wall in 6. All six near-collisions happen
+more than 15\,m behind in 9, and it comes within 0.5\,m of a wall in 6, hitting it in 5. All six near-collisions happen
 after the switch to the search mode, when the drone's target jumps and its momentum carries it into the
 wall: the gap between plan and dynamics that reachability analysis is meant to expose. Controller repair,
 guided search and hybrid zonotope reachability are planned for the final report.
@@ -178,7 +178,7 @@ overlap we use the largest single depth, so the sign of $s$ is exact but its siz
 We flew the baseline in 30 scenes sampled from the scenario (seeds 3000--3029; about 33\,s of
 computing per 60\,s walk). Sixteen satisfy $\varphi$. Table~\ref{tab:baseline} lists the violated parts;
 Figure~\ref{fig:runs} shows three runs from above and Figure~\ref{fig:webots} one moment in Webots and in a 3D view drawn from the logs.
-The person was hidden at some point in 29 of the 30 runs.
+The person was hidden at some point in 29 of the 30 runs. Flying all 30 scenes a second time, with contact logging added, reproduced every robustness value exactly.
 
 \begin{table}[H]
 \centering\small
@@ -211,7 +211,8 @@ orange while a building hides them.}
 \includegraphics[height=5.2cm]{tracking_moment_3d}
 \caption{Run 15 at $t = 48$\,s, one second after the drone lost sight of the person. Left: Webots, from a
 distant camera. Right: the same moment drawn from the logs, with the controller's mode, the hidden-time
-clock $c$ and the signals of $\varphi$; the dashed line of sight is blocked by the building.}
+clock $c$ and the signals of $\varphi$; the building the drone is within 0.5\,m of is red, and the
+dashed line of sight is blocked by it.}
 \label{fig:webots}
 \end{figure}
 
@@ -219,7 +220,8 @@ clock $c$ and the signals of $\varphi$; the dashed line of sight is blocked by t
 0.3--3.6\,s after a switch from Follow to Reacquire, at which the target jumped by 5.7--6.1\,m: from the
 point 6\,m behind the person to the last-seen point $\ell$ at the corner. Still carrying its Follow
 velocity, the drone moved more than $60^\circ$ away from the direction of its new waypoint for
-0.5--1.9\,s and drifted into the wall. In the two runs we traced step by step, the planned leg never came closer to the wall than the
+0.5--1.9\,s and drifted into the wall. In five of the six runs Webots reports a contact point between
+the drone and the building, so the drone hit the wall; in the sixth it came within 0.35\,m. In the two runs we traced step by step, the planned leg never came closer to the wall than the
 drone already was: the plan was safe, but the vehicle did not follow it. The 1.5\,m margin assumes that
 the drone goes where it is told; reachability with a disturbance set $W$ is meant to measure exactly
 this gap.

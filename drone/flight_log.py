@@ -10,7 +10,7 @@ import collections
 import csv
 import math
 
-from drone.geometry import distance_between_points, nearest_obstacle
+from drone.geometry import CONTACT_TOLERANCE_M, distance_between_points, nearest_obstacle, touched_obstacle
 
 
 def trace_columns():
@@ -49,10 +49,7 @@ def default_flight_limits():
         # about 3 s, so it is not stopped by this rule.
         "grounded_height_m": 1.0,
         "grounded_time_s": 10.0,
-        # DESIGN CHOICE: a contact point counts as "on an obstacle" if it is
-        # within 5 cm of that obstacle's box. Contact points on the ground
-        # (take-off) are farther than that from any building, so they do not count.
-        "contact_tolerance_m": 0.05,
+        "contact_tolerance_m": CONTACT_TOLERANCE_M,     # drone/geometry.py
         # DESIGN CHOICE: second, distance-only crash test for comparison:
         # centre closer than 1/6 m (half of the 1/3 m airframe) to an obstacle.
         "airframe_radius_m": 1 / 6,
@@ -98,14 +95,6 @@ class FlightRecorder:
         # time since which the drone has been below the "grounded" height (None = it is above)
         self.low_since = None
 
-    def contact_on_obstacle(self, contact_points):
-        """Return the name of an obstacle one of the contact points lies on, or None."""
-        for contact in contact_points:
-            distance, name = nearest_obstacle(contact.point, self.obstacles)
-            if distance <= self.limits["contact_tolerance_m"]:
-                return name
-        return None
-
     def step(self, simulation):
         """Log one row. Returns True when the flight should end."""
         sim_time = self.supervisor.getTime() - self.start_time
@@ -113,7 +102,8 @@ class FlightRecorder:
         dist_obstacle, obstacle_name = nearest_obstacle(position, self.obstacles)
         dist_goal = distance_between_points(position, self.goal)
         contact_points = self.drone_node.getContactPoints(True)
-        touched_name = self.contact_on_obstacle(contact_points)
+        touched_name = touched_obstacle([contact.point for contact in contact_points], self.obstacles,
+                                        self.limits["contact_tolerance_m"])
 
         self.writer.writerow([
             f"{sim_time:.3f}",

@@ -387,4 +387,6 @@ each other from row 5135. No contact at the split point. The outcome is the same
 `results/drone/recheck_after_video_refactor/` (flights/, repeat_2/, repeat_3/). The tracking runs
 re-flown for the videos (runs 9, 15, 27, three recordings each) gave the baseline robustness to
 4 decimals every time. Cause NOT determined (same candidates as P7). Consequence: compare
-re-flights by outcome and robustness, not by trace bytes.
+re-flights by outcome and robustness, not by trace bytes. Later (same day): all 30 tracking baseline
+runs re-flown with contact logging (`results/tracking/baseline_contacts/`) gave every robustness
+value exactly.

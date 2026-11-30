@@ -6,7 +6,8 @@ import numpy as np
 import pytest
 from shapely.geometry import box as square
 
-from analysis.anim_tracking_3d import clipped_box_faces, hidden_clock, modes_at, quadrotor_faces, travel_headings, view_azimuth
+from analysis.anim_tracking_3d import (animation_settings, clipped_box_faces, frame_plan, hidden_clock, modes_at,
+                                      quadrotor_faces, travel_headings, view_azimuth)
 from analysis.animation import frame_rows
 from tests.helpers import make_box
 
@@ -62,3 +63,18 @@ def test_frame_rows_take_one_row_per_period_and_the_last():
 def test_view_is_from_behind_the_overall_travel():
     assert view_azimuth(np.array([0.0, 5.0, 10.0]), np.array([0.0, 3.0, 0.0])) == pytest.approx(180)   # walks east
     assert view_azimuth(np.array([0.0, 0.0]), np.array([0.0, 10.0])) == pytest.approx(270)            # walks north
+
+
+def test_frame_plan_slows_down_and_holds_around_the_closest_approach():
+    settings = animation_settings()
+    times = np.round(np.arange(0, 20.0001, 0.008), 3)
+    rows, slow = frame_plan(times, settings, focus=10.0)
+    shown = times[rows]
+    focus_frames = np.flatnonzero(np.isclose(shown, 10.0, atol=0.008))
+    assert len(focus_frames) == int(round(settings["hold_closest_s"] * settings["fps"])) + 1
+    assert slow[focus_frames].all() and not slow[0] and not slow[-1]
+    window = (shown >= 8.0) & (shown <= 11.0)
+    assert np.diff(np.unique(shown[window])).max() <= 0.05 + 0.008
+    assert shown[0] == 0 and shown[-1] == 20.0 and (np.diff(shown) >= 0).all()
+    assert len(frame_plan(times, settings)[0]) < len(rows)                 # no focus: no slow part
+

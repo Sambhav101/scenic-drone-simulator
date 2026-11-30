@@ -1,0 +1,13 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_alley.scenic",
+  "params": {
+    "droneController": "follow_controller"
+  },
+  "walk": {
+    "route": "alley"
+  },
+  "base_seed": 5000,
+  "num_runs": 10,
+  "out_dir": "results/tracking/alley"
+}
