@@ -53,9 +53,11 @@
     touching_building; summary first_touch_*). Baseline re-flown with it:
     `results/tracking/baseline_contacts` = all 30 robustness values identical; Webots contact
     (a hit) in 5 runs (6, 13, 15, 20, 25); run 14 got to 0.35 m without touching. In the report.
-  - Narrow-road scenario `tracking_alley.scenic` (two parallel buildings 4-7 m apart, walk
-    route "alley" in drone/walk.py: through the road, then tightly round one building's
-    corners). 10 runs (seeds 5000-5009, `results/tracking/alley`): all pass; longest hidden 4.0 s.
+  - Narrow road is now the "road" layout of `tracking_city.scenic` (one scenario; the walk route
+    follows the layout). `drone/jobs/tracking_baseline.json` has two seed groups: runs 0-29 city
+    (3000-3029), runs 30-39 road (5000-5009). Merged file re-samples all 40 flown scenes exactly;
+    runs 30-39 re-flown through it match the first flights (`results/tracking/alley`, kept as the
+    record) to every robustness digit. Baseline folder: 40 runs, 26 pass.
     In the report as part of ONE baseline (40 scenes, 26 pass; Sam: no separate cases). Why they
     pass (measured at every Follow->Reacquire switch): the new waypoint is nearly straight ahead
     (23 switches, turn <= 33 deg, median 15; never closing on a wall > 0.4 m/s), while 32% of the
@@ -67,6 +69,19 @@
   - Video-world runs reproduce baseline robustness exactly; delivery re-flights drift (PROBLEMS D10).
 
 ## Next
+- **Final graded on (2026-12-15):** (1) clarity + visuals + what we built on vs what is ours;
+  (2) link to CSE 510 hybrid-systems topics; (3) difficulty/novelty/excitement. Plan against it,
+  riskiest first:
+  1. Hybrid reachability for one corner (the core CSE 510 piece, not started, highest risk):
+     fit A, B, W from flights; zonotopes per mode with the hidden clock; check against the hit runs.
+  2. Improved controller aimed at the measured cause (sharp turn at the mode switch, waiting at
+     the last sighting, lag); re-fly the 40 scenes + 40 new; before/after table.
+  3. Guided search vs random (flights to first failure), steering toward large turns at a switch.
+  4. Clarity: explicit "built on" section (Scenic 3, Vin et al. vacuum, Webots Mavic/Pedestrian,
+     STL robustness, S-TaLiRo/VerifAI, zonotopes, AeroBench-style animation) vs ours (visibility
+     margin as shadow distance, follow automaton, falsification pipeline, switch-turn finding);
+     a pipeline diagram; automaton figure with all four implemented modes (climb, wait, follow,
+     reacquire); videos for the presentation.
 - Final deadline **2026-12-15**.
 - Sam: tell the instructor; check the AI-use policy.
 - Group baseline failures (first look done, see above); improved controller; re-fly same 30 + 30 new scenes;

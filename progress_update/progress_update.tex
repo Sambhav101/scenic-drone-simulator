@@ -177,11 +177,11 @@ overlap we use the largest single depth, so the sign of $s$ is exact but its siz
 \section{Baseline Falsification}
 \label{sec:results}
 
-We flew the baseline in 40 scenes: 30 from the scenario above (seeds 3000--3029) and 10 from a variant
-built around a narrow road (seeds 5000--5009). In the variant, Scenic places two parallel buildings
-4--7\,m apart, the second positioned relative to the first, keeps two more buildings at least 32\,m away,
-and the person walks through the road and then turns three corners of one of the two buildings,
-1.0--1.5\,m from its walls. A run takes about 32\,s of computing. Twenty-six runs satisfy $\varphi$;
+We flew the baseline in 40 scenes from one Scenic program with two layouts: 30 with the random city
+above (seeds 3000--3029) and 10 with a narrow road (seeds 5000--5009). In the road layout, Scenic places
+two parallel buildings 4--7\,m apart, the second positioned relative to the first, keeps two more
+buildings at least 32\,m away, and the person walks through the road and then turns three corners of one
+of the two buildings, 1.0--1.5\,m from its walls. A run takes about 32\,s of computing. Twenty-six runs satisfy $\varphi$;
 Table~\ref{tab:baseline} lists the violated parts, Figure~\ref{fig:runs} shows three runs from above
 and Figure~\ref{fig:webots} one moment in Webots and in a 3D view drawn from the logs. The person was
 hidden at some point in 39 of the 40 runs. Flying the first 30 scenes a second time, with contact logging

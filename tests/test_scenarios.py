@@ -16,7 +16,8 @@ from drone.walk import default_walk_settings, generate_walk
 
 @pytest.fixture(scope="module")
 def alley_scenes():
-    scenario = scenic.scenarioFromFile(str(Path(__file__).resolve().parents[1] / "tracking_alley.scenic"))
+    scenario = scenic.scenarioFromFile(str(Path(__file__).resolve().parents[1] / "tracking_city.scenic"),
+                                       params={"layout": "road"})
     scenes = []
     for seed in range(6):
         random.seed(seed)
@@ -52,3 +53,32 @@ def test_alley_walk_exists_and_keeps_clear_of_every_building(alley_scenes):
         assert data["drone_start"]["position"][2] == pytest.approx(0.1, abs=1e-3)
         path = LineString(walk.waypoints)
         assert min(Polygon(footprint_corners(box)).distance(path) for box in data["obstacles"]) >= 1.0 - 1e-9
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize("folder, layout", [("results/tracking/baseline/runs/run_000", "city"),
+                                            ("results/tracking/alley/runs/run_003", "road")])
+def test_merged_scenario_samples_the_flown_scenes_again(folder, layout):
+    # The scenes were flown from the two separate scenario files used before the merge.
+    import json
+    from drone.scene_io import sample_scene
+    saved = json.loads((ROOT / folder / "scene.json").read_text())
+    scenario = scenic.scenarioFromFile(str(ROOT / "tracking_city.scenic"), params={**saved["params"], "layout": layout})
+    scene, _, _ = sample_scene(scenario, saved["seed"], 20000)
+    again = scene_to_dict(scene)
+    assert again["obstacles"] == saved["obstacles"] and again["drone_start"] == saved["drone_start"]
+    assert int(scene.params["walkSeed"]) == saved["walk_seed"]
+
+
+def test_baseline_job_numbers_runs_through_its_groups():
+    import json
+    from drone.tracking_batch import group_job, job_run_count
+    job = json.loads((ROOT / "drone/jobs/tracking_baseline.json").read_text())
+    assert job_run_count(job) == 40
+    seeds = [group_job(job, k)[0]["base_seed"] + group_job(job, k)[1] for k in range(40)]
+    assert seeds == list(range(3000, 3030)) + list(range(5000, 5010))
+    assert group_job(job, 35)[0]["params"]["layout"] == "road"
+    with pytest.raises(IndexError):
+        group_job(job, 40)

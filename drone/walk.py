@@ -31,7 +31,7 @@ class WalkNotFound(Exception):
 def default_walk_settings():
     follow = default_follow_settings()
     return {
-        "route": "random",          # or "alley" (tracking_alley.scenic): see generate_walk
+        "route": "random",          # or "alley" (layout "road" of tracking_city.scenic): see generate_walk
         "duration_s": 60.0,
         # DESIGN CHOICE (report): at least 1 m from buildings.
         "clearance_m": 1.0,
@@ -182,7 +182,8 @@ def try_walk(boxes, drone_start, speed, rng, settings):
 def alley_walk(boxes, drone_start, speed, seed, settings):
     """Through the narrow road between boxes[0] and boxes[1], then tightly round one of them.
 
-    The two buildings must be parallel and side by side (tracking_alley.scenic places them so).
+    The two buildings must be parallel and side by side (layout "road" of tracking_city.scenic
+    places them so).
     In the first building's frame the road runs along y. The person starts 3 m ahead of the
     drone on the road's centre line, walks through the road, and loops round the outside of
     one building (chosen by the seed) at clearance + 0-0.5 m from its walls: round the far

@@ -212,7 +212,8 @@ def figure_lines():
         "- `tracking_3d_baseline_contacts_run_{015,027,009}.mp4` (+ `.gif`) - `analysis/anim_tracking_3d.py`: 3D "
         "animation of three person-following runs from the logs (the baseline re-flown with contact logging), with "
         "mode, hidden-time clock and rule signals (AeroBench anim3d style); closer than 0.5 m to a building: red, slow motion.",
-        "- `tracking_3d_alley_run_001.mp4` (+ `.gif`) - the same for the narrow-road scenario (`tracking_alley.scenic`).",
+        "- `tracking_3d_baseline_run_031.mp4` (+ `.gif`) - the same for baseline run 31, a narrow-road scene "
+        "(layout 'road' of `tracking_city.scenic`).",
         "", "## How to re-run (from the project root, in this order)", "",
         "    ./venv/bin/python -m analysis.score_vacuum      # results/vacuum/robustness.csv",
         "    ./venv/bin/python -m analysis.score_drone       # results/drone/<batch>/robustness.csv",

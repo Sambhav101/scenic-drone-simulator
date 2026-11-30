@@ -1,8 +1,9 @@
 {
   "mode": "tracking",
   "scenario": "tracking_city.scenic",
-  "params": {"numBuildings": 6, "droneController": "follow_controller"},
-  "base_seed": 3000,
-  "num_runs": 30,
+  "groups": [
+    {"num_runs": 30, "base_seed": 3000, "params": {"layout": "city", "numBuildings": 6, "droneController": "follow_controller"}},
+    {"num_runs": 10, "base_seed": 5000, "params": {"layout": "road", "droneController": "follow_controller"}}
+  ],
   "out_dir": "results/tracking/baseline"
 }
