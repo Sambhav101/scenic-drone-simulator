@@ -107,7 +107,9 @@ More videos: Webots footage from a distant camera, `results/tracking/videos/trac
 `vacuum_lib.scenic` (the copy sits elsewhere) and `controllers/scenic_supervisor/scenic_supervisor.py`
 (settings read from `vacuum/sweep_config.json`, resumable, per-episode metadata; each episode runs
 the same steps as the stock file). Added: `run_sweep.py`, `analyze_traces.py`, `sweep_config.json`.
-The scenario, world, protos and C controller source are unchanged.
+The scenario, world, protos and C controller source are unchanged. Scenic is distributed under the
+BSD 3-Clause License; its license text is in `vacuum/LICENSE-Scenic`. The Webots-derived files
+(`protos/Create.proto`, the C controller and its Makefiles) keep their own license headers.
 
 ## Running
 
