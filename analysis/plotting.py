@@ -31,9 +31,8 @@ def style():
         "surface": "#fcfcfb",
         "building": "#c3c2b7",
         # The two moving things of the tracking study, kept apart from the blue/orange
-        # that mean "sees the person" / "person hidden": the person green (the shirt
-        # of the Webots pedestrian), the drone purple.
-        "person": "#1a9a6c",
+        # that mean "sees the target" / "target hidden": the target green, the drone purple.
+        "target": "#1a9a6c",
         "drone": "#7b3fbf",
         # DESIGN CHOICE: 170 dpi, inside the 150-200 range asked for; sharp in
         # a PDF report without making multi-megabyte files.

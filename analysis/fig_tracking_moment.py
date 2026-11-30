@@ -1,4 +1,4 @@
-"""One moment of run 15 (the drone pressed against a wall after the person turned a corner),
+"""One moment of run 15 (the drone pressed against a wall after the target turned a corner),
 as Webots filmed it and as the 3D log animation draws it.
 
 Run from the project root:   ./venv/bin/python -m analysis.fig_tracking_moment
@@ -23,7 +23,7 @@ RUN = "run_015"
 TIME_STEP_S = 0.008         # basicTimeStep of drone/worlds/city*.wbt
 WALK_TIME_S = 48.0          # the closest approach to the wall is at 48.4 s
 # DESIGN CHOICE: crop of the 1996 x 1076 Webots frame that holds the drone, the wall and
-# the person at this moment (chosen by looking at the frame).
+# the target at this moment (chosen by looking at the frame).
 CROP_PX = (380, 120, 1500, 900)
 DRONE_PX, PERSON_PX = (333, 241), (887, 545)     # where they are in the crop (looked up the same way)
 # The pixels above belong to the recording made from this camera place; stop if it changed.
@@ -52,7 +52,7 @@ def main():
     ax.imshow(picture)
     ax.set_axis_off()
     for label, xy, text_xy in (("drone, 0.2 m from the wall", DRONE_PX, (60, 470)),
-                               ("person, around the corner", PERSON_PX, (560, 120))):
+                               ("target, around the corner", PERSON_PX, (560, 120))):
         ax.annotate(label, xy=xy, xytext=text_xy, color="white", fontsize=s["font_size"] + 1,
                     arrowprops={"arrowstyle": "->", "color": "white", "linewidth": 1.5},
                     bbox={"facecolor": s["ink"], "edgecolor": "none", "alpha": 0.7, "pad": 3})

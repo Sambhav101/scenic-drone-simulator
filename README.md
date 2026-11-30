@@ -7,31 +7,31 @@ Webots, and scoring every run with signal temporal logic (STL) robustness.
 
 <p align="center">
   <img src="docs/media/tracking_3d_run_015.gif" width="560"
-       alt="3D animation of baseline run 15: the drone follows a walking person, loses sight at a corner and hits a wall">
+       alt="3D animation of baseline run 15: the drone tracks a moving target, loses sight at a corner and hits a wall">
 </p>
 
-*Baseline run 15, drawn from the logs. The drone (purple) follows the person (green). The text shows
+*Baseline run 15, drawn from the logs. The drone (purple) tracks the moving target (green). The text shows
 the controller's mode, the hidden-time clock c and the three rule signals. The sight line turns dashed
-orange when a building blocks it. After the person turns a corner the drone switches to Reacquire, its
-target jumps sideways, and it slides into the wall: the building and the drone turn red, the video
+orange when a building blocks it. After the target turns a corner the drone switches to Reacquire, its
+setpoint jumps sideways, and it slides into the wall: the building and the drone turn red, the video
 slows to real time, and an X marks the closest point (0.15 m; Webots reports contact).*
 
 ## The project
 
 1. **Replication.** The robot-vacuum falsification study of Vin et al. (*3D environment modeling for
    falsification and beyond with Scenic 3.0*, CAV 2023), re-run with Scenic 3.1.1 and Webots R2025a.
-2. **Extension: a drone that follows a walking person between buildings.** A DJI Mavic 2 Pro must
+2. **Extension: a drone that tracks a moving ground target between buildings.** A DJI Mavic 2 Pro must
    - stay at least 0.5 m from buildings,
-   - stay within 15 m of the person, and
-   - never lose sight of them for more than 5 s:
+   - stay within 15 m of the target, and
+   - never lose sight of it for more than 5 s:
 
    φ = G(d_o ≥ 0.5) ∧ G(d_h ≤ 15) ∧ G(s ≤ 0 → F[0,5] (s > 0)).
 
    Visibility is a real-valued signal *s*: each building casts a "shadow" (the region from which
-   it hides the person), and *s* is the distance from the drone to the nearest shadow, negative
-   inside one. The controller is a **hybrid automaton**: modes Follow (6 m behind the person) and
+   it hides the target), and *s* is the distance from the drone to the nearest shadow, negative
+   inside one. The controller is a **hybrid automaton**: modes Follow (6 m behind the target) and
    Reacquire (fly to the last-seen point), switched by the guards s ≤ 0 / s > 0, with a clock
-   counting the time the person has been hidden.
+   counting the time the target has been hidden.
 
 ### Built on others' work vs. built in this project
 
@@ -39,7 +39,7 @@ slows to real time, and an X marks the closest point (0.15 m; Webots reports con
 |---|---|
 | Scenic 3 and its Webots interface; the Vin et al. vacuum scenario | The replication runs, scoring and statistical comparison with the paper |
 | Scenic's `examples/webots/vacuum` (copied into `vacuum/`) | Sweep driver, trace analysis, scoring; the supervisor rewritten to read its settings from a file (same steps per episode) |
-| Webots R2025a, its Mavic 2 Pro model and stock stabilisation, its Pedestrian model | City and narrow-road scenarios, walk generator, follow controller (planner + position hold) |
+| Webots R2025a, its Mavic 2 Pro model and stock stabilisation, its pedestrian model (used to draw the target) | City and narrow-road scenarios, target path generator, tracking controller (planner + position hold) |
 | STL robustness (Maler & Nickovic; Fainekos & Pappas; Donzé & Maler) | Visibility as a signed distance to building shadows, so occlusion is an STL signal |
 | Falsification tools S-TaLiRo and VerifAI (ideas) | Unattended Webots pipeline: Scenic scene → flight → logs → robustness |
 | Zonotope reachability (Girard) (planned) | The hybrid automaton of the follow controller and its reachability plan |
@@ -62,12 +62,12 @@ and 44% of runs fail with 16 toys, as in the paper; the overall decline here is 
 | Seen (hidden ≤ 5 s) | 10 | hidden 39.0 s |
 
 - **Failures happen at mode switches.** Every safety violation came 0.3–3.6 s after a switch from
-  Follow to Reacquire, when the target jumped 5.7–6.1 m and the drone, still carrying its speed,
+  Follow to Reacquire, when the setpoint jumped 5.7–6.1 m and the drone, still carrying its speed,
   drifted into the wall. The planned path was clear; the vehicle did not follow it.
-- **The turn at the switch decides it.** The narrow-road scenes never fail: there the new target is
+- **The turn at the switch decides it.** The narrow-road scenes never fail: there the new setpoint is
   almost straight ahead (median turn 15°, at most 33°), while 32% of the random-city switches need
   more than 90° (median 84° in the runs that broke the safety rule).
-- **Waiting at the last sighting** loses the person for good (run 9: hidden 39 s).
+- **Waiting at the last sighting** loses the target for good (run 9: hidden 39 s).
 - Flying the first 30 scenes again reproduced every robustness value exactly.
 
 <p align="center">
@@ -80,11 +80,11 @@ More videos: Webots footage from a distant camera, `results/tracking/videos/trac
 
 ## Planned for the final report (due 2026-12-15)
 
-1. **Hybrid reachability** for one building corner, then whole walks: fit a linear model with a
+1. **Hybrid reachability** for one building corner, then whole target paths: fit a linear model with a
    disturbance set from flights, propagate zonotopes per mode with the hidden-time clock, split sets
    at shadow edges, and check the result against the runs that hit a wall.
-2. **Improved controller** aimed at the measured causes: limit the turn and target jump at a mode
-   switch, predict where the person went, close the distance faster. Re-fly the 40 scenes plus 40 new
+2. **Improved controller** aimed at the measured causes: limit the turn and setpoint jump at a mode
+   switch, predict where the target went, close the distance faster. Re-fly the 40 scenes plus 40 new
    ones.
 3. **Guided search vs random sampling** (flights to the first failure), steering toward sharp turns at
    a switch.
@@ -94,7 +94,7 @@ More videos: Webots footage from a distant camera, `results/tracking/videos/trac
 | Path | What it holds |
 |---|---|
 | `tracking_city.scenic` | The tracking scenario (layouts `city` and `road`) |
-| `drone/` | Batch runner, follow planner and controller, flight core, walk generator, visibility margin, logger, video camera, Webots worlds, job files (`drone/jobs/`) |
+| `drone/` | Batch runner, tracking planner and controller, flight core, target path generator, visibility margin, logger, video camera, Webots worlds, job files (`drone/jobs/`) |
 | `vacuum/` | The vacuum replication: Scenic scenario, Webots world, controllers, sweep driver |
 | `stl_robustness.py` | STL robustness for the vacuum and tracking rules |
 | `analysis/` | Scoring, statistics, figures, 3D animations |
@@ -102,6 +102,10 @@ More videos: Webots footage from a distant camera, `results/tracking/videos/trac
 | `tools/` | Unattended Webots runner, frames-to-video |
 | `results/` | Scenes, scores, figures and videos (raw per-step traces are not committed) |
 | `midreport/` | Midterm report (LaTeX source, figures, PDF) |
+
+In the code and logs the moving target is called `person` (for example the trace columns
+`person_x`, `person_y`) and its path a `walk` (`drone/walk.py`), after the Webots pedestrian model
+that draws it.
 
 `vacuum/` is a copy of Scenic v3.1.1's `examples/webots/vacuum`. Changed: the mesh paths in
 `vacuum_lib.scenic` (the copy sits elsewhere) and `controllers/scenic_supervisor/scenic_supervisor.py`

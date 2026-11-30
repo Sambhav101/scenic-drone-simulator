@@ -1,4 +1,4 @@
-"""Animated 3D view of a person-following run, drawn from the logs.
+"""Animated 3D view of a target-tracking run, drawn from the logs.
 
 Run from the project root:   ./venv/bin/python -m analysis.anim_tracking_3d [batch] [run numbers...]
 Reads:  results/tracking/<batch>/runs/run_NNN/{scene.json, trace.csv, controller.csv}, robustness.csv
@@ -9,8 +9,8 @@ In the style of AeroBench's anim3d (github.com/stanleybak/AeroBenchVVPython): th
 window follows the action, the vehicle is a small 3D model with a trail, and text shows
 the time, the controller's mode and the signals. Here the text is the hybrid automaton
 of the report: mode (Follow / Reacquire), hidden-time clock c (limit 5 s) and the three
-signals of the rule (d_o, d_h, s). The line of sight from the drone to the person's eye
-point is solid while they are visible and dashed while a building hides them.
+signals of the rule (d_o, d_h, s). The line of sight from the drone to the target's sight
+point is solid while it is visible and dashed while a building hides it.
 When the drone comes closer than 0.5 m to a building, that building and the drone turn
 red, a red line shows the distance to the wall, and the video slows to real time around
 the closest approach, which stays marked with a red X.
@@ -49,7 +49,7 @@ def animation_settings():
         "view_height_m": 40.0,
         "elevation_deg": 28,
         # DESIGN CHOICE: a fixed view per run (AeroBench's default; its chase view is optional),
-        # looking from behind the person's overall direction of travel (walk start -> end).
+        # looking from behind the target's overall direction of travel (path start -> end).
         # A view that turned with the drone swung round at every corner.
         "trail_s": 12.0,
         "model_scale": 8.0,            # drone drawn 8x life size
@@ -67,7 +67,7 @@ def animation_settings():
 # ---- pure helpers (tested in tests/test_anim_tracking.py) ----
 
 def hidden_clock(times, visible):
-    """c(t): seconds the person has been hidden without a break (0 while visible)."""
+    """c(t): seconds the target has been hidden without a break (0 while visible)."""
     clock = np.zeros(len(times))
     for k in range(1, len(times)):
         clock[k] = 0.0 if visible[k] else clock[k - 1] + (times[k] - times[k - 1])
@@ -201,8 +201,8 @@ def build_animation(folder, scene, score, settings, still=False):
     trail = Line3DCollection([], linewidths=2.2, zorder=20)
     for artist in (ground, buildings, trail):
         ax.add_collection3d(artist, autolim=False)
-    person_trail, = ax.plot([], [], [], color=s["person"], linewidth=1.4, alpha=0.7, zorder=19)
-    person, = ax.plot([], [], [], color=s["person"], linewidth=5, solid_capstyle="round", zorder=25)
+    person_trail, = ax.plot([], [], [], color=s["target"], linewidth=1.4, alpha=0.7, zorder=19)
+    person, = ax.plot([], [], [], color=s["target"], linewidth=5, solid_capstyle="round", zorder=25)
     sight, = ax.plot([], [], [], linewidth=1.4, zorder=24)
     ax.add_collection3d(drone_model, autolim=False)
     wall_line, = ax.plot([], [], [], color=s["fail"], linewidth=2.5, zorder=31)
@@ -219,8 +219,8 @@ def build_animation(folder, scene, score, settings, still=False):
                                    ("clock", 0.98, 0.93, "right"), ("d_o", 0.02, 0.93, "left"),
                                    ("d_h", 0.02, 0.89, "left"), ("s", 0.02, 0.85, "left"))}
     plotting.note(fig, f"Purple: drone, drawn {settings['model_scale']:.0f}x life size, pointing along its travel. "
-                       "Green: person and their walk. Drone trail and sight line blue while it sees the person, "
-                       f"orange while a building hides them. Red: drone and building closer than "
+                       "Green: the moving target and its path. Drone trail and sight line blue while it sees the "
+                       f"target, orange while a building hides it. Red: drone and building closer than "
                        f"{TRACKING_SAFE_MARGIN_M} m (X: closest approach).", s)
     ax.view_init(elev=settings["elevation_deg"], azim=view_azimuth(run["person_x"], run["person_y"]))
 
@@ -277,7 +277,7 @@ def build_animation(folder, scene, score, settings, still=False):
         d_h = run["dist_horizontal_to_person"][row]
         texts["d_o"].set_text(f"to building d_o = {d_o:5.2f} m (>= {TRACKING_SAFE_MARGIN_M})")
         texts["d_o"].set_color(s["fail"] if danger else s["ink"])
-        texts["d_h"].set_text(f"to person   d_h = {d_h:5.1f} m (<= {TRACKING_MAX_DISTANCE_M})")
+        texts["d_h"].set_text(f"to target   d_h = {d_h:5.1f} m (<= {TRACKING_MAX_DISTANCE_M})")
         texts["d_h"].set_color(s["fail"] if d_h > TRACKING_MAX_DISTANCE_M else s["ink"])
         texts["s"].set_text(f"visibility  s   = {run['drone_margin'][row]:5.2f} m")
 

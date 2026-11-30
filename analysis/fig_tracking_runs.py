@@ -1,12 +1,12 @@
-"""Three baseline tracking runs from above: one that passes, one near-crash, one lost person.
+"""Three baseline tracking runs from above: one that passes, one near-crash, one lost target.
 
 Run from the project root:   ./venv/bin/python -m analysis.fig_tracking_runs
 Reads:  results/tracking/baseline/robustness.csv and, for each run in RUNS,
         results/tracking/baseline/runs/run_NNN/{scene.json, trace.csv}
 Writes: results/figures/tracking_runs.png
 
-The drone's path is blue where it sees the person (visibility margin s > 0) and
-orange where a building hides them. Only the walking part of each run is drawn.
+The drone's path is blue where it sees the target (visibility margin s > 0) and
+orange where a building hides it. Only the part after the target starts moving is drawn.
 """
 
 import numpy as np
@@ -19,7 +19,7 @@ from analysis.fig_city_maps import draw_city
 from drone.scene_io import read_json
 
 # (run number, what it shows, the parts of the rule it must violate for that caption to be true)
-RUNS = ((27, "passes", "none"), (15, "slides into a wall", "safety+seen"), (9, "loses the person", "near+seen"))
+RUNS = ((27, "passes", "none"), (15, "slides into a wall", "safety+seen"), (9, "loses the target", "near+seen"))
 
 
 def draw_run(ax, folder, score, story, s):
@@ -31,8 +31,8 @@ def draw_run(ax, folder, score, story, s):
     d_o = column(rows, "dist_nearest_building")
 
     draw_city(ax, scene, s)
-    ax.plot(person[:, 0], person[:, 1], color=s["ink"], linewidth=1.2, label="person", zorder=4)
-    ax.plot(*person[0], "o", color=s["ink"], markersize=4, zorder=5)
+    ax.plot(person[:, 0], person[:, 1], color=s["target"], linewidth=1.4, label="target", zorder=4)
+    ax.plot(*person[0], "o", color=s["target"], markersize=4, zorder=5)
     segments = np.stack([drone[:-1], drone[1:]], axis=1)
     colours = [s["ok"] if seen else s["fail"] for seen in sees[1:]]
     ax.add_collection(LineCollection(segments, colors=colours, linewidths=2, zorder=4))
@@ -67,8 +67,8 @@ def main():
             raise ValueError(f"{name} now fails {scores[name]['failed_parts']!r}, caption expects {failed_parts!r}")
         draw_run(ax, out_dir / "runs" / name, scores[name], story, s)
     axes[0].set_ylabel("y (north) [m]")
-    plotting.note(fig, "Black: person (dot = start). Drone path blue while it sees the person, "
-                       "orange while a building hides them (square = start). Numbers: building heights.", s)
+    plotting.note(fig, "Green: target path (dot = start). Drone path blue while it sees the target, "
+                       "orange while a building hides it (square = start). Numbers: building heights.", s)
     print(plotting.save(fig, config, "tracking_runs.png", s, bottom_space=0.05))
 
 
