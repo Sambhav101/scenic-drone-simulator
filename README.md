@@ -33,9 +33,9 @@ slows to real time, and an X marks the closest point (0.15 m; Webots reports con
    Reacquire (fly to the last-seen point), switched by the guards s ≤ 0 / s > 0, with a clock
    counting the time the person has been hidden.
 
-### What we build on, and what is ours
+### Built on others' work vs. built in this project
 
-| Built on (others' work) | Ours |
+| Built on (others' work) | This project |
 |---|---|
 | Scenic 3 and its Webots interface; the Vin et al. vacuum scenario | The replication runs, scoring and statistical comparison with the paper |
 | Scenic's `examples/webots/vacuum` (copied into `vacuum/`) | Sweep driver, trace analysis, scoring; the supervisor rewritten to read its settings from a file (same steps per episode) |
@@ -48,7 +48,7 @@ slows to real time, and an X marks the closest point (0.15 m; Webots reports con
 ## Results so far (midterm report: `midreport/midreport.pdf`)
 
 **Vacuum replication (150 runs).** Mean robustness falls from 0.112 with no toys to 0.028 with 16,
-and 44% of runs fail with 16 toys, as in the paper; our overall decline is smaller (0.084 against
+and 44% of runs fail with 16 toys, as in the paper; the overall decline here is smaller (0.084 against
 0.115).
 
 **Drone baseline (40 scenes, one Scenic program with two layouts).** 30 random cities
