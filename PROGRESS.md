@@ -56,8 +56,11 @@
   - Narrow-road scenario `tracking_alley.scenic` (two parallel buildings 4-7 m apart, walk
     route "alley" in drone/walk.py: through the road, then tightly round one building's
     corners). 10 runs (seeds 5000-5009, `results/tracking/alley`): all pass; longest hidden 4.0 s.
-    Not in the report. Random sampling found no failure here: a guided search over road width,
-    speed and corner distance is the obvious next test.
+    In the report as part of ONE baseline (40 scenes, 26 pass; Sam: no separate cases). Why they
+    pass (measured at every Follow->Reacquire switch): the new waypoint is nearly straight ahead
+    (23 switches, turn <= 33 deg, median 15; never closing on a wall > 0.4 m/s), while 32% of the
+    37 random-city switches need > 90 deg (median 84 in the 6 safety-failure runs). P(0 of 10 by
+    chance at the 14/30 rate) = 0.002. So the hard case is a sharp turn at the switch, not a road.
   - 3D animations: `python -m analysis.anim_tracking_3d [batch] [runs]`; wall approaches shown
     red with slow motion and an X (no banner, per Sam).
   - Repo: `.gitignore`, `README.md`, `.env.example` written; nothing committed or pushed yet.
