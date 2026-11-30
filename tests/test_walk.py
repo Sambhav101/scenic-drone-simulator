@@ -26,8 +26,9 @@ def make_box(name="box", centre=(0, 0, 5), size=(2, 2, 10), yaw=0.0):
     return shared_make_box(name, centre, size, yaw)
 
 
-def city(flight=0):
-    scene = json.loads((ROOT / f"results/drone/direct/flights/flight_{flight:03d}/scene.json").read_text())
+def city(run=0):
+    """Buildings and drone start of a baseline scene (runs 0-29 are random cities)."""
+    scene = json.loads((ROOT / f"results/tracking/baseline/runs/run_{run:03d}/scene.json").read_text())
     boxes = [box for box in scene["obstacles"] if box["name"].startswith("building")]
     return boxes, scene["drone_start"]["position"]
 

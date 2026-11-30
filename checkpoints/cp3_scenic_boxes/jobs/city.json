@@ -1,9 +1,0 @@
-{
-  "mode": "scene_check",
-  "scenario": "city_drone.scenic",
-  "params": {"numBuildings": 6, "droneController": "<none>"},
-  "seed": 1,
-  "duration_s": 1.0,
-  "screenshot": true,
-  "out_dir": "checkpoints/cp3_scenic_boxes/evidence/city_6"
-}

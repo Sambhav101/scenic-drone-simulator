@@ -2,7 +2,7 @@
 
 Run from the project root:   ./venv/bin/python -m analysis.check_tracking_probe [out_dir]
 Reads:  <out_dir>/runs/run_NNN/{scene.json, trace.csv, controller.csv, summary.json}
-        (default out_dir: results/tracking/probe)
+        (default out_dir: results/tracking/probe_v2)
 Prints one block per run; writes nothing.
 """
 
@@ -71,7 +71,7 @@ def check_run(folder):
 
 
 def main():
-    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("results/tracking/probe")
+    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("results/tracking/probe_v2")
     for folder in sorted((out_dir / "runs").glob("run_*")):
         if not (folder / "summary.json").exists():
             print(folder.name, "no summary.json (not finished)")

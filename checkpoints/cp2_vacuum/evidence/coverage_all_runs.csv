@@ -1,7 +1,0 @@
-folder,file,num_toys,records,path_length_m,coverage
-evidence/run1_no_timing,vacuum_d05_t000_i01.json,0,1201,100.071,0.5651
-evidence/run1_no_timing,vacuum_d05_t004_i01.json,4,1201,87.918,0.5149
-evidence/run2_venv_on_path,vacuum_d05_t000_i01.json,0,1201,96.200,0.4722
-evidence/run2_venv_on_path,vacuum_d05_t004_i01.json,4,1201,103.127,0.4491
-evidence/run3_runtime_ini,vacuum_d05_t000_i01.json,0,1201,100.071,0.5651
-evidence/run3_runtime_ini,vacuum_d05_t004_i01.json,4,1201,87.918,0.5149

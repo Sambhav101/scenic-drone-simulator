@@ -1,3 +1,0 @@
-flight,seed,num_buildings,arrived,crashed,min_dist_obstacle_m,min_dist_obstacle_name,min_dist_goal_m,sim_duration_s,wall_clock_s,end_reason,arrival_time_s,touch_time_s,touched_obstacle,within_airframe_radius,sampling_iterations
-0,1,6,True,False,0.824946888745442,balcony_0,0.10770315043851657,104.584,70.46,arrived,99.584,,,False,1
-1,2,6,True,False,0.8249267480607753,balcony_0,0.10770432258652238,115.352,64.34,arrived,110.352,,,False,6

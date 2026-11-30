@@ -1,8 +1,7 @@
-"""Flight core shared by the drone controllers (delivery autopilot, follow controller).
+"""Flight core of the drone's controller (drone/controllers/follow_controller).
 
 Webots' stock mavic2pro_patrol.py stabilisation and motor mixing, plus the
-position hold added for this project. Moved here unchanged from
-delivery_autopilot.py, so both controllers fly with the same laws.
+position hold added for this project.
 A controller decides WHERE to go (a target x, y and altitude); this module
 makes the drone go there.
 """
@@ -36,11 +35,10 @@ def default_control_config():
         # A sudden jump from 0 to the maximum flipped the drone over in the
         # first test (the stock stabilisation is tuned for small commands).
         "tilt_change_per_s": 2.0,
-        # KNOWN FLAW in the delivery batches (value 1 = flaw present): the stock roll
-        # gain (50) is larger than the stock pitch gain (30), so the same push
-        # leans the drone less sideways than forwards and straight legs are flown
-        # as curves. 50/30 makes the two axes equal (tested in the empty world,
-        # see drone/AUTOPILOT.md).
+        # The stock roll gain (50) is larger than the stock pitch gain (30), so the
+        # same push leans the drone less sideways than forwards and straight legs are
+        # flown as curves (value 1 = stock). 50/30 makes the two axes equal (tested in
+        # the empty world); the follow controller uses 50/30.
         "roll_push_scale": 1.0,
         # DESIGN CHOICE: the drone keeps the heading it started with. Position
         # hold then needs no turning.

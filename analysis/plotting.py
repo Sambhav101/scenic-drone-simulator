@@ -35,7 +35,6 @@ def style():
         # of the Webots pedestrian), the drone purple.
         "person": "#1a9a6c",
         "drone": "#7b3fbf",
-        "delivery_building": "#898781",
         # DESIGN CHOICE: 170 dpi, inside the 150-200 range asked for; sharp in
         # a PDF report without making multi-megabyte files.
         "dpi": 170,

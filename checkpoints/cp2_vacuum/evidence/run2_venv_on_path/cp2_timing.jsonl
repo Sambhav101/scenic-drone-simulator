@@ -1,2 +1,0 @@
-{"file": "vacuum_d05_t000_i01.json", "seed": 44, "python": "/Users/sambhav/projects/scenic-drone-simulator/venv/bin/python3", "generate_wall_s": 0.6970431804656982, "simulate_wall_s": 13.446073770523071, "sim_time_end_s": 312.0, "records": 1201}
-{"file": "vacuum_d05_t004_i01.json", "seed": 44, "python": "/Users/sambhav/projects/scenic-drone-simulator/venv/bin/python3", "generate_wall_s": 1.0602922439575195, "simulate_wall_s": 17.731559991836548, "sim_time_end_s": 312.0, "records": 1201}

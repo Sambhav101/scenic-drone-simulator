@@ -1,9 +1,0 @@
-{
-  "mode": "scene_check",
-  "scenario": "drone/three_boxes.scenic",
-  "params": {"dropTest": true},
-  "seed": 1,
-  "duration_s": 4.0,
-  "screenshot": false,
-  "out_dir": "checkpoints/cp3_scenic_boxes/evidence/three_boxes_drop"
-}

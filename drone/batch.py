@@ -2,8 +2,8 @@
 
 Each time the supervisor starts it runs the first numbered folder without a
 summary.json, then reloads the world (which restarts the controllers for the
-next run). When every run is done it quits Webots. Used by flight_batch.py
-(deliveries) and tracking_batch.py (person following).
+next run). When every run is done it quits Webots. Used by tracking_batch.py
+(person following).
 """
 
 import scenic

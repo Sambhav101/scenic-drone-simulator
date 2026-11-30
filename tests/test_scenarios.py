@@ -59,9 +59,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.mark.parametrize("folder, layout", [("results/tracking/baseline/runs/run_000", "city"),
-                                            ("results/tracking/alley/runs/run_003", "road")])
+                                            ("results/tracking/baseline/runs/run_033", "road")])
 def test_merged_scenario_samples_the_flown_scenes_again(folder, layout):
-    # The scenes were flown from the two separate scenario files used before the merge.
+    # Runs 0-29 were first flown from the city scenario file and 30-39 from a separate road
+    # scenario file, before the two were merged; the merged file must give the same scenes.
     import json
     from drone.scene_io import sample_scene
     saved = json.loads((ROOT / folder / "scene.json").read_text())

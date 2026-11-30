@@ -99,7 +99,6 @@ def is_satisfied(robustness):
     DESIGN CHOICE: robustness == 0 counts as NOT satisfied. This is exact for
     strict rules like F(coverage > 1/3). It is conservative for non-strict
     rules like G(dist >= 1/2 m), which are technically still true at exactly 0
-    (see drone_robustness for that mixed case).
     """
     return robustness > 0
 
@@ -113,44 +112,6 @@ def vacuum_robustness(times, coverage, threshold=1 / 3, horizon=300):
     """
     above_threshold = predicate_gt(coverage, threshold)
     return eventually(above_threshold, times, interval=(0, horizon))
-
-
-def drone_robustness(
-    times,
-    dist_to_buildings,
-    dist_to_goal,
-    safe_margin=1 / 2,
-    # DESIGN CHOICE: arrival radius 1 m. "At goal" means within 1 m of the goal.
-    arrival_radius=1,
-):
-    """G(dist_to_buildings >= 1/2) and F(at_goal): the weaker of "stayed safe" and "arrived".
-
-    safety     = min over time of (dist_to_buildings - safe_margin)
-                 = the closest the drone ever got to a building, minus 1/2 m.
-    reach      = max over time of (arrival_radius - dist_to_goal)
-                 = 1 m minus the closest the drone ever got to the goal.
-    robustness = min(safety, reach).
-
-    Returns a dict with safety, reach, robustness and satisfied, so failure
-    analysis can tell which part failed. times is only used to check that
-    the two signals have one sample per time step (both parts are unbounded).
-
-    DESIGN CHOICE (mixed boundary case): the safety rule uses >=, so a flight
-    whose closest approach is EXACTLY 1/2 m (safety == 0) does satisfy the
-    formula, but satisfied = robustness > 0 reports it as failed. We accept
-    this: it is conservative, and an exact 0 almost never occurs with floats.
-    """
-    safety_signal = predicate_gt(dist_to_buildings, safe_margin)
-    reach_signal = predicate_lt(dist_to_goal, arrival_radius)
-    safety = always(safety_signal, times)
-    reach = eventually(reach_signal, times)
-    robustness = conjunction(safety, reach)
-    return {
-        "safety": safety,
-        "reach": reach,
-        "robustness": robustness,
-        "satisfied": is_satisfied(robustness),
-    }
 
 
 def eventually_within(signal, times, window):

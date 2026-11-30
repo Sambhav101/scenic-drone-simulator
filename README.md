@@ -38,13 +38,14 @@ slows to real time, and an X marks the closest point (0.15 m; Webots reports con
 | Built on (others' work) | Ours |
 |---|---|
 | Scenic 3 and its Webots interface; the Vin et al. vacuum scenario | The replication runs, scoring and statistical comparison with the paper |
+| Scenic's `examples/webots/vacuum` (copied into `vacuum/`) | Sweep driver, trace analysis, scoring; the supervisor rewritten to read its settings from a file (same steps per episode) |
 | Webots R2025a, its Mavic 2 Pro model and stock stabilisation, its Pedestrian model | City and narrow-road scenarios, walk generator, follow controller (planner + position hold) |
 | STL robustness (Maler & Nickovic; Fainekos & Pappas; Donzé & Maler) | Visibility as a signed distance to building shadows, so occlusion is an STL signal |
 | Falsification tools S-TaLiRo and VerifAI (ideas) | Unattended Webots pipeline: Scenic scene → flight → logs → robustness |
 | Zonotope reachability (Girard) (planned) | The hybrid automaton of the follow controller and its reachability plan |
 | AeroBench `anim3d` style (S. Bak) | 3D log animation with mode, clock and rule signals |
 
-## Results so far (midterm, `progress_update/progress_update.pdf`)
+## Results so far (midterm report: `midreport/midreport.pdf`)
 
 **Vacuum replication (150 runs).** Mean robustness falls from 0.112 with no toys to 0.028 with 16,
 and 44% of runs fail with 16 toys, as in the paper; our overall decline is smaller (0.084 against
@@ -92,19 +93,21 @@ More videos: Webots footage from a distant camera, `results/tracking/videos/trac
 
 | Path | What it holds |
 |---|---|
-| `vacuum/` | Vacuum scenarios, Webots world and controllers, sweep runner (`run_sweep.py`) |
 | `tracking_city.scenic` | The tracking scenario (layouts `city` and `road`) |
-| `city_drone.scenic` | The earlier delivery scenario (same city generator) |
-| `drone/` | Batch runner, flight core, follow planner, walk generator, visibility margin, loggers, video, Webots worlds, controllers, job files (`drone/jobs/`) |
-| `stl_robustness.py` | STL robustness for the vacuum, delivery and tracking rules |
+| `drone/` | Batch runner, follow planner and controller, flight core, walk generator, visibility margin, logger, video camera, Webots worlds, job files (`drone/jobs/`) |
+| `vacuum/` | The vacuum replication: Scenic scenario, Webots world, controllers, sweep driver |
+| `stl_robustness.py` | STL robustness for the vacuum and tracking rules |
 | `analysis/` | Scoring, statistics, figures, 3D animations |
-| `tests/` | Unit tests (116) |
+| `tests/` | Unit tests |
 | `tools/` | Unattended Webots runner, frames-to-video |
-| `checkpoints/` | Evidence that each piece works in Webots |
-| `results/` | Score tables, figures, summaries, videos (raw per-step traces are not committed) |
-| `progress_update/` | Midterm report (LaTeX source, figures, PDF) |
-| `DESIGN.md`, `DECISIONS.md`, `PROBLEMS.md` | Design, decisions taken, problems met |
-| `SETUP.md`, `PROGRESS.md`, `HISTORY.md` | Install steps; current state; dated log |
+| `results/` | Scenes, scores, figures and videos (raw per-step traces are not committed) |
+| `midreport/` | Midterm report (LaTeX source, figures, PDF) |
+
+`vacuum/` is a copy of Scenic v3.1.1's `examples/webots/vacuum`. Changed: the mesh paths in
+`vacuum_lib.scenic` (the copy sits elsewhere) and `controllers/scenic_supervisor/scenic_supervisor.py`
+(settings read from `vacuum/sweep_config.json`, resumable, per-episode metadata; each episode runs
+the same steps as the stock file). Added: `run_sweep.py`, `analyze_traces.py`, `sweep_config.json`.
+The scenario, world, protos and C controller source are unchanged.
 
 ## Running
 
@@ -116,7 +119,7 @@ python3.11 -m venv venv
 ./venv/bin/python -m pytest tests -q
 ```
 
-The tracking baseline (Webots runs unattended, one scene per world load; finished runs are skipped):
+Tracking baseline (Webots runs unattended, one scene per world load; finished runs are skipped):
 
 ```bash
 DRONE_JOB_FILE=drone/jobs/tracking_baseline.json tools/run_webots.sh drone/worlds/city.wbt 3000 results/tracking/baseline/logs/baseline
@@ -124,4 +127,12 @@ DRONE_JOB_FILE=drone/jobs/tracking_baseline.json tools/run_webots.sh drone/world
 ./venv/bin/python -m analysis.anim_tracking_3d baseline 15      # 3D animation of run 15
 ```
 
-The vacuum sweep and the delivery batches are described in `SETUP.md` and `results/summary.md`.
+Vacuum replication (build the C controller once with `make` in
+`vacuum/controllers/create_avoid_obstacles`, and set the Python path in
+`vacuum/controllers/scenic_supervisor/runtime.ini` to your venv):
+
+```bash
+./venv/bin/python vacuum/run_sweep.py vacuum/sweep_config.json vacuum/logs
+./venv/bin/python vacuum/analyze_traces.py results/vacuum
+./venv/bin/python -m analysis.score_vacuum && ./venv/bin/python -m analysis.compare_paper
+```

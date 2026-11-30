@@ -13,7 +13,7 @@ as before; only the picture changes.
 """
 
 # DESIGN CHOICE: light concrete for buildings, darker brown for the balcony so the
-# delivery point stands out; near-black edges. Picture only, no effect on results.
+# drone stands out; near-black edges. Picture only, no effect on results.
 OBSTACLE_COLOURS = {
     "building": (0.80, 0.78, 0.74),
     "balcony": (0.55, 0.33, 0.22),

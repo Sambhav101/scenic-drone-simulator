@@ -1,7 +1,7 @@
 """Scenic supervisor for the vacuum clutter sweep (edited copy of the Scenic 3.1.1 example).
 
 Same episode logic as the stock example controller (same seeds, same Scenic calls, same
-trace JSON layout). What was added is listed in vacuum/EDITS.md: settings come from a JSON
+trace JSON layout). What was added (see README, "Vacuum replication"): settings come from a JSON
 config file instead of constants, each episode also writes a "meta" JSON (wall-clock, the
 simulated time after every step, a fingerprint of the sampled room), and an optional movie.
 """
@@ -40,7 +40,7 @@ def load_config(vacuum_dir: Path) -> dict:
         "skip": [],
         "movie": None,
         "sleep_before_reload_s": 1,
-        # test knobs for the repeatability investigation (PROBLEMS.md); 0 = stock behaviour
+        # test knobs for the repeatability investigation ; 0 = stock behaviour
         "sleep_before_setup_s": 0,
         "basic_steps_before_setup": 0,
     }

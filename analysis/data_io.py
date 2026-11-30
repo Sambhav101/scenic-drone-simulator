@@ -1,7 +1,6 @@
 """Reading the raw result files. Nothing in here writes to the raw data."""
 
 import csv
-import json
 
 import numpy as np
 
@@ -44,35 +43,3 @@ def load_coverage_series(path):
     """One vacuum episode: (time_s, coverage as a fraction 0-1), both arrays."""
     data = np.loadtxt(path, delimiter=",", skiprows=1)
     return data[:, 0], data[:, 1]
-
-
-def flight_dir(config, batch, flight):
-    """Folder of one flight, e.g. results/drone/direct/flights/flight_007."""
-    return config["drone_dir"] / batch / "flights" / f"flight_{int(flight):03d}"
-
-
-def load_trace(config, batch, flight):
-    """One flight trace as a dict of arrays (one entry per 8 ms step).
-
-    Columns (see checkpoints/cp5_logging/STATUS.md): sim_time [s]; x, y, z [m];
-    dist_nearest_obstacle [m] (drone centre to nearest box surface, balcony
-    included); nearest_obstacle (name); dist_goal [m]; contact_points;
-    touching_obstacle (0/1).
-    """
-    rows = read_csv_rows(flight_dir(config, batch, flight) / "trace.csv")
-    numeric = ["sim_time", "x", "y", "z", "dist_nearest_obstacle", "dist_goal"]
-    trace = {name: np.array([float(row[name]) for row in rows]) for name in numeric}
-    trace["nearest_obstacle"] = [row["nearest_obstacle"] for row in rows]
-    trace["touching_obstacle"] = np.array([int(row["touching_obstacle"]) for row in rows])
-    return trace
-
-
-def load_scene(config, batch, flight):
-    """scene.json of one flight (obstacle boxes, goal, drone start, seed)."""
-    with open(flight_dir(config, batch, flight) / "scene.json") as handle:
-        return json.load(handle)
-
-
-def load_flights_table(config, batch):
-    """flights.csv of one batch as a list of dicts."""
-    return read_csv_rows(config["drone_dir"] / batch / "flights.csv")

@@ -5,13 +5,11 @@ environment variable DRONE_JOB_FILE (set when launching Webots) or, if that
 is not set, from the supervisor's customData field in the world file.
 
 Job modes:
-  "scene_check" -> drone/scene_check.py  (checkpoint 3: compare Webots with Scenic)
-  "flights"     -> drone/flight_batch.py (fly and log deliveries)
   "tracking"    -> drone/tracking_batch.py (a drone and a walking person)
 The table MODES below maps each mode to its function.
 
-Webots does not reliably show a controller's printed output (PROBLEMS.md P6),
-so results and errors are written to files.
+Webots does not reliably show a controller's printed output, so results and errors
+are written to files.
 """
 
 import importlib
@@ -26,8 +24,6 @@ from controller import Supervisor
 # Job mode -> (module, function). Every function takes (supervisor, job, project_root) and
 # either quits Webots or reloads the world when it is done.
 MODES = {
-    "scene_check": ("drone.scene_check", "run_scene_check"),
-    "flights": ("drone.flight_batch", "run_next_flight"),
     "tracking": ("drone.tracking_batch", "run_next_tracking"),
 }
 

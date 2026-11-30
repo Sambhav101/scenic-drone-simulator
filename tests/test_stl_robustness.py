@@ -11,7 +11,6 @@ import pytest
 from stl_robustness import (
     always,
     conjunction,
-    drone_robustness,
     eventually,
     eventually_within,
     is_satisfied,
@@ -126,96 +125,6 @@ def test_vacuum_at_exactly_one_third_is_not_a_pass():
 
 
 # ---------- drone: G(dist_to_buildings >= 1/2) and F(at_goal) ----------
-
-
-def test_drone_safe_delivery():
-    # t                 = [0,  1,  2,   3]
-    # dist_to_buildings = [3,  2,  1,   2]   closest = 1
-    # dist_to_goal      = [10, 6,  3, 1/2]   closest = 1/2
-    # safety = 1 - 1/2   = 1/2
-    # reach  = 1 - 1/2   = 1/2
-    # robustness = min(1/2, 1/2) = 1/2  -> pass
-    result = drone_robustness(
-        times=[0, 1, 2, 3],
-        dist_to_buildings=[3, 2, 1, 2],
-        dist_to_goal=[10, 6, 3, 1 / 2],
-    )
-    assert result["safety"] == pytest.approx(1 / 2)
-    assert result["reach"] == pytest.approx(1 / 2)
-    assert result["robustness"] == pytest.approx(1 / 2)
-    assert result["satisfied"]
-
-
-def test_drone_arrives_but_passes_too_close_to_a_wall():
-    # t                 = [0,    1,  2,   3]
-    # dist_to_buildings = [3, 3/10,  2,   2]   closest = 3/10 (0.3 m)
-    # dist_to_goal      = [10,   6,  3, 1/2]   closest = 1/2
-    # safety = 3/10 - 1/2 = 3/10 - 5/10 = -1/5
-    # reach  = 1 - 1/2    = 1/2
-    # robustness = min(-1/5, 1/2) = -1/5  -> fail, safety part dominates
-    result = drone_robustness(
-        times=[0, 1, 2, 3],
-        dist_to_buildings=[3, 3 / 10, 2, 2],
-        dist_to_goal=[10, 6, 3, 1 / 2],
-    )
-    assert result["safety"] == pytest.approx(-1 / 5)
-    assert result["reach"] == pytest.approx(1 / 2)
-    assert result["robustness"] == pytest.approx(-1 / 5)
-    assert not result["satisfied"]
-
-
-def test_drone_safe_but_never_reaches_the_goal():
-    # t                 = [0,  1,  2,  3]
-    # dist_to_buildings = [3,  2,  2,  3]   closest = 2
-    # dist_to_goal      = [10, 7,  4,  5]   closest = 4
-    # safety = 2 - 1/2 = 3/2
-    # reach  = 1 - 4   = -3
-    # robustness = min(3/2, -3) = -3  -> fail, reach part dominates
-    result = drone_robustness(
-        times=[0, 1, 2, 3],
-        dist_to_buildings=[3, 2, 2, 3],
-        dist_to_goal=[10, 7, 4, 5],
-    )
-    assert result["safety"] == pytest.approx(3 / 2)
-    assert result["reach"] == pytest.approx(-3)
-    assert result["robustness"] == pytest.approx(-3)
-    assert not result["satisfied"]
-
-
-def test_drone_fails_both_parts():
-    # t                 = [0,    1,  2]
-    # dist_to_buildings = [3, 3/10,  1]   closest = 3/10
-    # dist_to_goal      = [10,   7,  4]   closest = 4
-    # safety = 3/10 - 1/2 = -1/5
-    # reach  = 1 - 4      = -3
-    # robustness = min(-1/5, -3) = -3  -> fail; both parts are negative
-    result = drone_robustness(
-        times=[0, 1, 2],
-        dist_to_buildings=[3, 3 / 10, 1],
-        dist_to_goal=[10, 7, 4],
-    )
-    assert result["safety"] == pytest.approx(-1 / 5)
-    assert result["reach"] == pytest.approx(-3)
-    assert result["robustness"] == pytest.approx(-3)
-    assert not result["satisfied"]
-
-
-def test_drone_at_exactly_half_a_metre_is_reported_as_failed():
-    # Mixed boundary case (DESIGN CHOICE): closest approach is exactly 1/2 m.
-    # safety = 1/2 - 1/2 = 0 ; reach = 1 - 1/2 = 1/2 ; robustness = 0.
-    # G(dist >= 1/2) is technically true here, but satisfied = robustness > 0
-    # reports it as failed (conservative).
-    result = drone_robustness(
-        times=[0, 1, 2],
-        dist_to_buildings=[2, 1 / 2, 2],
-        dist_to_goal=[5, 3, 1 / 2],
-    )
-    assert result["safety"] == 0
-    assert result["robustness"] == 0
-    assert not result["satisfied"]
-
-
-# ---------- person-following rule ----------
 
 
 def test_eventually_within_looks_forward_and_stops_at_the_end():

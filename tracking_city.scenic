@@ -33,8 +33,8 @@ if globalParameters.layout == 'road':
     # Buildings besides the two that form the road.
     param otherBuildings = 2
 else:
-    # DESIGN CHOICE: the number of buildings is a parameter, as for delivery, so
-    # clutter can be varied and searched over later.
+    # DESIGN CHOICE: the number of buildings is a parameter, so clutter can be
+    # varied and searched over later.
     param numBuildings = 6
 param blockSize = 100
 # Which Webots controller runs on the drone.
@@ -96,8 +96,8 @@ else:
         with customData '{}'
 
 # DESIGN CHOICE: the drone starts at least 3 m (horizontally) from every building, so a
-# wall right beside it cannot block the climb (the delivery study saw take-off trouble
-# next to walls).
+# wall right beside it cannot block the climb (take-off next to a wall was unreliable
+# in earlier tests).
 require all(point_to_box_distance((ego.position.x, ego.position.y, b.position.z), object_to_box('b', b)) >= 3
             for b in buildings)
 

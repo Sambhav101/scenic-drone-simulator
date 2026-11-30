@@ -1,8 +1,0 @@
-{
-  "mode": "tracking",
-  "scenario": "tracking_city.scenic",
-  "params": {"numBuildings": 6, "droneController": "follow_controller"},
-  "base_seed": 3000,
-  "num_runs": 3,
-  "out_dir": "results/tracking/trial"
-}

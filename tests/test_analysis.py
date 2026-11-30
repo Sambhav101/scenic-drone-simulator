@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from analysis.geometry import delivery_building_name, footprint_corners, horizontal_distance_to_footprint
+from analysis.geometry import footprint_corners
 from analysis.stats import mean_and_standard_error, wilson_interval
 
 
@@ -46,22 +46,6 @@ def test_footprint_unturned():
 def test_footprint_quarter_turn_swaps_width_and_length():
     corners = footprint_corners(box("building_0", (0, 0, 5), (4, 2, 10), math.pi / 2))
     assert sorted(map(tuple, corners.round(9) + 0.0)) == [(-1, -2), (-1, 2), (1, -2), (1, 2)]
-
-
-def test_distance_to_footprint():
-    b = box("building_0", (0, 0, 5), (4, 2, 10), 0)
-    assert horizontal_distance_to_footprint((0, 0), b) == 0          # inside
-    assert horizontal_distance_to_footprint((5, 0), b) == pytest.approx(3)   # 3 m off the face
-    assert horizontal_distance_to_footprint((5, 5), b) == pytest.approx(5)   # corner: 3-4-5
-
-
-def test_delivery_building_is_the_one_next_to_the_balcony():
-    scene = {"obstacles": [
-        box("building_0", (0, 0, 5), (4, 4, 10), 0),
-        box("building_1", (30, 0, 5), (4, 4, 10), 0),
-        box("balcony_0", (27, 0, 5), (2, 3, 0.2), 0),
-    ]}
-    assert delivery_building_name(scene) == "building_1"
 
 
 def test_city_maps_draw_buildings_only():

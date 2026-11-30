@@ -63,7 +63,7 @@ class TrackingRecorder:
         self.translation = person_node.getField("translation")
         self.rotation = person_node.getField("rotation")
         self.custom_data = drone_node.getField("customData")
-        # Same contact rule as the delivery log (drone/geometry.py touched_obstacle).
+        # Contact rule: drone/geometry.py touched_obstacle.
         drone_node.enableContactPointsTracking(int(supervisor.getBasicTimeStep()), True)
         self.first_touch = None           # (walk time, building) of the first touch after the walk began
         self.touch_steps = 0

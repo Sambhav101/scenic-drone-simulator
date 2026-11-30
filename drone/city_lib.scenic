@@ -1,4 +1,4 @@
-"""The random city block shared by city_drone.scenic (delivery) and tracking_city.scenic.
+"""The building and drone classes and regions of the city block (used by tracking_city.scenic).
 
 Only class and region definitions live here. Each scenario creates its own
 objects, in its own order, so moving these definitions here does not change

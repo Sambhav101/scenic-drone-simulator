@@ -4,5 +4,5 @@
   "params": {"numBuildings": 6, "droneController": "tracking_probe"},
   "base_seed": 3000,
   "num_runs": 3,
-  "out_dir": "results/tracking/probe"
+  "out_dir": "results/tracking/probe_v2"
 }

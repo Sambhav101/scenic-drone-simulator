@@ -1,4 +1,4 @@
-"""Shared pieces of the animated figures (analysis/anim_drone_3d.py, analysis/anim_tracking_3d.py):
+"""Shared pieces of the animated figures (analysis/anim_tracking_3d.py):
 which log rows become frames, writing the mp4, and a small GIF copy. Needs ffmpeg.
 """
 
