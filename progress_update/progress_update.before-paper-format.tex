@@ -1,0 +1,445 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small, labelfont=bf}
+\graphicspath{{figures/}}
+
+% Marks every result that does not exist yet.
+\newcommand{\tbd}{\textcolor{red}{TBD}}
+% An empty framed box standing in for a figure that does not exist yet.
+\newcommand{\figureplaceholder}[1]{%
+  \fbox{\parbox[c][2.2cm][c]{0.92\linewidth}{\centering\textcolor{red}{Placeholder (not done yet):} #1}}}
+
+\title{CSE 510 Hybrid Systems: Project Progress Update\\[4pt]
+\large Scenic Falsification, from a Robot Vacuum to a Person-Following Drone}
+\author{Sambhav Shrestha}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Goal and status}
+
+I am reproducing the robot vacuum case study of Vin et al.~\cite{vin2023} and extending the same
+method to a drone, which the paper's conclusion names as a future application domain. Scenic is a
+language for describing random scenes; \emph{falsification} means running a system in many sampled
+scenes and looking for runs that break a rule.
+
+\paragraph{Change from my proposal.} I proposed a delivery drone. I built that scenario and flew it
+(Section~\ref{sec:delivery}), but a geometric check made before the flights already predicted every
+failure, so the simulator added little. I am changing the extension to \textbf{a drone that follows a
+walking person between buildings}, where the outcome depends on timing and on what the drone can see.
+The drone switches between following and searching depending on what it can see, so together with
+its flight dynamics it is a \textbf{hybrid system}, and I treat it as one throughout: falsification
+against an STL rule, a controller fix, and hybrid zonotope reachability that covers the buildings,
+the distance to the person and losing sight.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cll}
+\toprule
+Stage & Task & Status \\
+\midrule
+1 & Reproduce the vacuum study and compare with the paper & Done \\
+2 & City generator, flight control and logging (built for delivery) & Done \\
+3 & Design of the tracking scenario and controller & Done (this report) \\
+4 & Build tracking, falsify, fix the controller, retest & Not started \\
+5 & Hybrid zonotope reachability of the follow/reacquire controller & Not started \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Vacuum replication (done)}
+
+\subsection{Rule and setup}
+
+The rule is written in signal temporal logic (STL)~\cite{maler2004}: the vacuum must cover more than
+one third of the room within five minutes. Each run also gets a \emph{robustness}
+score~\cite{fainekos2006}, positive if the rule held with that much margin and negative if it was
+broken by that much. With coverage $c(t)$,
+\[
+\varphi = F_{[0,300]}\,(c > 1/3), \qquad \rho = \max_{t \in [0,300]} \big(c(t) - 1/3\big).
+\]
+I count $\rho \le 0$ as a failure. Experiments use Python 3.11, Scenic 3.1.1 and Webots
+R2025a~\cite{michel2004} on an Apple M1 Pro. I ran the paper's settings: 0, 1, 2, 4, 8 and 16 toys
+with 25 runs each (150 runs), using seeds 44 to 68 at every toy count. The scenario, world and vacuum
+controller come from the Scenic repository's example; I changed the mesh file paths and restructured
+the supervisor script that runs the episodes. The controller drives straight until it bumps into
+something, backs up and turns by a random angle. The paper plots the mean robustness (its Fig.~5) but
+prints no values, so I measured them from the positions of the dots in the arXiv version.
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rccccc}
+\toprule
+Toys & Failures (mine) & Mean $\rho$ (mine) & Standard error & Mean $\rho$ (paper) & Mine $-$ paper \\
+\midrule
+0  & 3/25  & 0.112 & 0.027 & 0.121 & $-0.009$ \\
+1  & 3/25  & 0.095 & 0.031 & 0.126 & $-0.031$ \\
+2  & 6/25  & 0.079 & 0.033 & 0.069 & $+0.010$ \\
+4  & 7/25  & 0.050 & 0.028 & 0.060 & $-0.010$ \\
+8  & 5/25  & 0.053 & 0.027 & 0.032 & $+0.021$ \\
+16 & 11/25 & 0.028 & 0.024 & 0.006 & $+0.022$ \\
+\bottomrule
+\end{tabular}
+\caption{Vacuum results against the paper. In total 35 of my 150 runs failed.}
+\label{tab:vacuum}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\linewidth}
+\includegraphics[width=\linewidth]{vacuum_vs_paper}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}
+\includegraphics[width=\linewidth]{vacuum_failure_rate}
+\end{minipage}
+\caption{Left: mean robustness, mine (bars are one standard error) and the paper's. Right: my failure
+rate with 95\% Wilson intervals.}
+\end{figure}
+
+\paragraph{What matches.} Both studies have a lower mean robustness with 16 toys than with none, and
+neither falls at every step. Each per-level gap is about one of my standard errors or less (this is
+not a formal test, since the paper gives no spread). The one failure rate the paper states is ``up to
+44\% with 16 toys''; I also got 44\% (11/25), although my 95\% interval, 27\% to 63\%, is wide.
+
+\paragraph{What does not.} The drop from 0 to 16 toys is 0.084 in my runs against 0.115 in the paper.
+Scoring the whole run instead of the first 300\,s, or using the threshold 0.33 of the example's
+script, does not close the gap. I have not found the cause. The paper does not state its Webots
+version or seeds.
+
+\paragraph{How clear is the trend?} The failure-rate intervals of all pairs of levels overlap.
+Because every level used the same seeds, I also compared 0 and 16 toys seed by seed: the mean drop is
+0.084 (95\% interval 0.010 to 0.159), with $p = 0.029$ for both a paired $t$-test and a sign-flip
+permutation test and $p = 0.008$ for a Wilcoxon signed-rank test. Ten seeds failed only with 16 toys
+and two only with none (exact McNemar $p = 0.039$). I chose this comparison after seeing the data, so
+it is exploratory. I do not claim differences between the intermediate levels.
+
+\paragraph{Limitations.} The simulation is not repeatable: a seed fixes the room but not the drive,
+and repeating seed 44 with no toys gave full-run coverage of 0.565 or 0.472. This is about as large as
+the difference between my best and worst toy levels, and I have not found the cause. 16 of the 35
+failures covered less than one sixth of the room. An episode lasts 312 simulated seconds, of which
+only the first 300 are scored, and coverage is the example's approximate measure (not clipped to the
+room or reduced for furniture; I also drop path points closer than 1\,mm).
+
+\section{Groundwork: the delivery drone}
+\label{sec:delivery}
+
+Scenic samples a 100\,m $\times$ 100\,m block with six box buildings (sides 8 to 16\,m, heights 10 to
+40\,m) for a DJI Mavic 2 Pro. A controller built on Webots' stock stabilisation, with an added
+position hold, flew 30 deliveries to a balcony without knowing where the buildings were: 13 succeeded
+and 17 collided. A route above all buildings succeeded 30 of 30 times. A geometric check of the
+straight route had flagged 20 of the 30 scenes, including all 17 that failed. The city generator,
+flight control, true-position logging (every 8\,ms) and scoring scripts carry over to tracking; the
+project's 44 unit tests pass.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{drone_city_seed_1000}
+\caption{The existing city generator, shown with a failed delivery flight (seed 1000).}
+\end{figure}
+
+\section{Design of the tracking study (not built yet)}
+
+Real follow-me drones and research trackers must keep a target in view while avoiding obstacles; for
+example, Fast-Tracker 2.0 plans trajectories that account for occlusion~\cite{pan2021}. My version is
+deliberately simpler and focuses on testing.
+
+\subsection{City map and the walking person}
+
+The map is the city above without the balcony: same block size, building sizes and random headings,
+with the number of buildings as a parameter. A person walks for about 60\,s through random waypoints
+at a speed drawn from 0.8 to 1.8\,m/s. The walk stays at least 1\,m from buildings, and I will only
+keep walks that turn at least one building corner, so that there is something to lose sight behind.
+The drone starts in open space near the person; the walk and the scoring begin once the drone is at
+its follow height with the person in view.
+
+The person is \emph{visible} when the straight segment from the drone to a point 1\,m above the
+person's feet does not cross any building. There is no image recognition and no field-of-view limit.
+Equivalently, picture a lamp at that point: each building casts a \emph{shadow}, the set of drone
+positions from which it blocks the view. For a box the shadow is convex with flat sides (the convex
+hull of the box and of its corners pushed away from the person), so both the test and a distance to
+the nearest shadow can be computed exactly. I will compare the test with Scenic's occlusion-aware
+visibility check.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.15cm, y=1.15cm, >=Stealth, font=\small]
+  \fill[red!12] (5,1) -- (5,3) -- (4,3.8) -- (3.2,3.8) -- (3.2,0) -- (4.17,0) -- cycle;
+  \draw[red!60, densely dotted] (6,2.2) -- (4,3.8);
+  \draw[red!60, densely dotted] (6,2.2) -- (4.17,0);
+  \node[red!70!black] at (3.75,3.45) {shadow};
+  \draw[fill=gray!30] (3,1) rectangle (5,3) node[midway] {building};
+  \draw[very thick, gray!70, ->] (0.2,0.3) -- (6,0.3) -- (6,3.4) node[above, black] {walk};
+  \draw[blue, thick] (0.5,0.3) -- (2.7,0.3);
+  \draw[red, thick, dashed] (3.8,0.3) -- (6,2.2);
+  \fill[blue] (0.5,0.3) circle (3pt) node[above=3pt] {drone, earlier};
+  \fill (2.7,0.3) circle (3pt) node[below=3pt] {person, earlier};
+  \fill[red] (3.8,0.3) circle (3pt) node[below right=2pt] {drone, later};
+  \fill (6,2.2) circle (3pt) node[right=3pt] {person, later};
+\end{tikzpicture}
+\caption{Illustration, top view (not a simulation result). Earlier the line of sight is clear. After
+the person turns the corner, the drone is inside the building's shadow as seen from the person's new
+position (shaded, cut off on the left), so the view is blocked.}
+\end{figure}
+
+\subsection{Drone controller}
+
+The drone is given the building map and its own position. It receives the person's position and
+velocity \emph{only while the person is visible}. A new planning layer picks a target point; the
+existing stabilisation and position hold fly to it.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, node distance=5.2cm,
+  state/.style={draw, rounded corners, align=center, minimum width=3.9cm, minimum height=1.6cm}]
+  \node[state] (follow) {\textbf{Follow}\\target $u$ = 6\,m behind\\the person $p$;\quad $c = 0$};
+  \node[state, right=of follow] (find) {\textbf{Reacquire}\\target $u = \ell$ (baseline);\\$\dot c = 1$,\quad require $c \le 5$\,s};
+  \draw[->, thick] ([yshift=4mm]follow.east) -- node[above] {$s \le 0$ (hidden)}
+    node[below] {$\ell := p,\ c := 0$} ([yshift=4mm]find.west);
+  \draw[->, thick] ([yshift=-5mm]find.west) -- node[below] {$s > 0$ (seen)} ([yshift=-5mm]follow.east);
+  \node[below=0.35cm of $(follow.south)!0.5!(find.south)$, align=center]
+    {in both modes: $x_{k+1} = A x_k + B u_k + w_k$ (position hold toward the target)};
+\end{tikzpicture}
+\caption{The planning layer as a hybrid automaton. $s$ is the visibility margin of
+Section~\ref{sec:rule}, $\ell$ the position where the person was last seen, and $c$ a clock that
+measures how long the person has been hidden.}
+\label{fig:automaton}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Target point.} Candidates lie on a circle of horizontal radius 6\,m around the person.
+Those within 1.5\,m of a building are discarded, and the one closest to ``behind the person'' is
+chosen.
+\item \textbf{Getting there.} Fly straight if the segment is clear of the buildings (enlarged by the
+same 1.5\,m); otherwise go around via their corners (shortest path). At 8\,m every building is taller
+than the drone, so this is a two-dimensional problem.
+\item \textbf{Height.} A \emph{follow height} of 8\,m and a \emph{ceiling} of 20\,m, both adjustable.
+These are starting values I chose. Buildings range from 10 to 40\,m, so climbing cannot always help.
+\item \textbf{Speed and path.} The existing controller reached 3.3\,m/s in testing, above the fastest
+walk. Its path currently curves sideways because its roll and pitch gains differ; I will turn on a
+correction that I have tested only in an empty world.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+ & Baseline & Improved (after studying failures) \\
+\midrule
+While visible & Point behind the person, at follow height & Also prefer points that will still see
+the person a moment later \\
+When hidden & Fly to where the person was last seen & Predict their motion and choose a viewpoint \\
+Height & Fixed at the follow height & May climb up to the ceiling \\
+\bottomrule
+\end{tabularx}
+\caption{The planned baseline and improvement. The actual fix will depend on the failures found.}
+\end{table}
+
+One new piece of plumbing is needed: the Webots supervisor will move the person, run the visibility
+test and pass the person's position to the drone's controller only when visible. I have not tried
+either the moving person or these per-step messages yet.
+
+\subsection{Rule and scores}
+\label{sec:rule}
+
+Let $d_o$ be the distance from the drone's centre to the nearest building and $d_h$ the horizontal
+distance from the drone to the person. To make visibility a real-valued signal, let $s$ be the
+\emph{visibility margin}: outside all shadows, $s$ is the distance to the nearest shadow; inside a
+shadow, $-s$ is how far the drone is inside it. So $s > 0$ exactly when the person is visible. The rule is
+\[
+\varphi = G\,(d_o \ge 0.5\,\text{m}) \;\land\; G\,(d_h \le 15\,\text{m}) \;\land\;
+G\,\big(s \le 0 \rightarrow F_{[0,5]}\, (s > 0)\big).
+\]
+In words: stay clear of buildings, stay within 15\,m, and never lose sight for more than 5\,s. All
+three parts are predicates over real-valued signals, so the standard quantitative
+semantics~\cite{fainekos2006, donze2010} gives each a robustness in metres:
+\[
+\rho_{\text{safe}} = \min_t d_o(t) - 0.5, \qquad
+\rho_{\text{near}} = 15 - \max_t d_h(t), \qquad
+\rho_{\text{seen}} = \min_t \max_{t' \in [t,\, t+5]} s(t').
+\]
+$\rho_{\text{seen}}$ looks at the worst 5-second window and asks how clearly the person was visible at
+the best moment in it. A run fails if the smallest of the three is $\le 0$. Windows that run past the
+end of a run use the samples up to the end. When shadows overlap, I take the largest single-shadow
+depth, so the sign of $s$ is exact but its size inside overlapping shadows is approximate.
+
+\section{Remaining work}
+
+Everything in this section is planned; entries marked \tbd{} have no result yet.
+
+\subsection{Build, falsify and fix}
+
+First I will build the moving person, visibility test and scores, with unit tests. Before flying, a
+geometric check will estimate how often an ideal follower loses the person; if almost never or almost
+always, I will adjust the number of buildings or the walks. Then I will fly the baseline in 30 scenes,
+group the failures by cause, improve the controller, and re-fly those scenes and 30 new ones (new
+ones so that the fix is not judged only on the scenes used to design it).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Failed part (30 scenes; a run may fail several) & Baseline & Improved \\
+\midrule
+Came too close to a building & \tbd & \tbd \\
+Fell more than 15\,m behind & \tbd & \tbd \\
+Hidden for more than 5\,s & \tbd & \tbd \\
+\midrule
+Runs that failed & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
+\caption{Placeholder: failures before and after the improvement.}
+\end{table}
+
+\subsection{Guided falsification}
+
+I will search over the walk, its speed and the number of buildings, using the robustness to choose
+what to try next, as falsification tools for hybrid systems such as S-TaLiRo do~\cite{annapureddy2011},
+and compare with random sampling. Mode switches are where I expect failures, for example two corners
+close together, so that the drone loses the person again while still searching.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Search method & Flights & Failures found & Flights until first failure \\
+\midrule
+Random sampling & \tbd & \tbd & \tbd \\
+Robustness-guided & \tbd & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
+\caption{Placeholder: random against guided search.}
+\end{table}
+
+\subsection{Hybrid zonotope reachability}
+
+I will verify the hybrid automaton of Figure~\ref{fig:automaton} against all three parts of the rule,
+first around one building corner and then along one or two full walks.
+
+\paragraph{Model.} In each mode the drone under position hold is modelled as
+$x_{k+1} = A x_k + B u_k + w_k$, with position and velocity in $x$, the mode's target point $u_k$, and
+$w_k$ in a bounded box $W$. I will fit $A$ and $B$ to empty-world Webots flights and choose $W$ to cover
+the largest mismatch between model and flights, plus a margin. This bound comes from data, so it is an
+estimate, not a proof. The walk is fixed, so the person's position and every shadow are known at each
+step.
+
+\paragraph{Sets and mode switches.} Starting from a box of initial states, I propagate
+zonotopes~\cite{girard2005} step by step. At each step every set is classified as entirely visible
+(follow mode, clock reset), entirely hidden (reacquire mode, clock advances; on entry the person's
+current position becomes $\ell$), or straddling a shadow's edge. A straddling set is split into smaller
+sets and classified again; below a minimum size, both outcomes are kept as separate branches, which
+over-approximates. Each branch carries its own mode, clock value and $\ell$, so a single large set
+cannot blur several drones' hidden times into one. Branches with the same mode, clock and $\ell$ are
+merged. Each set is enlarged by the distance the drone can move in one step, so nothing between steps
+is missed.
+
+\paragraph{What is checked.} A starting box is proven, for the model, if at every step every set keeps
+0.5\,m from the buildings, stays within 15\,m of the person, and every clock stays at or below 5\,s. The
+model's own assumptions are checked on the same sets: the commanded tilt is linear in the state, so
+its range over a zonotope is exact and can be compared with the tilt limit; and in follow mode the
+straight path from every point of the set to the target must be clear of the buildings, because
+otherwise the real planner would take a detour that the model does not have. If an assumption fails,
+the box is reported as not proven rather than assumed safe. The tilt-change limit takes 4\,s to reach
+full tilt and may often be active; if so, I will model it as extra modes (limited and not limited)
+instead of leaving it out.
+
+\paragraph{Results and link to falsification.} For each starting box I will report whether it is
+proven and, if not, which check failed. I will fly Webots flights from proven and unproven boxes:
+failures found by falsification should lie only in unproven boxes, and one inside a proven box would
+show that the model or $W$ is wrong. I will do this for the baseline and the improved controller, so
+reachability also gives a before/after result. The results hold for the model, the tested walks and
+the bound $W$ only, not for every walk or for the Webots drone, and splitting may need so many sets
+that some boxes stay unproven.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+ & & & \multicolumn{4}{c}{Not proven, first failed check} \\
+\cmidrule(lr){4-7}
+Controller & Starting boxes & Proven & Buildings & Distance & Hidden $> 5$\,s & Model assumption \\
+\midrule
+Baseline & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+Improved & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
+\caption{Placeholder: reachability results at one corner.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\figureplaceholder{reachable sets around one corner, coloured by mode, with the buildings, the
+shadows and the 0.5\,m margins.}
+\caption{Placeholder: reachable sets among the buildings and shadows.}
+\end{figure}
+
+\subsection{Order of work, deliverables and risks}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{cXX}
+\toprule
+Order & Task & Output \\
+\midrule
+1 & Moving person, visibility test, scores & Tested building blocks \\
+2 & Geometric check, then baseline flights & Baseline failure rates \\
+3 & Group failures; improve; re-fly & Before/after failure rates \\
+4 & Guided and random search & Search comparison \\
+5 & Fit the linear model and $W$; hybrid reachability at one corner, then full walks & Proven and
+unproven starting boxes, figure \\
+6 & Final report and videos & Report, plots, simulation videos \\
+7 & If time allows: a car target, wind, sensor noise & Harder tests \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The main risks are that losing sight turns out too rare or too common to be informative; that moving
+the person and messaging the controller take longer than expected; that the controller, which takes
+4\,s to go from level to full tilt, overshoots at corners; that the linear model and its bound $W$ are
+too far from the simulated drone for the reachable sets to say much; and that splitting at shadow
+edges produces too many sets. For the last, the fallback is a shorter horizon (one corner) and
+coarser starting boxes, reported as such. A car would also need a faster controller. If time runs
+short, I will drop the optional items first and then the guided search, and keep the reachability.
+
+\section*{Use of tools}
+
+I used an AI coding assistant (Claude Code) to help write the code, run the experiments, produce the
+figures and tables, and draft the design and this update.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}
+\bibitem{vin2023} E.~Vin, S.~Kashiwa, M.~Rhea, D.~J. Fremont, E.~Kim, T.~Dreossi, S.~Ghosh, X.~Yue,
+A.~L. Sangiovanni-Vincentelli, and S.~A. Seshia. 3D environment modeling for falsification and beyond
+with Scenic 3.0. In \emph{Computer Aided Verification (CAV)}, 2023. arXiv:2307.03325.
+\bibitem{maler2004} O.~Maler and D.~Nickovic. Monitoring temporal properties of continuous signals.
+In \emph{FORMATS}, 2004.
+\bibitem{fainekos2006} G.~E. Fainekos and G.~J. Pappas. Robustness of temporal logic specifications.
+In \emph{Formal Approaches to Software Testing and Runtime Verification}, pp.~178--192. Springer, 2006.
+\bibitem{donze2010} A.~Donz\'e and O.~Maler. Robust satisfaction of temporal logic over real-valued
+signals. In \emph{FORMATS}, LNCS 6246, pp.~92--106. Springer, 2010.
+\bibitem{annapureddy2011} Y.~Annapureddy, C.~Liu, G.~Fainekos, and S.~Sankaranarayanan. S-TaLiRo: A
+tool for temporal logic falsification for hybrid systems. In \emph{TACAS}, pp.~254--257. Springer, 2011.
+\bibitem{michel2004} O.~Michel. Webots: Professional mobile robot simulation.
+\emph{International Journal of Advanced Robotic Systems}, 1(1):39--42, 2004.
+\bibitem{pan2021} N.~Pan, R.~Zhang, T.~Yang, C.~Xu, and F.~Gao. Fast-Tracker 2.0: Improving autonomy
+of aerial tracking with active vision and human location regression. arXiv:2103.06522, 2021.
+\bibitem{girard2005} A.~Girard. Reachability of uncertain linear systems using zonotopes. In
+\emph{Hybrid Systems: Computation and Control}. Springer, 2005.
+\end{thebibliography}
+
+\end{document}

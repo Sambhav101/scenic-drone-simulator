@@ -1,0 +1,19 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_city.scenic",
+  "params": {
+    "numBuildings": 6,
+    "droneController": "follow_controller"
+  },
+  "base_seed": 3000,
+  "num_runs": 0,
+  "only_runs": [
+    27,
+    15,
+    9
+  ],
+  "video": {
+    "camera": "fixed"
+  },
+  "out_dir": "results/tracking/videos"
+}

@@ -1,0 +1,3 @@
+{"seed": 44, "iterations": 1, "duration_min": 1, "num_toys_list": [0], "timestep_s": 0.25,
+ "output_dir": "/Users/sambhav/projects/scenic-drone-simulator/results/vacuum/nondeterminism/D_qt_hash_seed0/rep6/traces", "meta_dir": "/Users/sambhav/projects/scenic-drone-simulator/results/vacuum/nondeterminism/D_qt_hash_seed0/rep6/meta", "skip": [], "movie": null,
+ "sleep_before_reload_s": 1 }

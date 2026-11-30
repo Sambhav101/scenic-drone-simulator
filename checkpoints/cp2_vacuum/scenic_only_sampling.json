@@ -1,0 +1,76 @@
+{
+  "runs": [
+    {
+      "scenic_version": "3.1.1",
+      "num_toys": 0,
+      "seed": 44,
+      "compile_seconds": 0.382,
+      "sample_seconds": 0.431,
+      "rejection_iterations": 29,
+      "object_counts": {
+        "Vacuum": 1,
+        "Floor": 1,
+        "Wall": 4,
+        "DiningTable": 1,
+        "DiningChair": 4,
+        "Couch": 1,
+        "CoffeeTable": 1,
+        "BlockToy": 3
+      },
+      "ego_position": [
+        -0.1002,
+        1.1929,
+        0.0351
+      ]
+    },
+    {
+      "scenic_version": "3.1.1",
+      "num_toys": 4,
+      "seed": 44,
+      "compile_seconds": 0.639,
+      "sample_seconds": 1.095,
+      "rejection_iterations": 51,
+      "object_counts": {
+        "Vacuum": 1,
+        "Floor": 1,
+        "Wall": 4,
+        "DiningTable": 1,
+        "DiningChair": 4,
+        "Couch": 1,
+        "CoffeeTable": 1,
+        "BlockToy": 3,
+        "Toy": 4
+      },
+      "ego_position": [
+        1.5068,
+        -0.8986,
+        0.0351
+      ]
+    },
+    {
+      "scenic_version": "3.1.1",
+      "num_toys": 16,
+      "seed": 44,
+      "compile_seconds": 0.947,
+      "sample_seconds": 1.914,
+      "rejection_iterations": 78,
+      "object_counts": {
+        "Vacuum": 1,
+        "Floor": 1,
+        "Wall": 4,
+        "DiningTable": 1,
+        "DiningChair": 4,
+        "Couch": 1,
+        "CoffeeTable": 1,
+        "BlockToy": 3,
+        "Toy": 16
+      },
+      "ego_position": [
+        0.9093,
+        0.3412,
+        0.0351
+      ]
+    }
+  ],
+  "seed_repeat_matches": true
+}

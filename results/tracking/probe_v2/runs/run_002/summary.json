@@ -1,0 +1,10 @@
+{
+  "steps": 11251,
+  "sim_duration_s": 90.0,
+  "walk_duration_s": 60.0,
+  "walk_start_s": 30.0,
+  "takeoff_timed_out": true,
+  "run": 2,
+  "seed": 3002,
+  "wall_clock_s": 40.78
+}

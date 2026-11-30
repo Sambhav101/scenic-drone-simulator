@@ -1,0 +1,17 @@
+{
+  "mode": "flights",
+  "scenario": "city_drone.scenic",
+  "params": {
+    "numBuildings": 6,
+    "routeMode": "direct"
+  },
+  "base_seed": 0,
+  "num_flights": 0,
+  "only_flights": [
+    1001,
+    1014,
+    1021
+  ],
+  "video": {},
+  "out_dir": "results/drone/videos/direct/near_miss"
+}

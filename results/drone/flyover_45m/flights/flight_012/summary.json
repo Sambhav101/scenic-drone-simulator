@@ -1,0 +1,20 @@
+{
+  "arrived": true,
+  "arrival_time_s": 119.688,
+  "crashed": false,
+  "touch_time_s": null,
+  "touched_obstacle": null,
+  "min_dist_obstacle_m": 0.7958848811743607,
+  "min_dist_obstacle_time_s": 125.36800000000001,
+  "min_dist_obstacle_name": "balcony_0",
+  "within_airframe_radius": false,
+  "min_dist_goal_m": 0.10770794307710312,
+  "sim_duration_s": 134.68800000000002,
+  "steps": 16837,
+  "end_reason": "arrived",
+  "flight": 12,
+  "seed": 1012,
+  "num_buildings": 6,
+  "sampling_iterations": 6,
+  "wall_clock_s": 82.53
+}

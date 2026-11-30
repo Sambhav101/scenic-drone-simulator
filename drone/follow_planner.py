@@ -1,0 +1,202 @@
+"""Where should the following drone go? The planning layer of the follow controller (baseline).
+
+Modes (report Figure 3, a hybrid automaton):
+    climb      straight up over the start point to the follow height
+    wait       up, but the person has not been seen yet: hold over the start point
+    follow     the person is visible: aim for a point 6 m behind them
+    reacquire  the person is hidden: fly to where they were last seen (baseline)
+The drone knows the building boxes (the map) and its own position. It knows
+the person's position only from messages that carry it, i.e. while visible.
+
+Getting there: fly straight if the straight line keeps 1.5 m from every
+building; otherwise follow the shortest path through points just outside the
+building corners (a visibility graph). Everything is horizontal: at the
+follow height every building (10-40 m) is taller than the drone.
+
+Pure Python, no Webots: tested in tests/test_follow_planner.py.
+"""
+
+import collections
+import heapq
+import math
+
+from drone.geometry import footprint_corners, horizontal_clearance, horizontal_distance
+
+
+def default_follow_settings():
+    return {
+        "follow_distance_m": 6.0,      # report: 6 m behind the person
+        "follow_height_m": 8.0,        # report: follow height 8 m (baseline keeps it)
+        "ceiling_m": 20.0,             # report: for the improved controller; unused by the baseline
+        "building_margin_m": 1.5,      # report: target points and paths keep 1.5 m from buildings
+        # DESIGN CHOICE: graph nodes sit 0.3 m further out than the margin, so a path
+        # along a face keeps the margin even with rounding.
+        "node_extra_m": 0.3,
+        "candidate_count": 24,         # points tried on the circle around the person (every 15 degrees)
+        "climb_done_margin_m": 0.5,    # climb ends 0.5 m below the follow height
+        # DESIGN CHOICE: re-plan the path 10 times a second, not every 8 ms step;
+        # the person moves at most 0.18 m in that time.
+        "replan_period_s": 0.1,
+        # The person's walking direction is estimated from their positions over the
+        # last 0.5 s; slower than 0.2 m/s counts as standing (direction unknown).
+        "heading_window_s": 0.5,
+        "min_walking_speed_mps": 0.2,
+    }
+
+
+def unit(dx, dy):
+    length = math.hypot(dx, dy)
+    return (0.0, 0.0) if length == 0 else (dx / length, dy / length)
+
+
+class FollowPlanner:
+    """Turns (time, own position, latest message) into a target point for the position hold."""
+
+    def __init__(self, boxes, settings=None):
+        self.boxes = boxes
+        self.settings = settings or default_follow_settings()
+        self.mode = "climb"
+        self.start_xy = None
+        self.sightings = collections.deque()   # recent (time, x, y) of the person
+        self.last_seen = None
+        self.heading = None            # unit vector of the person's walking direction
+        self.goal = None
+        self.waypoint = None
+        self.next_replan = -math.inf
+        self.nodes = self.corner_nodes()
+        self.edges = {i: [(j, math.dist(a, b)) for j, b in enumerate(self.nodes)
+                          if i != j and self.clear(a, b)] for i, a in enumerate(self.nodes)}
+
+    # ---- geometry helpers ----
+    def free(self, point):
+        return all(horizontal_distance(point, box) >= self.settings["building_margin_m"] for box in self.boxes)
+
+    def clear(self, a, b, margin=None):
+        margin = self.settings["building_margin_m"] if margin is None else margin
+        return all(horizontal_clearance(a, b, box) >= margin for box in self.boxes)
+
+    def nearest_free(self, point):
+        """The point itself if free, else the closest free point on rings of 0.5-3 m around it."""
+        if self.free(point):
+            return point
+        for radius in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0):
+            ring = [(point[0] + radius * math.cos(math.pi * k / 8), point[1] + radius * math.sin(math.pi * k / 8))
+                    for k in range(16)]
+            free = [candidate for candidate in ring if self.free(candidate)]
+            if free:
+                return min(free, key=lambda candidate: math.dist(candidate, point))
+        return point
+
+    def corner_nodes(self):
+        """A point diagonally outside every building corner, kept only if it is free."""
+        offset = self.settings["building_margin_m"] + self.settings["node_extra_m"]
+        nodes = []
+        for box in self.boxes:
+            centre = box["centre"]
+            corners = footprint_corners(box)
+            for k, corner in enumerate(corners):
+                # outward = away from the two neighbouring corners
+                previous, following = corners[k - 1], corners[(k + 1) % 4]
+                ax, ay = unit(corner[0] - following[0], corner[1] - following[1])
+                bx, by = unit(corner[0] - previous[0], corner[1] - previous[1])
+                point = (corner[0] + offset * (ax + bx), corner[1] + offset * (ay + by))
+                if self.free(point):
+                    nodes.append(point)
+        return nodes
+
+    # ---- choosing where to be ----
+    def update_person(self, t, person_xy):
+        """Remember a sighting and re-estimate the walking direction."""
+        self.sightings.append((t, person_xy[0], person_xy[1]))
+        window = self.settings["heading_window_s"]
+        while len(self.sightings) > 2 and self.sightings[1][0] <= t - window:
+            self.sightings.popleft()
+        t0, x0, y0 = self.sightings[0]
+        if t > t0:
+            speed = math.hypot(person_xy[0] - x0, person_xy[1] - y0) / (t - t0)
+            if speed >= self.settings["min_walking_speed_mps"]:
+                self.heading = unit(person_xy[0] - x0, person_xy[1] - y0)
+        self.last_seen = person_xy
+
+    def behind_point(self, person_xy, drone_xy):
+        """The free point on the 6 m circle closest to straight behind the person.
+
+        Before the person has walked, "behind" is the side the drone is on.
+        """
+        d = self.settings["follow_distance_m"]
+        back = (-self.heading[0], -self.heading[1]) if self.heading else unit(
+            drone_xy[0] - person_xy[0], drone_xy[1] - person_xy[1])
+        ideal = (person_xy[0] + d * back[0], person_xy[1] + d * back[1])
+        count = self.settings["candidate_count"]
+        candidates = [(person_xy[0] + d * math.cos(2 * math.pi * k / count),
+                       person_xy[1] + d * math.sin(2 * math.pi * k / count)) for k in range(count)]
+        free = [point for point in [ideal] + candidates if self.free(point)]
+        if not free:
+            return self.nearest_free(ideal)
+        return min(free, key=lambda point: math.dist(point, ideal))
+
+    # ---- getting there ----
+    def path(self, start, goal):
+        """Shortest path start -> goal that keeps the margin; [start, goal] if straight is clear or no path exists.
+
+        DESIGN CHOICE: if the drone has drifted inside the margin, legs leaving it only
+        need to keep 90% of its current distance, otherwise no leg could leave at all.
+        """
+        if not self.nodes:
+            return [start, goal]
+        current = min((horizontal_distance(start, box) for box in self.boxes), default=math.inf)
+        start_margin = min(self.settings["building_margin_m"], 0.9 * current)
+        if self.clear(start, goal, start_margin):
+            return [start, goal]
+        start_edges = [(j, math.dist(start, node)) for j, node in enumerate(self.nodes)
+                       if self.clear(start, node, start_margin)]
+        goal_links = {j: math.dist(node, goal) for j, node in enumerate(self.nodes) if self.clear(node, goal)}
+        best = {j: cost for j, cost in start_edges}
+        previous = {j: None for j, _ in start_edges}
+        queue = [(cost, j) for j, cost in start_edges]
+        heapq.heapify(queue)
+        finished = set()
+        best_total, best_last = math.inf, None
+        while queue:
+            cost, i = heapq.heappop(queue)
+            if i in finished or cost > best.get(i, math.inf):
+                continue
+            finished.add(i)
+            if i in goal_links and cost + goal_links[i] < best_total:
+                best_total, best_last = cost + goal_links[i], i
+            for j, length in self.edges[i]:
+                if cost + length < best.get(j, math.inf):
+                    best[j], previous[j] = cost + length, i
+                    heapq.heappush(queue, (cost + length, j))
+        if best_last is None:
+            return [start, goal]
+        route, node = [], best_last
+        while node is not None:
+            route.append(self.nodes[node])
+            node = previous[node]
+        return [start] + route[::-1] + [goal]
+
+    # ---- one control step ----
+    def update(self, t, position, message):
+        """Target (x, y, altitude) for this step. message: decoded tracking message or None."""
+        settings = self.settings
+        drone_xy = (position[0], position[1])
+        if self.start_xy is None:
+            self.start_xy = drone_xy
+        seen = message is not None and message["seen"]
+        if seen:
+            self.update_person(t, tuple(message["p"]))
+        if self.mode == "climb" and position[2] >= settings["follow_height_m"] - settings["climb_done_margin_m"]:
+            self.mode = "wait"
+        if self.mode == "climb" or self.last_seen is None:
+            return self.start_xy[0], self.start_xy[1], settings["follow_height_m"]    # hold over the start
+        self.mode = "follow" if seen else "reacquire"
+        if t >= self.next_replan or self.waypoint is None:
+            if seen:
+                self.goal = self.behind_point(self.last_seen, drone_xy)
+            else:
+                # The person walks 1-2 m from walls; the drone aims at the nearest point 1.5 m out.
+                self.goal = self.nearest_free(self.last_seen)
+            self.waypoint = self.path(drone_xy, self.goal)[1]
+            self.next_replan = t + settings["replan_period_s"]
+        return self.waypoint[0], self.waypoint[1], settings["follow_height_m"]

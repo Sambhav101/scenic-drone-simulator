@@ -1,0 +1,22 @@
+processing vacuum_d05_t000_i01.json...
+coverage: 1.4e+01 / 2.5e+01 = 56.51%
+processing vacuum_d05_t004_i01.json...
+coverage: 1.3e+01 / 2.5e+01 = 51.49%
+coverage for 0 toy(s)
+    sample: 1
+    mean: 0.5650557593514687
+    median: 0.5650557593514687
+    stdev: None
+    mean robustness: 0.23505575935146866
+Raw Data:
+56.51%
+
+coverage for 4 toy(s)
+    sample: 1
+    mean: 0.5148555989614885
+    median: 0.5148555989614885
+    stdev: None
+    mean robustness: 0.18485559896148845
+Raw Data:
+51.49%
+

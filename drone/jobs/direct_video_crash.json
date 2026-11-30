@@ -1,0 +1,15 @@
+{
+  "mode": "flights",
+  "scenario": "city_drone.scenic",
+  "params": {
+    "numBuildings": 6,
+    "routeMode": "direct"
+  },
+  "base_seed": 0,
+  "num_flights": 0,
+  "only_flights": [
+    1000
+  ],
+  "video": {},
+  "out_dir": "results/drone/videos/direct/crash_seed_1000"
+}

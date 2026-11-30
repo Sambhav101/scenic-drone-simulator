@@ -1,0 +1,11 @@
+{
+  "mode": "flights",
+  "scenario": "city_drone.scenic",
+  "params": {
+    "numBuildings": 6,
+    "routeMode": "flyover"
+  },
+  "base_seed": 1,
+  "num_flights": 2,
+  "out_dir": "checkpoints/cp5_logging/evidence"
+}

@@ -1,0 +1,191 @@
+{
+  "flight_folder": "checkpoints/cp5_logging/evidence/flights/flight_000",
+  "rows_checked": 14,
+  "max_abs_difference_trimesh_m": 8.156001722881001e-05,
+  "max_abs_difference_scenic_m": 8.156001722881001e-05,
+  "note": "trace.csv stores positions and distances rounded to 4 decimals (1/10 mm)",
+  "rows": [
+    {
+      "sim_time": 0.0,
+      "point": [
+        -31.3466,
+        49.1558,
+        0.1001
+      ],
+      "logged": 32.1966,
+      "trimesh": 32.1965889948692,
+      "scenic": 32.1965889948692,
+      "logged_minus_trimesh": 1.1005130794217166e-05,
+      "logged_minus_scenic": 1.1005130794217166e-05
+    },
+    {
+      "sim_time": 8.712,
+      "point": [
+        -31.3167,
+        49.0614,
+        4.8979
+      ],
+      "logged": 32.1054,
+      "trimesh": 32.10541388496877,
+      "scenic": 32.10541388496877,
+      "logged_minus_trimesh": -1.3884968765864869e-05,
+      "logged_minus_scenic": -1.3884968765864869e-05
+    },
+    {
+      "sim_time": 17.424,
+      "point": [
+        -31.3144,
+        49.0484,
+        13.4358
+      ],
+      "logged": 32.2708,
+      "trimesh": 32.27075893703548,
+      "scenic": 32.27075893703548,
+      "logged_minus_trimesh": 4.106296452022207e-05,
+      "logged_minus_scenic": 4.106296452022207e-05
+    },
+    {
+      "sim_time": 26.136,
+      "point": [
+        -31.3145,
+        49.0483,
+        21.9911
+      ],
+      "logged": 34.2388,
+      "trimesh": 34.23888156001723,
+      "scenic": 34.23888156001723,
+      "logged_minus_trimesh": -8.156001722881001e-05,
+      "logged_minus_scenic": -8.156001722881001e-05
+    },
+    {
+      "sim_time": 34.848,
+      "point": [
+        -31.3145,
+        49.0483,
+        30.5463
+      ],
+      "logged": 38.0734,
+      "trimesh": 38.07339040567733,
+      "scenic": 38.07339040567733,
+      "logged_minus_trimesh": 9.594322669670419e-06,
+      "logged_minus_scenic": 9.594322669670419e-06
+    },
+    {
+      "sim_time": 43.56,
+      "point": [
+        -31.3145,
+        49.0483,
+        39.1016
+      ],
+      "logged": 43.2811,
+      "trimesh": 43.28110217206855,
+      "scenic": 43.28110217206855,
+      "logged_minus_trimesh": -2.1720685481341206e-06,
+      "logged_minus_scenic": -2.1720685481341206e-06
+    },
+    {
+      "sim_time": 52.272,
+      "point": [
+        -29.7342,
+        46.2306,
+        45.4322
+      ],
+      "logged": 45.6955,
+      "trimesh": 45.6955232834126,
+      "scenic": 45.6955232834126,
+      "logged_minus_trimesh": -2.328341259527633e-05,
+      "logged_minus_scenic": -2.328341259527633e-05
+    },
+    {
+      "sim_time": 60.984,
+      "point": [
+        -11.5516,
+        20.3262,
+        44.725
+      ],
+      "logged": 32.9277,
+      "trimesh": 32.92767000019331,
+      "scenic": 32.92767000019331,
+      "logged_minus_trimesh": 2.999980669216029e-05,
+      "logged_minus_scenic": 2.999980669216029e-05
+    },
+    {
+      "sim_time": 69.696,
+      "point": [
+        7.3837,
+        -8.0805,
+        44.7402
+      ],
+      "logged": 11.4274,
+      "trimesh": 11.427444460287317,
+      "scenic": 11.427444460287317,
+      "logged_minus_trimesh": -4.446028731663887e-05,
+      "logged_minus_scenic": -4.446028731663887e-05
+    },
+    {
+      "sim_time": 78.408,
+      "point": [
+        12.5292,
+        -17.7857,
+        44.9861
+      ],
+      "logged": 9.5856,
+      "trimesh": 9.585623087190035,
+      "scenic": 9.585623087190035,
+      "logged_minus_trimesh": -2.3087190035298022e-05,
+      "logged_minus_scenic": -2.3087190035298022e-05
+    },
+    {
+      "sim_time": 87.12,
+      "point": [
+        12.2201,
+        -17.5391,
+        34.3885
+      ],
+      "logged": 0.9737,
+      "trimesh": 0.9736741879570389,
+      "scenic": 0.9736741879570389,
+      "logged_minus_trimesh": 2.5812042961148585e-05,
+      "logged_minus_scenic": 2.5812042961148585e-05
+    },
+    {
+      "sim_time": 95.832,
+      "point": [
+        12.217,
+        -17.5407,
+        23.4032
+      ],
+      "logged": 0.9767,
+      "trimesh": 0.9767270276907374,
+      "scenic": 0.9767270276907374,
+      "logged_minus_trimesh": -2.7027690737368992e-05,
+      "logged_minus_scenic": -2.7027690737368992e-05
+    },
+    {
+      "sim_time": 104.544,
+      "point": [
+        12.2174,
+        -17.5431,
+        21.9349
+      ],
+      "logged": 0.8286,
+      "trimesh": 0.8285781331264523,
+      "scenic": 0.8285781331264523,
+      "logged_minus_trimesh": 2.186687354766015e-05,
+      "logged_minus_scenic": 2.186687354766015e-05
+    },
+    {
+      "sim_time": 104.584,
+      "point": [
+        12.2174,
+        -17.5431,
+        21.9313
+      ],
+      "logged": 0.8249,
+      "trimesh": 0.8249781331264536,
+      "scenic": 0.8249781331264536,
+      "logged_minus_trimesh": -7.81331264536611e-05,
+      "logged_minus_scenic": -7.81331264536611e-05
+    }
+  ]
+}

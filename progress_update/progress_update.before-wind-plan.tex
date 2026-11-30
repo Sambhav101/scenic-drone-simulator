@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small, labelfont=bf}
+\graphicspath{{figures/}}
+
+% Marks every result that does not exist yet.
+\newcommand{\tbd}{\textcolor{red}{TBD}}
+% An empty framed box standing in for a figure that does not exist yet.
+\newcommand{\figureplaceholder}[1]{%
+  \fbox{\parbox[c][2.2cm][c]{0.92\linewidth}{\centering\textcolor{red}{Placeholder (not done yet):} #1}}}
+
+\title{CSE 510 Hybrid Systems: Project Progress Update\\[4pt]
+\large Scenic Falsification, from a Robot Vacuum to a Delivery Drone}
+\author{Sambhav Shrestha}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Goal and status}
+
+I am reproducing the robot vacuum case study of Vin et al.~\cite{vin2023} and extending the same
+method to a delivery drone, which the paper's conclusion names as a future application domain.
+Scenic is a language for describing random scenes; \emph{falsification} means running a system in
+many sampled scenes and looking for runs that break a rule. For the final project I will also search
+for drone failures, fix the controller, and apply zonotope reachability to a simplified drone model.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{clll}
+\toprule
+Stage & Task & Status \\
+\midrule
+1 & Reproduce the vacuum study and compare with the paper & Done \\
+2 & Drone scenario, baseline controller, first falsification runs & Done \\
+3 & Guided search, failure grouping, controller fix, retest & Not started \\
+4 & Zonotope reachability on a simplified drone model & Not started \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Rules and robustness}
+
+Each rule is written in signal temporal logic (STL)~\cite{maler2004}. Each run also gets a
+\emph{robustness} score~\cite{fainekos2006}: positive means the rule held with that much margin,
+negative means it was broken by that much. With coverage $c(t)$, distance to the nearest obstacle
+$d_o(t)$ and distance to the delivery point $d_g(t)$:
+\begin{align*}
+\varphi_{\text{vac}} &= F_{[0,300]}\,(c > 1/3), &
+\rho_{\text{vac}} &= \max_{t \in [0,300]} \big(c(t) - 1/3\big),\\
+\varphi_{\text{drone}} &= G\,(d_o \ge 0.5\,\text{m}) \land F\,(d_g < 1\,\text{m}), &
+\rho_{\text{drone}} &= \min\Big( \min_t \big(d_o(t) - 0.5\big),\; \max_t \big(1 - d_g(t)\big) \Big).
+\end{align*}
+The first drone term is the \emph{safety part} and the second the \emph{reach part}. I wrote a small
+robustness module for these operators. It works on the recorded samples only, so anything that
+happens between two samples is not seen, and I count $\rho \le 0$ as a failure.
+
+\section{Work completed}
+
+\subsection{Setup}
+
+macOS on an Apple M1 Pro, Python 3.11, Scenic 3.1.1 and Webots R2025a~\cite{michel2004}.
+Experiments run in batches without manual input. Scoring, figures and tables are produced by scripts
+from the logged data, and the project's 44 unit tests pass.
+
+\subsection{Vacuum study (stage 1)}
+
+I ran the paper's settings: 0, 1, 2, 4, 8 and 16 toys with 25 runs each (150 runs), using seeds 44
+to 68 at every toy count. The scenario, world and vacuum controller come from the Scenic repository's
+example; I changed the mesh file paths and restructured the supervisor script that runs the episodes.
+The paper plots the mean robustness (its Fig.~5) but prints no values, so I measured them from the
+positions of the dots in the arXiv version.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rccccc}
+\toprule
+Toys & Failures (mine) & Mean $\rho$ (mine) & Standard error & Mean $\rho$ (paper) & Mine $-$ paper \\
+\midrule
+0  & 3/25  & 0.112 & 0.027 & 0.121 & $-0.009$ \\
+1  & 3/25  & 0.095 & 0.031 & 0.126 & $-0.031$ \\
+2  & 6/25  & 0.079 & 0.033 & 0.069 & $+0.010$ \\
+4  & 7/25  & 0.050 & 0.028 & 0.060 & $-0.010$ \\
+8  & 5/25  & 0.053 & 0.027 & 0.032 & $+0.021$ \\
+16 & 11/25 & 0.028 & 0.024 & 0.006 & $+0.022$ \\
+\bottomrule
+\end{tabular}
+\caption{Vacuum results against the paper. In total 35 of my 150 runs failed.}
+\label{tab:vacuum}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\linewidth}
+\includegraphics[width=\linewidth]{vacuum_vs_paper}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}
+\includegraphics[width=\linewidth]{vacuum_failure_rate}
+\end{minipage}
+\caption{Left: mean robustness, mine (bars are one standard error) and the paper's. Right: my failure
+rate with 95\% Wilson intervals.}
+\end{figure}
+
+\paragraph{What matches.} Both studies have a lower mean robustness with 16 toys than with none, and
+neither falls at every step. Each per-level gap is about one of my standard errors or less (this is
+not a formal test, since the paper gives no spread). The one failure rate the paper states is ``up to
+44\% with 16 toys''; I also got 44\% (11/25), although my 95\% interval, 27\% to 63\%, is wide.
+
+\paragraph{What does not.} The drop from 0 to 16 toys is 0.084 in my runs against 0.115 in the paper.
+Scoring the whole run instead of the first 300\,s, or using the threshold 0.33 of the example's
+script, does not close the gap. I have not found the cause. The paper does not state its Webots
+version or seeds.
+
+\paragraph{How clear is the trend?} The failure-rate intervals of all pairs of levels overlap.
+Because every level used the same seeds, I also compared 0 and 16 toys seed by seed: the mean drop is
+0.084 (95\% interval 0.010 to 0.159), with $p = 0.029$ for both a paired $t$-test and a sign-flip
+permutation test and $p = 0.008$ for a Wilcoxon signed-rank test. Ten seeds failed only with 16 toys
+and two only with none (exact McNemar $p = 0.039$). I chose this comparison after seeing the data, so
+it is exploratory. I do not claim differences between the intermediate levels.
+
+\subsection{Drone scenario (stage 2)}
+
+Scenic samples a 100\,m $\times$ 100\,m block with six box buildings (sides 8 to 16\,m, heights 10 to
+40\,m), places a $2 \times 3$\,m balcony on one of them, and places a DJI Mavic 2 Pro on the ground
+more than 20\,m from the balcony. The delivery point is 1\,m above the balcony, and the balcony itself
+counts as an obstacle. I checked that the positions and angles Webots reports for the buildings match
+what Scenic sampled, and that collisions are detected in a drop test.
+
+The \emph{direct} baseline controller is told only the delivery point. It uses the stock Webots Mavic
+stabilisation with an added position-hold law: climb to 3\,m above the delivery height, fly toward the
+point, and descend. It does not know where the buildings are. For comparison, a \emph{fly-over} route
+cruises at 45\,m, above every building. The true position and distances are logged every 8\,ms.
+
+\subsection{First drone results}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Route (same 30 cities) & Satisfied & Violated & \shortstack{Closest approach,\\violated flights} & \shortstack{Closest approach,\\satisfied flights} \\
+\midrule
+Direct (baseline) & 13/30 & 17/30 & 0.02--0.21\,m & at least 0.58\,m \\
+Fly-over at 45\,m & 30/30 & 0/30 & -- & at least 0.76\,m \\
+\bottomrule
+\end{tabular}
+\caption{Drone results, seeds 1000--1029. Distances are from the drone's centre to a surface.}
+\end{table}
+
+All 17 violations are collisions, and each broke both the safety and the reach part. In 10 the drone
+hit the delivery building itself and in 7 it hit another building on the way. This is expected from a
+controller that cannot see obstacles; its purpose is to give stage~3 failures to find and fix.
+
+Two properties of the score matter for stage~3. For every crashed flight, the total robustness equals
+the reach part ($-64.6$ to $-3.6$\,m), which hides how close the drone came to a wall. And 10 of the
+13 successful flights have the same score ($+0.29$\,m), set by the hover above the balcony rather than
+by the route.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{drone_city_seed_1000}
+\caption{A failed flight (seed 1000): flying straight toward the delivery point, the drone hits the
+delivery building before it reaches the balcony.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{drone_robustness_hist}
+\caption{Robustness of the 30 flights per route: total score (left) and safety part alone (right).}
+\end{figure}
+
+\section{Problems and limitations}
+
+\begin{itemize}
+\item \textbf{The vacuum simulation is not repeatable.} A seed fixes the room but not the drive.
+Repeating seed 44 with no toys gave coverage of 0.565 or 0.472 over the full run. This is about as
+large as the difference between my best and worst toy levels. I have not found the cause.
+\item \textbf{Vacuum outliers.} 16 of the 35 failures covered less than 1/6 of the room.
+\item \textbf{Timing and coverage.} An episode lasts 312 simulated seconds (0.26\,s steps, not
+0.25\,s); only the first 300\,s are scored. Coverage is the example's approximate measure, which is
+neither clipped to the room nor reduced for furniture; I also drop path points closer than 1\,mm.
+\item \textbf{The drone's level leg is a curve,} up to about 6\,m off the straight line in the successful
+baseline flights, mainly because the stock roll and pitch gains differ. All flights so far have this
+flaw.
+\item \textbf{Scoring and scope.} A crashed flight is scored over its whole log, including the fall.
+The airframe is about 1/3\,m across, so real clearances are smaller than the centre distances by up
+to about 1/6\,m. Flights used still air and perfect sensors. Only balcony delivery is built, not
+rooftop delivery.
+\end{itemize}
+
+\section{Remaining work}
+
+Everything in this section is planned; entries marked \tbd{} have no result yet.
+
+\subsection{Guided falsification (stage 3a)}
+
+I will replace random sampling with a search that uses robustness to choose the next scene, and
+compare how quickly each finds failures. Because a crash's total score is dominated by distance to
+the goal, I will first try guiding the search by the safety part alone, or by scoring only up to the
+first touch. The search method itself is still open. Random sampling already fails often against the
+direct controller, so the comparison will be made on a controller that is harder to break, such as the
+fixed one of Section~\ref{sec:fix}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Search method & Flights & Failures found & Flights until first failure \\
+\midrule
+Random sampling & \tbd & \tbd & \tbd \\
+Robustness-guided & \tbd & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
+\caption{Placeholder: random against guided search.}
+\end{table}
+
+\subsection{Failure grouping, controller fix and retest (stage 3b)}
+\label{sec:fix}
+
+I will group the failures by cause, starting from the split above and checking whether features such
+as which building was hit and where along the route give more groups. I will then fix the most common
+cause (for example, approaching the balcony from its open side), fix the curved leg, and re-fly the
+same seeds to see which failures disappear and whether new ones appear.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Failure group (same 30 seeds) & Before fix & After fix \\
+\midrule
+Hit the delivery building & 10 & \tbd \\
+Hit another building & 7 & \tbd \\
+Other or new failures & 0 & \tbd \\
+\midrule
+Total failures out of 30 & 17 & \tbd \\
+\bottomrule
+\end{tabular}
+\caption{Placeholder: failures before and after the controller fix.}
+\end{table}
+
+\subsection{Zonotope reachability (stage 4)}
+
+I will derive a simplified linear model of the drone's position and velocity under the position-hold
+law, $x_{k+1} = A x_k + b_k + w_k$, with the wind disturbance $w_k$ in a bounded box $W$. Starting
+from a box of initial positions, I will compute zonotope reachable sets~\cite{girard2005} along the
+route and report which starting boxes keep the 0.5\,m margin, first for one or two scenes. A safety
+result will hold for the simplified model only, not for the Webots drone. I will compare the sets with
+simulated flights; the simulations have no wind yet, so I must either add it or state that the two are
+not directly comparable.
+
+\begin{figure}[H]
+\centering
+\figureplaceholder{zonotope reachable set along a route, with the building margins.}
+\caption{Placeholder: reachable set and safety margin.}
+\end{figure}
+
+\subsection{Order of work and final deliverables}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{cXX}
+\toprule
+Order & Task & Output \\
+\midrule
+1 & Choose the guiding score; run guided and random search & Search comparison \\
+2 & Group failures; fix the controller; re-fly the same seeds & Before/after failure rates \\
+3 & Derive the linear model; compute reachable sets & Reachability figure and safe starting boxes \\
+4 & If time allows: more or repeated vacuum runs & Tighter comparison with the paper \\
+5 & Write the final report and record videos & Report, plots, simulation videos \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The main risks are that the guided search is steered by the wrong part of the score, and that the
+linear model is too far from the simulated drone for the reachable sets to say much about it.
+
+\section*{Use of tools}
+
+I used an AI coding assistant (Claude Code) to help write the code, run the experiments, produce the
+figures and tables, and draft this update.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}
+\bibitem{vin2023} E.~Vin, S.~Kashiwa, M.~Rhea, D.~J. Fremont, E.~Kim, T.~Dreossi, S.~Ghosh, X.~Yue,
+A.~L. Sangiovanni-Vincentelli, and S.~A. Seshia. 3D environment modeling for falsification and beyond
+with Scenic 3.0. In \emph{Computer Aided Verification (CAV)}, 2023. arXiv:2307.03325.
+\bibitem{maler2004} O.~Maler and D.~Nickovic. Monitoring temporal properties of continuous signals.
+In \emph{FORMATS}, 2004.
+\bibitem{fainekos2006} G.~E. Fainekos and G.~J. Pappas. Robustness of temporal logic specifications.
+In \emph{Formal Approaches to Software Testing and Runtime Verification}, pp.~178--192. Springer, 2006.
+\bibitem{michel2004} O.~Michel. Webots: Professional mobile robot simulation.
+\emph{International Journal of Advanced Robotic Systems}, 1(1):39--42, 2004.
+\bibitem{girard2005} A.~Girard. Reachability of uncertain linear systems using zonotopes. In
+\emph{Hybrid Systems: Computation and Control}. Springer, 2005.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,39 @@
+{
+  "goal": [
+    -60.0,
+    45.0,
+    30.0
+  ],
+  "rows": 22501,
+  "log_duration_s": 180.0,
+  "phase_start_times_s": {
+    "climb": 0.0,
+    "cruise": 48.544,
+    "descend": 81.304,
+    "final": 91.488
+  },
+  "max_altitude_m": 45.5885,
+  "max_abs_roll_rad": 0.1492,
+  "max_abs_pitch_rad": 0.2097,
+  "climb_sideways_drift_m": 0.11224125801148169,
+  "cruise_max_speed_mps": 3.2148319551727766,
+  "cruise_altitude_min_m": 44.0047,
+  "cruise_altitude_max_m": 45.5885,
+  "cruise_leg_length_m": 75.10898480275179,
+  "horizontal_overshoot_past_goal_m": -0.10454760333429647,
+  "lowest_altitude_after_cruise_m": 29.8959,
+  "altitude_undershoot_below_goal_m": 0.10409999999999897,
+  "max_horizontal_error_while_descending_m": 0.4999507375732146,
+  "first_time_within_1m_s": 97.032,
+  "min_distance_to_goal_m": 0.1078,
+  "max_distance_to_goal_after_arrival_m": 0.9992,
+  "left_the_1m_radius_after_arrival": false,
+  "last_10s_mean_distance_to_goal_m": 0.11200295763389244,
+  "last_10s_max_distance_to_goal_m": 0.1122,
+  "final_position": [
+    -59.8965,
+    44.9576,
+    29.9993
+  ],
+  "final_phase": "final"
+}

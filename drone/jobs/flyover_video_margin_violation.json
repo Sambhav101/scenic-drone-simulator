@@ -1,0 +1,15 @@
+{
+  "mode": "flights",
+  "scenario": "city_drone.scenic",
+  "params": {
+    "numBuildings": 6,
+    "routeMode": "flyover"
+  },
+  "base_seed": 0,
+  "num_flights": 0,
+  "only_flights": [
+    2089
+  ],
+  "video": {},
+  "out_dir": "results/drone/videos/flyover_45m/margin_violation_seed_2089"
+}

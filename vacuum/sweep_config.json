@@ -1,0 +1,12 @@
+{
+ "seed": 44,
+ "iterations": 25,
+ "duration_min": 5,
+ "num_toys_list": [0, 1, 2, 4, 8, 16],
+ "timestep_s": 0.25,
+ "output_dir": "/Users/sambhav/projects/scenic-drone-simulator/results/vacuum/traces",
+ "meta_dir": "/Users/sambhav/projects/scenic-drone-simulator/results/vacuum/episode_meta",
+ "skip": [],
+ "movie": null,
+ "sleep_before_reload_s": 1
+}
