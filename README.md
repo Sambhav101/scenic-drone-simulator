@@ -101,7 +101,7 @@ More videos: Webots footage from a distant camera, `results/tracking/videos/trac
 | `tests/` | Unit tests |
 | `tools/` | Unattended Webots runner, frames-to-video |
 | `results/` | Scenes, scores, figures and videos (raw per-step traces are not committed) |
-| `midreport/` | Midterm report (LaTeX source, figures, PDF) |
+| `midreport/` | Midterm report (PDF) |
 
 In the code and logs the moving target is called `person` (for example the trace columns
 `person_x`, `person_y`) and its path a `walk` (`drone/walk.py`), after the Webots pedestrian model
