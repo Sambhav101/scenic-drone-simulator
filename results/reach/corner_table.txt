@@ -1,0 +1,17 @@
+W-only tube (no initial-set width), half-width in x after 1 s / 2 s: [np.float64(0.296), np.float64(2.042)] m; observed max open-loop error on held-out runs: 0.15 / 0.87 m (python -m reach.model_fit)
+scenario               reacquire      W    verdict               br  clr_lb clr_wit clock  amb  real   sec  reasons
+synthetic, box 0.25 m  baseline       W1   UNSAFE-REACHABLE       3    0.00    0.00  14.3 33930         8.6  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+synthetic, box 0.5 m   baseline       W1   UNSAFE-REACHABLE       6    0.00    0.00  14.7 69856        17.8  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+synthetic, box 1.0 m   baseline       W1   UNSAFE-REACHABLE      10    0.00    0.00  15.3 120273        34.8  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+synthetic, box 0.5 m   baseline       W0   UNSAFE-REACHABLE      16    0.00    0.33  13.3 108070        42.1  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+synthetic, box 0.5 m   lowpass a=2.0  W0   UNSAFE-REACHABLE      16    0.00    0.33  13.5 67719        51.7  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+synthetic, box 0.5 m   lowpass a=1.0  W0   UNSAFE-REACHABLE      16    0.00    0.33  13.5 61774        33.6  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+synthetic, box 0.5 m   lowpass a=0.5  W0   UNSAFE-REACHABLE      16    0.00    0.33  13.5 79137        45.6  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+run 15 (real box)      baseline       W1   UNSAFE-REACHABLE       2    0.00    2.73   7.3 5925  100%  19.2  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+run 15 (real box)      baseline       W0   UNSAFE-REACHABLE      16    0.00    0.00   6.3 14183  100%  50.1  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+run 13 (real box)      baseline       W1   UNSAFE-REACHABLE      14    0.00    0.00   7.5 41368  100% 145.0  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+run 13 (real box)      baseline       W0   UNSAFE-REACHABLE      16    0.00    0.16   6.3 12292  100%  55.0  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+run 07 (real box)      baseline       W1   UNSAFE-REACHABLE      16    0.00    0.00   7.6 47098  100% 219.4  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+run 07 (real box)      baseline       W0   UNSAFE-REACHABLE      16    0.00    1.30   6.0 2225  100%  36.3  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+run 29 (real box)      baseline       W1   UNSAFE-REACHABLE       2    0.00    0.00   6.7 5129  100%  21.4  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
+run 29 (real box)      baseline       W0   UNSAFE-REACHABLE      16    0.00    0.99   6.0  300   80%  13.0  clearance < 0.5 m; clock unresolved at horizon; hidden > 5 s; target distance > 15 m
