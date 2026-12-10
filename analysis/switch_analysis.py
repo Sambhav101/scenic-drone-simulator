@@ -3,7 +3,7 @@
 Run from the project root:   ./venv/bin/python -m analysis.switch_analysis [--waypoint switch_row]
 Reads:  results/tracking/baseline/robustness.csv (made by analysis.score_tracking),
         results/tracking/baseline/runs/run_NNN/{controller.csv, trace.csv, scene.json, summary.json},
-        results/tracking/baseline_contacts/{robustness.csv, runs/run_NNN/trace.csv}
+        results/tracking/baseline_contacts/{robustness.csv, runs/run_NNN/summary.json}
 Writes: results/tracking/baseline/switches.csv (one row per Follow -> Reacquire switch), and prints
         every Section 5 number next to the value the midterm report states.
 
@@ -152,8 +152,10 @@ def analyse_run(folder, robustness_row, waypoint_choice):
 
 
 def touched_building(folder):
-    """Did Webots report a contact between the drone and a building during the walk?"""
-    return any(row["touching_building"] for row in walking_rows(folder))
+    """Did Webots report a contact between the drone and a building during the walk?
+
+    The recorder (drone/tracking_log.py) counts these steps in summary.json, walking steps only."""
+    return read_json(folder / "summary.json").get("touch_steps", 0) > 0
 
 
 # ---------- the Section 5 numbers ----------
@@ -165,6 +167,10 @@ def span(values, digits=1):
     text = f"{min(kept):.{digits}f}-{max(kept):.{digits}f}" if kept else "none"
     missing = len(values) - len(kept)
     return text + (f" ({missing} without a value)" if missing else "")
+
+
+def n_failed(runs):
+    return sum(not run["satisfied"] for run in runs)
 
 
 def turns_needed(runs):
@@ -184,7 +190,7 @@ def section5_numbers(base, contacts, waypoint_choice):
     violating = {p: [run for run in runs if p in run["failed_parts"]] for p in parts}
     safety_runs = violating["safety"]
     road_turns, city_turns, safety_turns = (turns_needed(group) for group in (road, city, safety_runs))
-    city_fail_rate = sum(not run["satisfied"] for run in city) / len(city)
+    city_fail_rate = n_failed(city) / len(city)
     logged = [run for run in safety_runs if (contacts / "runs" / run["run"]).exists()]
     contact_runs = [run["run"] for run in logged if touched_building(contacts / "runs" / run["run"])]
     no_contact = [run["row"] for run in logged if run["run"] not in contact_runs]
@@ -223,7 +229,7 @@ def section5_numbers(base, contacts, waypoint_choice):
          span(-float(run["row"]["near"]) for run in runs if run["failed_parts"] == ["near"]) + " m"),
         ("Passing runs: mean distance to the target", "8.9 m",
          f"{np.mean([run['mean_d_h'] for run in runs if run['satisfied']]):.1f} m (mean of per-run means)"),
-        ("Road runs failing", "0 of 10", f"{sum(not run['satisfied'] for run in road)} of {len(road)}"),
+        ("Road runs failing", "0 of 10", f"{n_failed(road)} of {len(road)}"),
         ("P(all 10 road runs pass at the city failure rate)", "0.002",
          f"{(1 - city_fail_rate) ** len(road):.4f} (city rate {city_fail_rate:.3f})"),
         ("Switches per run, road vs city", "2.3 vs 1.2",

@@ -60,7 +60,7 @@ def main():
     config = default_config()
     out_dir = config["results"] / "tracking" / "baseline"
     scores = {row["run"]: row for row in read_csv_rows(out_dir / "robustness.csv")}
-    fig, axes, s = plotting.new_figure(1, len(RUNS), size=(14.0, 4.0))
+    fig, axes, s = plotting.new_figure(1, len(RUNS), size=(3.5 * len(RUNS), 4.0))
     for ax, (run, story, failed_parts) in zip(axes, RUNS):
         name = f"run_{run:03d}"
         # The captions are written by hand: stop if a re-run changed what the run shows.
