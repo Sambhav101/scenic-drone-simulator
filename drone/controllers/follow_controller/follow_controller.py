@@ -21,7 +21,7 @@ from drone.scene_io import read_json  # noqa: E402
 
 
 LOG_COLUMNS = ["controller_time", "sent", "walk_time", "seen", "mode", "goal_x", "goal_y",
-               "waypoint_x", "waypoint_y", "target_altitude", "x", "y", "z"]
+               "waypoint_x", "waypoint_y", "target_altitude", "x", "y", "z", "braking"]
 
 
 def main():
@@ -48,12 +48,12 @@ def main():
             log = open(run_dir / "controller.csv", "w", buffering=1)
             log.write(",".join(LOG_COLUMNS) + "\n")
         now = robot.getTime()
-        x, y, altitude = planner.update(now, sensors["position"], message)
+        x, y, altitude = planner.update(now, sensors["position"], message, sensors["velocity"])
         hold.fly_towards(sensors, x, y, altitude)
         goal = planner.goal or ("", "")    # no goal while climbing or waiting
         position = sensors["position"]
         row = (f"{now:.3f}", message["sent"], message["t"], int(message["seen"]), planner.mode, goal[0], goal[1],
-               f"{x:.4f}", f"{y:.4f}", f"{altitude:.2f}", *(f"{value:.4f}" for value in position))
+               f"{x:.4f}", f"{y:.4f}", f"{altitude:.2f}", *(f"{value:.4f}" for value in position), planner.braking)
         log.write(",".join(str(value) for value in row) + "\n")
 
 

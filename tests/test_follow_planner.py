@@ -93,3 +93,42 @@ def test_settings_match_the_report():
     settings = default_follow_settings()
     assert (settings["follow_distance_m"], settings["follow_height_m"], settings["ceiling_m"]) == (6, 8, 20)
     assert settings["building_margin_m"] == 1.5
+
+
+# ---- improved controller: setpoint slew and safe approach speed ----
+
+def settings(**changes):
+    return {**default_follow_settings(), **changes}
+
+
+def test_slew_limits_how_fast_the_setpoint_moves():
+    planner = FollowPlanner([], settings(slew_mps=2.0))
+    assert planner.shape(0.0, (0.0, 0.0), None, (10.0, 0.0)) == pytest.approx((0.0, 0.0))   # starts at the drone
+    assert planner.shape(0.5, (0.0, 0.0), None, (10.0, 0.0)) == pytest.approx((1.0, 0.0))
+    # waypoint now straight up: the setpoint moves 1 m (2 m/s * 0.5 s) toward it, from (1, 0)
+    x, y = planner.shape(1.0, (0.0, 0.0), None, (1.0, 10.0))
+    assert (x, y) == pytest.approx((1.0, 1.0))
+
+
+def test_slew_off_passes_the_waypoint_through():
+    planner = FollowPlanner([], settings())
+    assert planner.shape(0.0, (0.0, 0.0), (3.0, 0.0), (10.0, 5.0)) == (10.0, 5.0)
+    assert planner.braking == 0
+
+
+def test_governor_pushes_the_setpoint_away_when_approaching_a_wall_too_fast():
+    wall = building(size=(10, 10))                   # face at x = 5
+    planner = FollowPlanner([wall], settings(brake_decel_mps2=1.0, brake_margin_m=1.0, brake_gain=3.0))
+    # 2 m from the face, margin 1 m: allowed = sqrt(2 * 1 * 1) = 1.41 m/s toward the wall. Flying 3 m/s toward it.
+    x, y = planner.shape(0.0, (7.0, 0.0), (-3.0, 0.0), (0.0, 0.0))
+    assert planner.braking == 1
+    assert x > 7.0                                    # setpoint now on the far side of the drone, away from the wall
+    assert y == pytest.approx(0.0)
+
+
+def test_governor_leaves_a_slow_or_tangential_motion_alone():
+    wall = building(size=(10, 10))
+    planner = FollowPlanner([wall], settings(brake_decel_mps2=1.0))
+    assert planner.shape(0.0, (7.0, 0.0), (-1.0, 0.0), (0.0, 0.0)) == (0.0, 0.0)    # slow enough
+    assert planner.shape(0.1, (7.0, 0.0), (0.0, 3.0), (0.0, 0.0)) == (0.0, 0.0)     # fast, but along the wall
+    assert planner.braking == 0

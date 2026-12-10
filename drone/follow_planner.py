@@ -20,7 +20,7 @@ import collections
 import heapq
 import math
 
-from drone.geometry import footprint_corners, horizontal_clearance, horizontal_distance
+from drone.geometry import closest_point_on_box, footprint_corners, horizontal_clearance, horizontal_distance
 
 
 def default_follow_settings():
@@ -41,6 +41,16 @@ def default_follow_settings():
         # last 0.5 s; slower than 0.2 m/s counts as standing (direction unknown).
         "heading_window_s": 0.5,
         "min_walking_speed_mps": 0.2,
+        # --- improved controller (both off by default: the baseline is unchanged) ---
+        # Setpoint slew: the setpoint sent to the position hold moves toward the planned
+        # waypoint by at most this many m/s, so a 6 m jump at a mode switch is spread out.
+        "slew_mps": None,
+        # Safe approach speed: the speed toward the nearest building may not exceed
+        # sqrt(2 * a * (distance - safe margin)); above it, the setpoint is pushed away from the
+        # building by brake_gain metres per m/s of excess, which makes the position hold brake.
+        "brake_decel_mps2": None,
+        "brake_margin_m": 1.0,
+        "brake_gain": 3.0,
     }
 
 
@@ -63,6 +73,9 @@ class FollowPlanner:
         self.goal = None
         self.waypoint = None
         self.next_replan = -math.inf
+        self.setpoint = None           # slewed setpoint (improved controller)
+        self.last_t = None
+        self.braking = 0               # 1 while the safe-approach-speed rule is acting
         self.nodes = self.corner_nodes()
         self.edges = {i: [(j, math.dist(a, b)) for j, b in enumerate(self.nodes)
                           if i != j and self.clear(a, b)] for i, a in enumerate(self.nodes)}
@@ -176,9 +189,48 @@ class FollowPlanner:
             node = previous[node]
         return [start] + route[::-1] + [goal]
 
+    # ---- shaping the setpoint (improved controller) ----
+    def shape(self, t, drone_xy, velocity, waypoint):
+        """The setpoint actually sent: the waypoint, slewed and kept from approaching a wall too fast."""
+        settings = self.settings
+        dt = 0.0 if self.last_t is None else t - self.last_t
+        self.last_t = t
+        target = waypoint
+        if settings["slew_mps"] is not None:
+            if self.setpoint is None:
+                self.setpoint = drone_xy
+            step = settings["slew_mps"] * dt
+            gap = math.dist(self.setpoint, waypoint)
+            if gap <= step:
+                self.setpoint = waypoint
+            else:
+                self.setpoint = (self.setpoint[0] + (waypoint[0] - self.setpoint[0]) * step / gap,
+                                 self.setpoint[1] + (waypoint[1] - self.setpoint[1]) * step / gap)
+            target = self.setpoint
+        self.braking = 0
+        if settings["brake_decel_mps2"] is not None and velocity is not None and self.boxes:
+            nearest = min((closest_point_on_box((*drone_xy, 0.0), box) for box in self.boxes),
+                          key=lambda c: math.hypot(c[0] - drone_xy[0], c[1] - drone_xy[1]))
+            dx, dy = drone_xy[0] - nearest[0], drone_xy[1] - nearest[1]
+            distance = math.hypot(dx, dy)
+            if distance > 0:
+                nx, ny = dx / distance, dy / distance                  # away from the building
+                toward = -(velocity[0] * nx + velocity[1] * ny)
+                room = max(distance - settings["brake_margin_m"], 0.0)
+                allowed = math.sqrt(2 * settings["brake_decel_mps2"] * room)
+                if toward > allowed:
+                    push = settings["brake_gain"] * (toward - allowed)
+                    rel_n = (target[0] - drone_xy[0]) * nx + (target[1] - drone_xy[1]) * ny
+                    if rel_n < push:
+                        target = (target[0] + (push - rel_n) * nx, target[1] + (push - rel_n) * ny)
+                        self.braking = 1
+        return target
+
     # ---- one control step ----
-    def update(self, t, position, message):
-        """Target (x, y, altitude) for this step. message: decoded tracking message or None."""
+    def update(self, t, position, message, velocity=None):
+        """Target (x, y, altitude) for this step. message: decoded tracking message or None.
+
+        velocity: the drone's own horizontal velocity (vx, vy), used by the improved controller only."""
         settings = self.settings
         drone_xy = (position[0], position[1])
         if self.start_xy is None:
@@ -199,4 +251,5 @@ class FollowPlanner:
                 self.goal = self.nearest_free(self.last_seen)
             self.waypoint = self.path(drone_xy, self.goal)[1]
             self.next_replan = t + settings["replan_period_s"]
-        return self.waypoint[0], self.waypoint[1], settings["follow_height_m"]
+        target = self.shape(t, drone_xy, velocity, self.waypoint)
+        return target[0], target[1], settings["follow_height_m"]
