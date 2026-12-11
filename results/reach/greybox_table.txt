@@ -1,0 +1,151 @@
+Grey-box model: G = [[0.3208, 0.0013], [0.0009, 0.1943]], c = 0.6782 1/s, T = 0.018 s; W corr = |e| <= [0.1146, 0.1227] m/s^2 (constant over the window).
+Cases: 53 analysable Follow->Reacquire switches; skipped 7: run 0 57.0 s (log too short); run 1 58.1 s (log too short); run 3 58.3 s (log too short); run 18 58.3 s (log too short); run 19 58.1 s (log too short); run 20 54.1 s (after an earlier wall contact); run 22 59.4 s (log too short)
+Empirical tube (grey-box closed-loop prediction error, max x 1.2, all runs) at +1/+2/+3/+4.32 s: 0.07 / 0.20 / 0.34 / 0.46 m; held-out starts leaving the train tube: 0.00% of 10738
+Soundness check (9 cases x 2 branches, 64 concrete model trajectories each, every row): inside the sets 100.00%
+Columns: lb = sound zonotope clearance lower bound (m) over switch-0.29 s .. +4.03 s, 7 switch-time branches, with W / with e = 0; wit = closest of 64 sampled concrete model trajectories with W (an inner estimate, not a bound); tube = nominal grey-box path - empirical tube (not a proof); in = real path inside the W set.
+Schedule 'goal': Reacquire setpoint = logged goal (as round 2). 'routed': = logged Reacquire waypoint.
+
+== schedule 'goal'
+run  t_sw  real | W: verdict          lb   wit | e=0: verdict        lb |  tube |   in
+  2  49.7  1.99 | UNKNOWN           0.00  1.81 | PROVEN            1.87 |  1.99 | 100%
+  4  42.2  2.75 | UNKNOWN           0.00  0.57 | UNKNOWN           0.00 |  0.58 | 100%
+  5  21.1  1.96 | UNKNOWN           0.00  0.83 | UNKNOWN           0.26 |  0.75 | 100%
+  5  39.2  0.63 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46 | 100%
+  6  23.6  2.52 | UNKNOWN           0.00  1.62 | PROVEN            0.66 |  1.98 | 100%
+  6  52.8  0.16 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46 | 100%
+  7  36.4  2.12 | UNKNOWN           0.00  0.78 | PROVEN            0.73 |  1.00 | 100%
+  8  38.0  2.02 | UNKNOWN           0.00  1.83 | PROVEN            1.95 |  2.02 | 100%
+  9  21.0  2.66 | PROVEN            1.28  2.15 | PROVEN            2.51 |  2.58 | 100%
+ 10  35.9  2.17 | UNSAFE-REACHABLE  0.00  0.41 | UNKNOWN           0.00 |  0.56 | 100%
+ 11  42.9  1.91 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.07 | 100%
+ 11  53.1  1.84 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.18 | -0.00 | 100%
+ 12  43.5  2.11 | UNKNOWN           0.00  1.75 | PROVEN            0.91 |  1.86 | 100%
+ 13  31.9  0.17 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46 | 100%
+ 14  53.3  0.35 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46 | 100%
+ 15  47.0  0.15 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46 | 100%
+ 16  32.2  0.59 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46 | 100%
+ 17  45.9  2.30 | UNKNOWN           0.00  1.27 | PROVEN            0.67 |  1.32 | 100%
+ 19  47.5  2.20 | UNKNOWN           0.00  2.02 | PROVEN            1.25 |  2.20 | 100%
+ 20  16.6  0.18 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.43 | 100%
+ 21  51.4  2.01 | UNKNOWN           0.00  0.74 | PROVEN            0.95 |  1.13 | 100%
+ 22  21.8  1.87 | UNKNOWN           0.00  1.08 | PROVEN            1.14 |  1.28 | 100%
+ 23  28.4  2.77 | PROVEN            0.75  2.49 | PROVEN            2.63 |  2.77 | 100%
+ 25   9.0  0.50 | UNSAFE-REACHABLE  0.00  0.10 | UNSAFE-REACHABLE  0.00 |  0.23 | 100%
+ 25  40.9  0.17 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46 | 100%
+ 26  17.7  2.45 | UNKNOWN           0.39  1.57 | PROVEN            1.56 |  1.70 | 100%
+ 26  51.1  0.67 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46 | 100%
+ 27  45.4  3.10 | UNKNOWN           0.00  2.55 | PROVEN            2.90 |  3.10 | 100%
+ 28  27.0  1.38 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.28 | 100%
+ 29  49.8  0.98 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.44 | 100%
+ 30  52.7  1.74 | UNKNOWN           0.00  1.58 | PROVEN            1.47 |  1.74 | 100%
+ 30  69.8  1.72 | UNKNOWN           0.00  1.60 | PROVEN            1.65 |  1.72 | 100%
+ 31  21.2  2.14 | UNKNOWN           0.31  1.94 | PROVEN            1.41 |  2.01 | 100%
+ 31  29.8  1.96 | UNSAFE-REACHABLE  0.00  0.30 | UNKNOWN           0.14 |  0.49 | 100%
+ 31  37.7  1.82 | UNKNOWN           0.00  0.74 | UNKNOWN           0.35 |  0.68 | 100%
+ 32  19.1  2.31 | UNKNOWN           0.00  1.55 | UNKNOWN           0.00 |  1.35 | 100%
+ 32  28.9  2.30 | UNKNOWN           0.00  1.05 | UNKNOWN           0.00 |  1.09 | 100%
+ 32  38.5  2.32 | UNKNOWN           0.00  1.14 | UNKNOWN           0.29 |  1.10 | 100%
+ 33  31.4  2.24 | UNKNOWN           0.00  1.00 | PROVEN            0.67 |  1.18 | 100%
+ 33  41.3  1.65 | UNKNOWN           0.00  0.91 | UNKNOWN           0.49 |  0.82 | 100%
+ 34  21.3  2.28 | UNKNOWN           0.00  1.85 | PROVEN            1.06 |  1.89 | 100%
+ 34  28.9  2.37 | UNKNOWN           0.00  1.17 | PROVEN            0.51 |  1.12 | 100%
+ 34  40.1  2.42 | UNKNOWN           0.00  1.51 | PROVEN            0.96 |  1.48 | 100%
+ 35  23.4  1.90 | UNKNOWN           0.00  0.97 | UNKNOWN           0.25 |  0.96 | 100%
+ 35  37.8  2.24 | UNKNOWN           0.31  1.79 | PROVEN            1.59 |  1.86 | 100%
+ 35  48.0  2.11 | UNKNOWN           0.00  0.89 | UNKNOWN           0.39 |  0.79 | 100%
+ 36  34.2  1.67 | UNKNOWN           0.00  0.56 | UNKNOWN           0.00 |  0.47 | 100%
+ 37  24.5  2.27 | UNKNOWN           0.00  1.77 | UNKNOWN           0.13 |  1.85 | 100%
+ 37  36.2  1.90 | UNKNOWN           0.00  1.72 | PROVEN            0.89 |  1.90 | 100%
+ 37  49.2  1.90 | UNKNOWN           0.00  1.68 | PROVEN            1.24 |  1.90 | 100%
+ 38  53.3  1.99 | UNKNOWN           0.00  0.82 | UNKNOWN           0.02 |  0.87 | 100%
+ 39  40.8  1.76 | PROVEN            0.97  1.63 | PROVEN            1.68 |  1.76 | 100%
+ 39  54.3  2.74 | UNKNOWN           0.18  2.65 | PROVEN            2.43 |  2.75 | 100%
+
+[zono W   ] flagged 50/53: flagged&violated 7, flagged&safe 43, PROVEN&violated 0, PROVEN&safe 3  (real violations 7)
+[zono e=0 ] flagged 28/53: flagged&violated 7, flagged&safe 21, PROVEN&violated 0, PROVEN&safe 25  (real violations 7)
+[wit<0.5  ] flagged 16/53: flagged&violated 7, flagged&safe 9, PROVEN&violated 0, PROVEN&safe 37  (real violations 7)
+[tube max ] flagged 16/53: flagged&violated 7, flagged&safe 9, PROVEN&violated 0, PROVEN&safe 37  (real violations 7)
+[zono W] UNSAFE-REACHABLE 16, UNKNOWN 34; real path inside the W set at 100.0% of rows (min over cases 100.0%)
+
+== schedule 'routed'
+run  t_sw  real | W: verdict          lb   wit | e=0: verdict        lb |  tube
+  2  49.7  1.99 | UNKNOWN           0.00  1.81 | PROVEN            1.87 |  1.99
+  4  42.2  2.75 | UNKNOWN           0.00  2.35 | UNKNOWN           0.00 |  2.20
+  5  21.1  1.96 | UNKNOWN           0.00  1.75 | PROVEN            1.56 |  1.96
+  5  39.2  0.63 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.23
+  6  23.6  2.52 | UNKNOWN           0.00  1.71 | UNKNOWN           0.00 |  1.96
+  6  52.8  0.16 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46
+  7  36.4  2.12 | UNKNOWN           0.00  1.78 | PROVEN            1.95 |  2.08
+  8  38.0  2.02 | UNKNOWN           0.00  1.83 | PROVEN            1.95 |  2.02
+  9  21.0  2.66 | PROVEN            2.13  2.15 | PROVEN            2.51 |  2.58
+ 10  35.9  2.17 | UNKNOWN           0.00  1.92 | PROVEN            0.57 |  1.86
+ 11  42.9  1.91 | UNKNOWN           0.00  1.43 | PROVEN            0.84 |  1.45
+ 11  53.1  1.84 | UNKNOWN           0.00  1.48 | PROVEN            1.41 |  1.46
+ 12  43.5  2.11 | UNKNOWN           0.00  1.96 | PROVEN            1.83 |  2.11
+ 13  31.9  0.17 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46
+ 14  53.3  0.35 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.13 |  0.12
+ 15  47.0  0.15 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46
+ 16  32.2  0.59 | UNSAFE-REACHABLE  0.00  0.12 | UNSAFE-REACHABLE  0.25 |  0.39
+ 17  45.9  2.30 | UNKNOWN           0.00  1.95 | PROVEN            1.35 |  1.87
+ 19  47.5  2.20 | UNKNOWN           0.00  2.02 | PROVEN            1.72 |  2.20
+ 20  16.6  0.18 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.43
+ 21  51.4  2.01 | UNKNOWN           0.00  1.44 | PROVEN            0.92 |  1.47
+ 22  21.8  1.87 | UNKNOWN           0.00  1.59 | PROVEN            0.93 |  1.55
+ 23  28.4  2.77 | PROVEN            1.34  2.49 | PROVEN            2.63 |  2.77
+ 25   9.0  0.50 | UNSAFE-REACHABLE  0.00  0.18 | UNSAFE-REACHABLE  0.23 |  0.49
+ 25  40.9  0.17 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 | -0.46
+ 26  17.7  2.45 | UNKNOWN           0.48  2.22 | PROVEN            1.90 |  2.18
+ 26  51.1  0.67 | UNSAFE-REACHABLE  0.00  0.01 | UNKNOWN           0.29 |  0.25
+ 27  45.4  3.10 | UNKNOWN           0.00  2.58 | PROVEN            2.91 |  3.10
+ 28  27.0  1.38 | UNKNOWN           0.00  0.55 | PROVEN            0.83 |  0.94
+ 29  49.8  0.98 | UNSAFE-REACHABLE  0.00  0.42 | PROVEN            1.03 |  0.80
+ 30  52.7  1.74 | UNKNOWN           0.00  1.58 | PROVEN            1.62 |  1.74
+ 30  69.8  1.72 | UNKNOWN           0.00  1.60 | PROVEN            1.65 |  1.72
+ 31  21.2  2.14 | UNKNOWN           0.31  1.94 | PROVEN            1.41 |  2.01
+ 31  29.8  1.96 | UNKNOWN           0.00  1.57 | PROVEN            1.30 |  1.56
+ 31  37.7  1.82 | UNKNOWN           0.00  1.70 | PROVEN            0.86 |  1.58
+ 32  19.1  2.31 | UNKNOWN           0.00  2.03 | PROVEN            1.25 |  2.13
+ 32  28.9  2.30 | UNKNOWN           0.00  1.97 | UNKNOWN           0.01 |  1.89
+ 32  38.5  2.32 | UNKNOWN           0.00  2.09 | PROVEN            0.99 |  2.01
+ 33  31.4  2.24 | UNKNOWN           0.00  1.85 | PROVEN            1.45 |  1.83
+ 33  41.3  1.65 | UNKNOWN           0.00  1.54 | PROVEN            0.93 |  1.59
+ 34  21.3  2.28 | UNKNOWN           0.00  2.04 | PROVEN            1.65 |  2.10
+ 34  28.9  2.37 | UNKNOWN           0.00  2.11 | PROVEN            1.36 |  1.95
+ 34  40.1  2.42 | UNKNOWN           0.00  2.23 | PROVEN            1.62 |  2.09
+ 35  23.4  1.90 | UNKNOWN           0.00  1.71 | PROVEN            1.01 |  1.75
+ 35  37.8  2.24 | UNKNOWN           0.00  2.10 | PROVEN            1.87 |  2.10
+ 35  48.0  2.11 | UNKNOWN           0.00  1.86 | PROVEN            1.28 |  1.68
+ 36  34.2  1.67 | UNKNOWN           0.00  1.55 | UNKNOWN           0.00 |  1.48
+ 37  24.5  2.27 | UNKNOWN           0.00  1.92 | PROVEN            1.11 |  2.07
+ 37  36.2  1.90 | UNKNOWN           0.00  1.73 | PROVEN            1.49 |  1.90
+ 37  49.2  1.90 | UNKNOWN           0.00  1.68 | PROVEN            1.70 |  1.90
+ 38  53.3  1.99 | UNKNOWN           0.00  1.82 | PROVEN            1.02 |  1.75
+ 39  40.8  1.76 | PROVEN            1.12  1.63 | PROVEN            1.68 |  1.76
+ 39  54.3  2.74 | PROVEN            0.66  2.65 | PROVEN            2.68 |  2.75
+
+[zono W   ] flagged 49/53: flagged&violated 7, flagged&safe 42, PROVEN&violated 0, PROVEN&safe 4  (real violations 7)
+[zono e=0 ] flagged 14/53: flagged&violated 7, flagged&safe 7, PROVEN&violated 0, PROVEN&safe 39  (real violations 7)
+[wit<0.5  ] flagged 11/53: flagged&violated 7, flagged&safe 4, PROVEN&violated 0, PROVEN&safe 42  (real violations 7)
+[tube max ] flagged 10/53: flagged&violated 7, flagged&safe 3, PROVEN&violated 0, PROVEN&safe 43  (real violations 7)
+[zono W] UNSAFE-REACHABLE 11, UNKNOWN 38
+
+Repair on the switches the real baseline violated (Reacquire setpoint filtered or slew-limited). Entries: e=0 zonotope verdict and lb / wit (W) / tube lb, m. (The W zonotope gives lb = 0 for all of them.)
+== schedule 'goal'
+run  t_sw  real | baseline               | filter 0.5s            | filter 1s              | filter 2s              | slew 1m/s              | slew 2m/s              | slew 3m/s             
+  6  52.8  0.16 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46
+ 13  31.9  0.17 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46
+ 14  53.3  0.35 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.09 | UNKNOW 0.18 0.00  0.17 | UNKNOW 0.25 0.10  0.27 | UNKNOW 0.20 0.01  0.19 | UNSAFE 0.00 0.00 -0.17
+ 15  47.0  0.15 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.38 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46
+ 20  16.6  0.18 | UNSAFE 0.00 0.00 -0.43 | UNSAFE 0.00 0.00 -0.43 | UNSAFE 0.00 0.00 -0.45 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.39 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.44
+ 25   9.0  0.50 | UNSAFE 0.00 0.10  0.23 | UNSAFE 0.00 0.16  0.31 | UNSAFE 0.00 0.18  0.43 | UNSAFE 0.00 0.18  0.49 | UNSAFE 0.00 0.18  0.40 | UNSAFE 0.00 0.15  0.29 | UNSAFE 0.00 0.13  0.27
+ 25  40.9  0.17 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46
+== schedule 'routed'
+run  t_sw  real | baseline               | filter 0.5s            | filter 1s              | filter 2s              | slew 1m/s              | slew 2m/s              | slew 3m/s             
+  6  52.8  0.16 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46
+ 13  31.9  0.17 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46
+ 14  53.3  0.35 | UNSAFE 0.13 0.00  0.12 | UNSAFE 0.13 0.00  0.13 | UNSAFE 0.16 0.00  0.15 | UNKNOW 0.22 0.05  0.23 | UNKNOW 0.25 0.10  0.27 | UNKNOW 0.20 0.00  0.18 | UNSAFE 0.12 0.00  0.12
+ 15  47.0  0.15 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.45 | UNSAFE 0.00 0.00 -0.38 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46
+ 20  16.6  0.18 | UNSAFE 0.00 0.00 -0.43 | UNSAFE 0.00 0.00 -0.42 | UNSAFE 0.00 0.00 -0.40 | UNSAFE 0.00 0.00 -0.38 | UNSAFE 0.00 0.00 -0.38 | UNSAFE 0.00 0.00 -0.42 | UNSAFE 0.00 0.00 -0.43
+ 25   9.0  0.50 | UNSAFE 0.23 0.18  0.49 | UNSAFE 0.23 0.18  0.49 | UNSAFE 0.22 0.18  0.49 | UNSAFE 0.21 0.18  0.49 | UNSAFE 0.08 0.18  0.49 | UNSAFE 0.03 0.18  0.49 | UNSAFE 0.06 0.18  0.49
+ 25  40.9  0.17 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46 | UNSAFE 0.00 0.00 -0.46
+Runtime 620 s

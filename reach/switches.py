@@ -9,7 +9,8 @@ Model and assumptions (see reach/README.md, "Limits"):
     is given, so the planner's Follow output is treated as a function of time: in Follow u_k is the
     real run's logged waypoint; in Reacquire the baseline holds the fixed goal l logged by the real
     run (goal_x/goal_y). The real baseline routes towards l round corners (its waypoint differs
-    from l by up to ~1.5 m); the analysis uses l itself.
+    from l by up to 12.4 m inside the check window; round 2 wrongly said ~1.5 m); the analysis uses l
+    itself (round 3 also offers `routed`: the logged Reacquire waypoint).
   * Repaired variants act on that schedule during Reacquire only (in Follow u_f = u):
       filter: u_f <- u_f + (dt/tau)(u - u_f), starting from the last Follow setpoint;
       slew:   u_f moves towards u by at most rate*dt per step.
@@ -119,24 +120,26 @@ def load_cases():
 
 # ---------------------------------------------------------------- setpoint schedules
 
-def schedule(case, shift=0, repair=None):
-    """Setpoint per step (N, 2) with the first switch moved by `shift` steps.
+def schedule(case, shift=0, repair=None, dt=mf.STRIDE * mf.LOG_STEP_S, routed=False):
+    """Setpoint per step (N, 2) with the first switch moved by `shift` steps of length dt.
 
     repair: None (baseline), ('filter', tau_s) or ('slew', rate_m_per_s); applied in Reacquire only.
+    routed: in Reacquire use the real run's logged waypoint (the baseline's routing round corners
+    towards the goal) instead of the goal itself.
     """
     j = case.j_sw
     reacq = case.reacq.copy()
-    u = np.where(reacq[:, None], case.goal, case.u)
+    src = case.u if routed else case.goal
+    u = np.where(reacq[:, None], src, case.u)
     if shift < 0:
         reacq[j + shift:j] = True
-        u[j + shift:j] = case.goal[j]
+        u[j + shift:j] = src[j]
     elif shift > 0:
         reacq[j:j + shift] = False
         u[j:j + shift] = case.u[j - 1]
     if repair is None:
         return u
     kind, par = repair
-    dt = mf.STRIDE * mf.LOG_STEP_S
     out, uf = u.copy(), u[0].copy()
     for k in range(len(u)):
         if not reacq[k]:
