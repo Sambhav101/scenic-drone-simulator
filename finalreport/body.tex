@@ -127,23 +127,26 @@ Setpoint distance cap 2.9 / 3.7 / 4.4\,m & 0 / 0 / 1 & 14 / 12 / 10 \\
 Only a limit on how fast the setpoint moves \emph{before} the switch removes the wall hits; limiting after the switch, filtering and braking do not,
 and the predicted goal gave exactly the same scores as slew 2\,m/s without it in all 15 scenes. In the test with slew and braking together, the braking rule acted in one of seven runs. Our reading, not tested separately, is that a crash needs both momentum and a sharp turn, and the limit removes the momentum.
 
-But the limit costs tracking. Over all 40 scenes (Table~\ref{tab:main}) slew 2\,m/s removes all six wall hits and halves the failures in the city scenes
+But the limit costs tracking, and the effect is not smooth in the limit (Table~\ref{tab:main}): 3.0\,m/s is worse than the baseline (16 failing scenes, 5 wall hits), 2.5 removes half the hits, 2.0 removes all and 1.5 fails 21 scenes by losing the target. Over all 40 design scenes slew 2\,m/s removes all six wall hits and halves the failures in the city scenes
 (14 to 7), but the road scenes, which the baseline always passes, now fail 7 times out of 10: the slower drone falls behind the target and loses sight. On 40 new scenes
 (seeds 6000--6029 and 7000--7009, never used for design) the pattern repeats: wall hits fall from 6 to 1, city failures from 13 to 8, road failures rise from 0 to 5, and the total
 stays 13. So this repair trades one failure mode for another; it does not make the controller pass more scenes. For a drone, a lost target is less harmful than a wall hit,
 but the specification counts both, and we do not claim an improvement in the number of scenes passed.
 \begin{table}[t]
 \centering\small
-\caption{Baseline and slew 2\,m/s (all 40 scenes of each seed set: 30 city, 10 road).}
+\caption{Baseline and slew limits in m/s (40 scenes per seed set: 30 city, 10 road). Seeds 3000/5000 are the design scenes, 6000/7000 are unseen.}
 \label{tab:main}
 \begin{tabular}{llccccc}
 \toprule
 Seeds & Controller & Fail & Safety & Near & Seen & City / road \\
 \midrule
 3000/5000 & Baseline & 14 & 6 & 9 & 10 & 14 / 0 \\
-3000/5000 & Slew 2 & 14 & 0 & 10 & 10 & 7 / 7 \\
+3000/5000 & Slew 3.0 & 16 & 5 & 10 & 11 & 11 / 5 \\
+3000/5000 & Slew 2.5 & 14 & 3 & 9 & 11 & 9 / 5 \\
+3000/5000 & Slew 2.0 & 14 & 0 & 10 & 10 & 7 / 7 \\
+3000/5000 & Slew 1.5 & 21 & 0 & 19 & 18 & 12 / 9 \\
 6000/7000 & Baseline & 13 & 6 & 4 & 8 & 13 / 0 \\
-6000/7000 & Slew 2 & 13 & 1 & 9 & 9 & 8 / 5 \\
+6000/7000 & Slew 2.0 & 13 & 1 & 9 & 9 & 8 / 5 \\
 \bottomrule
 \end{tabular}
 \end{table}

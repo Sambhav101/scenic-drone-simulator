@@ -20,7 +20,6 @@ import collections
 import heapq
 import math
 
-from drone.visibility import ShadowSet
 from drone.geometry import closest_point_on_box, footprint_corners, horizontal_clearance, horizontal_distance
 
 
@@ -42,7 +41,9 @@ def default_follow_settings():
         # last 0.5 s; slower than 0.2 m/s counts as standing (direction unknown).
         "heading_window_s": 0.5,
         "min_walking_speed_mps": 0.2,
-        # --- improved controller (both off by default: the baseline is unchanged) ---
+        # --- improved controller: every setting below is off (None) by default, so the baseline is unchanged ---
+        # Notes: filter_tau_s takes precedence over the slew settings; slew_window_s only acts while
+        # reacquiring, where the visibility margin is 0, so slew_near_mps then always applies.
         # Setpoint slew: the setpoint sent to the position hold moves toward the planned
         # waypoint by at most this many m/s, so a 6 m jump at a mode switch is spread out.
         "slew_mps": None,
@@ -156,6 +157,8 @@ class FollowPlanner:
             if speed >= self.settings["min_walking_speed_mps"]:
                 self.heading = unit(person_xy[0] - x0, person_xy[1] - y0)
                 self.speed = speed
+            else:
+                self.speed = 0.0       # standing: a hidden person is not expected to walk on
         self.last_seen = person_xy
         self.last_seen_t = t
 
@@ -229,8 +232,14 @@ class FollowPlanner:
 
     def visibility_margin(self, drone_xy, altitude):
         """The visibility margin s of the drone's position for the person at the last sighting."""
+        from drone.visibility import ShadowSet   # only here: pulls in scipy, which the baseline does not need
         eye = (self.last_seen[0], self.last_seen[1], 1.0)       # eye point 1 m above the person's feet
         return ShadowSet(eye, self.boxes).margin((drone_xy[0], drone_xy[1], altitude))
+
+    def seed_setpoint(self, drone_xy):
+        """Start a slewed or filtered setpoint from the one last sent (the drone's position at first)."""
+        if self.setpoint is None:
+            self.setpoint = self.last_sent or drone_xy
 
     def slew_rate(self):
         settings = self.settings
@@ -251,15 +260,13 @@ class FollowPlanner:
         self.last_t = t
         target = waypoint
         if settings["filter_tau_s"] is not None:
-            if self.setpoint is None:
-                self.setpoint = self.last_sent or drone_xy   # continue from the setpoint last sent
+            self.seed_setpoint(drone_xy)
             blend = min(dt / settings["filter_tau_s"], 1.0)
             self.setpoint = (self.setpoint[0] + (waypoint[0] - self.setpoint[0]) * blend,
                              self.setpoint[1] + (waypoint[1] - self.setpoint[1]) * blend)
             target = self.setpoint
         elif self.slew_rate() is not None and self.slew_active(t):
-            if self.setpoint is None:
-                self.setpoint = self.last_sent or drone_xy   # continue from the setpoint last sent
+            self.seed_setpoint(drone_xy)
             step = self.slew_rate() * dt
             gap = math.dist(self.setpoint, waypoint)
             if gap <= step:

@@ -168,7 +168,7 @@ def test_windowed_slew_acts_only_after_a_follow_to_reacquire_switch():
     follow_x = planner.update(0.6, (0, 0, 8), seen((0.9, 0)))[0]
     assert follow_x == pytest.approx(-5.1, abs=0.3)                     # no slew while following
     jump = planner.update(1.2, (0, 0, 8), HIDDEN)[0]                    # switch: goal jumps to the last sighting
-    assert abs(jump - follow_x) <= 0.65 and planner.mode == "reacquire"  # moved <= 1 m/s * 0.6 s toward it
+    assert abs(jump - follow_x) == pytest.approx(0.6, abs=0.1) and planner.mode == "reacquire"  # moved <= 1 m/s * 0.6 s toward it
     late = planner.update(5.0, (0, 0, 8), HIDDEN)[0]                    # window over: waypoint itself
     assert late == pytest.approx(planner.waypoint[0])
 
@@ -183,7 +183,7 @@ def test_guard_aware_slew_rate_falls_as_the_drone_nears_a_shadow():
     planner.last_seen = (20.0, 0.0)                        # person behind the building from this drone
     planner.margin = planner.visibility_margin((-20.0, 0.0), 8.0)
     assert planner.margin < 0 and planner.slew_rate() == pytest.approx(1.0)
-    assert far_rate > 1.0
+    assert far_rate == pytest.approx(3.0)                  # open view: no shadow, full speed
 
 
 def test_setpoint_radius_caps_the_distance_not_the_direction():
