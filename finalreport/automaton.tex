@@ -1,0 +1,12 @@
+% 4-mode automaton (single column). \input into the report.
+\begin{tikzpicture}[>=Stealth, font=\footnotesize,
+  mode/.style={draw, rounded corners, align=center, minimum width=2.5cm, minimum height=0.95cm}]
+  \node[mode] (climb) at (0,0) {\textbf{Climb}\\$u$ = start point};
+  \node[mode] (wait) at (4.2,0) {\textbf{Wait}\\$u$ = start point};
+  \node[mode] (follow) at (0,-2.5) {\textbf{Follow}\\$u$ = 6\,m behind $p$\\$c=0$};
+  \node[mode] (find) at (4.2,-2.5) {\textbf{Reacquire}\\$u=g(\ell,c)$\\$\dot c=1$, need $c\le5$};
+  \draw[->, thick] (climb) -- node[above] {$z\ge 7.5$\,m} (wait);
+  \draw[->, thick] (wait.south west) -- node[above, sloped] {first sighting} (follow.north);
+  \draw[->, thick] ([yshift=3mm]follow.east) -- node[above, align=center, font=\scriptsize] {$s\le0$\\$\ell{:=}p,\ c{:=}0$} ([yshift=3mm]find.west);
+  \draw[->, thick] ([yshift=-3mm]find.west) -- node[below] {$s>0$} ([yshift=-3mm]follow.east);
+\end{tikzpicture}

@@ -1,0 +1,21 @@
+% pipeline figure (full width, figure*). Built on = grey, ours = white.
+\begin{tikzpicture}[>=Stealth, font=\footnotesize,
+  built/.style={draw, rounded corners, fill=black!8, align=center, minimum height=0.9cm, minimum width=2.5cm},
+  ours/.style={draw, rounded corners, align=center, minimum height=0.9cm, minimum width=2.5cm}]
+  \node[built] (scenic) at (0,0) {Scenic 3\\scene sampler};
+  \node[built] (webots) at (3.5,0) {Webots\\physics, Mavic 2 Pro};
+  \node[ours] (sup) at (7.2,0) {Supervisor: walking target,\\line of sight, signals};
+  \node[ours] (ctrl) at (12.2,0) {Controller: planner\\(4 modes) + position hold};
+  \node[ours] (score) at (3.5,-1.7) {STL robustness\\per rule part};
+  \node[ours] (switch) at (7.2,-1.7) {Switch analysis,\\fitted model};
+  \node[ours] (reach) at (12.2,-1.7) {Hybrid reachability\\(zonotopes)};
+  \draw[->, thick] (scenic) -- node[above] {scene} (webots);
+  \draw[->, thick] (webots) -- (sup);
+  \draw[->, thick] ([yshift=2mm]sup.east) -- node[above] {target if seen} ([yshift=2mm]ctrl.west);
+  \draw[->, thick] ([yshift=-2mm]ctrl.west) -- node[below] {setpoint} ([yshift=-2mm]sup.east);
+  \draw[->, thick] (sup.south west) -- (score.north east);
+  \draw[->, thick] (score) -- (switch);
+  \draw[->, thick] (switch) -- (reach);
+  \node[built, minimum width=1.2cm, minimum height=0.4cm, font=\scriptsize] at (0,-1.7) {built on};
+  \node[ours, minimum width=1.2cm, minimum height=0.4cm, font=\scriptsize] at (1.5,-1.7) {ours};
+\end{tikzpicture}
