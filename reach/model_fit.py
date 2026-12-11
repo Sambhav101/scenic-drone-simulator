@@ -86,9 +86,10 @@ def load_run(run):
         boxes = json.load(f)["obstacles"]
     mode = np.array(c["mode"][:n])
     return {
-        "run": int(run), "t": num(c["controller_time"]), "mode": mode,
+        "run": int(run), "t": num(c["controller_time"]), "walk": num(c["walk_time"]), "mode": mode,
         "p": np.column_stack([num(c["x"]), num(c["y"])]), "z": num(c["z"]),
         "u": np.column_stack([num(c["waypoint_x"]), num(c["waypoint_y"])]),
+        "goal": np.column_stack([num(c["goal_x"]), num(c["goal_y"])]),
         "target": np.column_stack([num(t["person_x"]), num(t["person_y"])]),
         "d_o": num(t["dist_nearest_building"]), "s": num(t["drone_margin"]),
         "boxes": boxes,
@@ -205,6 +206,37 @@ def fit(S, margin=W_MARGIN):
                          "max_residual": np.abs(e).max(axis=0), "margin": margin,
                          "eig_abs": np.sort(np.abs(np.linalg.eigvals(A)))[::-1]}
     return model
+
+
+def residual_series(model, r, offset=0, stride=STRIDE):
+    """One-step residuals e_k of `model` on run r along the stride grid starting at `offset`
+    (rows k = 2*stride + offset, + stride, ...); NaN where the step is not usable."""
+    active = usable(r)
+    ks = np.arange(2 * stride + offset, len(r["t"]) - stride, stride)
+    bad = np.concatenate([[0], np.cumsum(~active)])
+    ok = (bad[ks + stride + 1] - bad[ks - 2 * stride] == 0) & ~np.isnan(r["u"][ks]).any(axis=1)
+    p, dt = r["p"], model.dt
+    v0, v1 = (p[ks] - p[ks - stride]) / dt, (p[ks - stride] - p[ks - 2 * stride]) / dt
+    X = np.hstack([p[ks], v0] + ([(v0 - v1) / dt] if model.order == 3 else []))
+    E = p[ks + stride] - X @ model.A[0:2].T - r["u"][ks] @ model.B[0:2].T
+    E[~ok] = np.nan
+    return E
+
+
+def window_means(E, n):
+    """Mean of every run of n consecutive residual rows of E that contains no NaN."""
+    ok = ~np.isnan(E).any(axis=1)
+    c = np.vstack([np.zeros(2), np.cumsum(np.where(ok[:, None], E, 0.0), axis=0)])
+    cnt = np.concatenate([[0], np.cumsum(ok)])
+    i = np.arange(max(len(E) - n + 1, 0))
+    full = cnt[i + n] - cnt[i] == n
+    return ((c[i + n] - c[i]) / n)[full]
+
+
+def all_window_means(model, runs, seconds):
+    """Window means (all phase offsets, sliding by one model step) over the given loaded runs."""
+    n = int(round(seconds / model.dt))
+    return np.vstack([window_means(residual_series(model, r, o), n) for r in runs for o in range(STRIDE)])
 
 
 def fraction_outside(model, S, mask=None):

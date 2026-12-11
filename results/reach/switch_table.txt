@@ -1,0 +1,84 @@
+Disturbance per step (m): independent w_half = [0.00151 0.00172]; correlated (constant over the window) w_corr = [0.00051 0.00064] = 1.5 x max |6 s window mean| over 40 runs.
+  held-out (fit runs 0-19, test 20-39, 128609 windows): mean residual outside w_corr 0.00% (no margin: 0.14%).
+  tube 'max' radius (m) at +1/+2/+3/+4.3 s: 0.20 / 1.17 / 2.75 / 5.34; held-out windows leaving the train tube: 0.0% of 132874
+  tube 'q99' radius (m) at +1/+2/+3/+4.3 s: 0.11 / 0.66 / 1.55 / 3.08; held-out windows leaving the train tube: 2.6% of 132874
+  tube 'q95' radius (m) at +1/+2/+3/+4.3 s: 0.09 / 0.50 / 1.15 / 2.15; held-out windows leaving the train tube: 12.5% of 132874
+Cases: 54 Follow->Reacquire switches (of the rows in switches.csv; the rest have no 2 s before / 4 s after inside the log). Check window: switch-0.29 s .. switch+4.03 s; real = closest approach (8 ms log) in the same window. lb = clearance lower bound (m); wit = closest model witness.
+
+run  t_sw  real | corr: verdict       lb   wit | ind: verdict        lb | tube max   q99   q95 | in_corr in_ind
+  2  49.7  1.99 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.17  0.09  1.02 |    100%   100%
+  4  42.2  2.75 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.14 -0.89  0.04 |    100%   100%
+  5  21.1  1.96 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.70 -0.45  0.49 |    100%   100%
+  5  39.2  0.63 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.91 -1.66 -0.72 |    100%   100%
+  6  23.6  2.52 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -1.59  0.67  1.56 |    100%   100%
+  6  52.8  0.16 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -5.34 -3.08 -2.15 |    100%   100%
+  7  36.4  2.12 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.15 -0.89  0.04 |    100%   100%
+  8  38.0  2.02 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -1.45  0.80  1.73 |    100%   100%
+  9  21.0  2.66 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.70 -1.44 -0.51 |    100%   100%
+ 10  35.9  2.17 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.97 -0.72  0.22 |    100%   100%
+ 11  42.9  1.91 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.70 -1.44 -0.51 |    100%   100%
+ 11  53.1  1.84 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -4.28 -2.03 -1.09 |    100%   100%
+ 12  43.5  2.11 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.31 -0.05  0.88 |    100%   100%
+ 13  31.9  0.17 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -5.23 -2.98 -2.04 |    100%   100%
+ 14  53.3  0.35 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -4.51 -2.26 -1.33 |    100%   100%
+ 15  47.0  0.15 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -5.25 -3.00 -2.07 |    100%   100%
+ 16  32.2  0.59 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -4.83 -2.58 -1.80 |    100%   100%
+ 17  45.9  2.30 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.68 -0.42  0.51 |    100%   100%
+ 19  47.5  2.20 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -1.63  0.62  1.55 |    100%   100%
+ 20  16.6  0.18 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -4.64 -2.63 -1.88 |    100%   100%
+ 20  54.1  2.19 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -4.88 -2.62 -1.69 |    100%   100%
+ 21  51.4  2.01 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.40 -0.15  0.78 |    100%   100%
+ 22  21.8  1.87 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.31 -0.06  0.87 |    100%   100%
+ 23  28.4  2.77 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |     0.09  2.34  2.77 |    100%   100%
+ 25   9.0  0.50 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.58 -1.33 -0.47 |    100%   100%
+ 25  40.9  0.17 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -5.34 -3.08 -2.15 |    100%   100%
+ 26  17.7  2.45 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.88 -0.62  0.31 |    100%   100%
+ 26  51.1  0.67 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -5.34 -3.08 -2.15 |    100%   100%
+ 27  45.4  3.10 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -1.13  1.12  2.06 |    100%   100%
+ 28  27.0  1.38 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.87 -1.65 -0.88 |    100%   100%
+ 29  49.8  0.98 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -4.91 -2.65 -1.72 |    100%   100%
+ 30  52.7  1.74 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.49 -0.23  0.70 |    100%   100%
+ 30  69.8  1.72 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -1.69  0.56  1.49 |    100%   100%
+ 31  21.2  2.14 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -1.00  1.11  1.38 |    100%   100%
+ 31  29.8  1.96 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.24 -0.99 -0.05 |    100%   100%
+ 31  37.7  1.82 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.20 -0.95 -0.01 |    100%   100%
+ 32  19.1  2.31 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.45 -0.19  0.74 |    100%   100%
+ 32  28.9  2.30 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.37 -1.12 -0.18 |    100%   100%
+ 32  38.5  2.32 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.41 -1.16 -0.23 |    100%   100%
+ 33  31.4  2.24 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.77 -0.52  0.41 |    100%   100%
+ 33  41.3  1.65 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.03 -0.77  0.16 |    100%   100%
+ 34  21.3  2.28 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -1.63  0.62  1.34 |    100%   100%
+ 34  28.9  2.37 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.31 -1.06 -0.12 |    100%   100%
+ 34  40.1  2.42 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.54 -0.29  0.65 |    100%   100%
+ 35  23.4  1.90 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.02 -0.77  0.17 |    100%   100%
+ 35  37.8  2.24 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.75 -0.50  0.43 |    100%   100%
+ 35  48.0  2.11 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.72 -0.47  0.47 |    100%   100%
+ 36  34.2  1.67 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -3.66 -1.41 -0.48 |    100%   100%
+ 37  24.5  2.27 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.00  0.26  1.19 |    100%   100%
+ 37  36.2  1.90 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.69 -0.44  0.49 |    100%   100%
+ 37  49.2  1.90 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -1.99  0.27  1.20 |    100%   100%
+ 38  53.3  1.99 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.76 -0.50  0.43 |    100%   100%
+ 39  40.8  1.76 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -2.05  0.21  1.12 |    100%   100%
+ 39  54.3  2.74 | UNSAFE-REACHABLE  0.00  0.00 | UNSAFE-REACHABLE  0.00 |    -1.03  1.22  2.15 |    100%   100%
+
+[corr     ] flagged 54/54: flagged&violated 7, flagged&safe 47, PROVEN&violated 0, PROVEN&safe 0  (real violations 7)
+[ind      ] flagged 54/54: flagged&violated 7, flagged&safe 47, PROVEN&violated 0, PROVEN&safe 0  (real violations 7)
+[tube max ] flagged 54/54: flagged&violated 7, flagged&safe 47, PROVEN&violated 0, PROVEN&safe 0  (real violations 7)
+[tube q99 ] flagged 45/54: flagged&violated 7, flagged&safe 38, PROVEN&violated 0, PROVEN&safe 9  (real violations 7)
+[tube q95 ] flagged 34/54: flagged&violated 7, flagged&safe 27, PROVEN&violated 0, PROVEN&safe 20  (real violations 7)
+[corr] UNSAFE-REACHABLE (model witness) 54, UNKNOWN 0
+[ind] UNSAFE-REACHABLE (model witness) 54, UNKNOWN 0
+Real trajectory inside the set (logged setpoints, until contact): corr 100.0% of steps, ind 100.0%
+
+Repair on the switches the real baseline violated: Reacquire setpoint filtered (tau) or slew-limited.
+Entries: corr verdict / corr lb / tube-max lb / tube-q95 lb (m).
+run  t_sw  real | baseline              | filter 0.5 s          | filter 1 s            | filter 2 s            | slew 1 m/s            | slew 3 m/s           
+  6  52.8  0.16 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.10 -1.91 | UNSAFE 0.00 -4.64 -1.45 | UNSAFE 0.00 -4.21 -1.02 | UNSAFE 0.00 -4.99 -1.81
+ 13  31.9  0.17 | UNSAFE 0.00 -5.23 -2.04 | UNSAFE 0.00 -4.76 -1.57 | UNSAFE 0.00 -4.37 -1.18 | UNSAFE 0.00 -3.93 -0.90 | UNSAFE 0.00 -3.49 -0.77 | UNSAFE 0.00 -4.26 -1.07
+ 14  53.3  0.35 | UNSAFE 0.00 -4.51 -1.33 | UNSAFE 0.00 -4.05 -0.86 | UNSAFE 0.00 -3.65 -0.46 | UNSAFE 0.00 -3.21 -0.12 | UNSAFE 0.00 -2.78 0.02 | UNSAFE 0.00 -3.57 -0.38
+ 15  47.0  0.15 | UNSAFE 0.00 -5.25 -2.07 | UNSAFE 0.00 -4.75 -1.56 | UNSAFE 0.00 -4.27 -1.09 | UNSAFE 0.00 -3.72 -0.63 | UNSAFE 0.00 -3.12 -0.41 | UNSAFE 0.00 -4.11 -0.93
+ 20  16.6  0.18 | UNSAFE 0.00 -4.64 -1.88 | UNSAFE 0.00 -4.95 -1.97 | UNSAFE 0.00 -5.15 -2.05 | UNSAFE 0.00 -5.14 -1.96 | UNSAFE 0.00 -4.96 -1.77 | UNSAFE 0.00 -5.15 -1.96
+ 25   9.0  0.50 | UNSAFE 0.00 -3.58 -0.47 | UNSAFE 0.00 -3.43 -0.50 | UNSAFE 0.00 -3.29 -0.51 | UNSAFE 0.00 -3.14 -0.50 | UNSAFE 0.00 -3.26 -0.43 | UNSAFE 0.00 -3.47 -0.41
+ 25  40.9  0.17 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.34 -2.15
+No Webots filter runs to compare with: /Users/sambhav/projects/scenic-drone-simulator/results/tracking/v1b_filter/robustness.csv does not exist.
+Runtime 47 s
