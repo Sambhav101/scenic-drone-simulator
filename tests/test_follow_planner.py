@@ -184,3 +184,9 @@ def test_guard_aware_slew_rate_falls_as_the_drone_nears_a_shadow():
     planner.margin = planner.visibility_margin((-20.0, 0.0), 8.0)
     assert planner.margin < 0 and planner.slew_rate() == pytest.approx(1.0)
     assert far_rate > 1.0
+
+
+def test_setpoint_radius_caps_the_distance_not_the_direction():
+    planner = FollowPlanner([], settings(setpoint_radius_m=3.0))
+    assert planner.shape(0.0, (1.0, 1.0), None, (1.0, 11.0)) == pytest.approx((1.0, 4.0))
+    assert planner.shape(0.1, (1.0, 1.0), None, (2.0, 1.0)) == (2.0, 1.0)      # inside the radius: unchanged

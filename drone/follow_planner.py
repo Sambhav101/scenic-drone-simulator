@@ -52,6 +52,10 @@ def default_follow_settings():
         # If set, the slew acts only this many seconds after a Follow -> Reacquire switch (the
         # moment the setpoint jumps); at other times the setpoint is the waypoint itself.
         "slew_window_s": None,
+        # Setpoint radius: the setpoint is never further than this from the drone (same direction).
+        # The position hold's steady speed is about 0.68 x the setpoint distance (kp / kd), so a
+        # radius R caps the speed near 0.68 R without a lagging setpoint.
+        "setpoint_radius_m": None,
         # Guard-aware slew: the setpoint may move at slew_near_mps when the drone is about to lose
         # sight of the person (visibility margin s <= 0, hidden), rising linearly to slew_far_mps
         # when s >= slew_ramp_m. Overrides slew_mps when slew_near_mps is set.
@@ -266,6 +270,12 @@ class FollowPlanner:
             target = self.setpoint
         else:
             self.setpoint = None           # inactive: the next slew starts again from the drone
+        radius = settings["setpoint_radius_m"]
+        if radius is not None:
+            reach = math.dist(target, drone_xy)
+            if reach > radius:
+                target = (drone_xy[0] + (target[0] - drone_xy[0]) * radius / reach,
+                          drone_xy[1] + (target[1] - drone_xy[1]) * radius / reach)
         self.braking = 0
         if settings["brake_decel_mps2"] is not None and velocity is not None and self.boxes:
             nearest = min((closest_point_on_box((*drone_xy, 0.0), box) for box in self.boxes),
