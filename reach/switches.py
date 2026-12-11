@@ -68,6 +68,12 @@ SWITCHES_CSV = mf.RUNS_DIR.parent / "switches.csv"
 REPAIR_CSV = mf.RUNS_DIR.parent.parent / "v1b_filter" / "robustness.csv"
 
 
+def finite_min(current, value):
+    """min() that refuses NaN: a NaN bound must not turn into a PROVEN verdict."""
+    assert np.isfinite(value), "non-finite clearance bound"
+    return min(current, value)
+
+
 @dataclass
 class Case:
     run: int
@@ -257,7 +263,7 @@ def analyse(model, case, w_corr=None, w_ind=None, repair=None, shifts=SHIFTS):
         c, G = reach(model, case.x0, HALF0, U, w_corr, w_ind)
         for k in range(first, case.n):
             vabs = np.abs(c[k + 1, 2:4]) + np.abs(G[k + 1, 2:4]).sum(axis=1)
-            lb = min(lb, clearance_lb(c[k, :2], G[k, :2], dt * vabs + CHORD_M, case.feet))
+            lb = finite_min(lb, clearance_lb(c[k, :2], G[k, :2], dt * vabs + CHORD_M, case.feet))
             d, a = witness(c[k, :2], G[k, :2], case.feet)
             if d < wit:
                 wit, best = d, (s, *coefficients_to_inputs(a, case.x0, HALF0, case.n, w_corr, w_ind), k)
@@ -353,7 +359,7 @@ def analyse_tube(model, case, tube, repair=None, shifts=SHIFTS):
             r = max(tube[k], tube[k + 1]) + CHORD_M
             seg = P[k:k + 2]
             near = near_feet(seg.min(axis=0), seg.max(axis=0), case.feet, r + 5.0)
-            lb = min(lb, min([polygon_distance(seg, F) for F in near], default=r + 5.0) - r)
+            lb = finite_min(lb, min([polygon_distance(seg, F) for F in near], default=r + 5.0) - r)
     return float(lb)
 
 

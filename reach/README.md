@@ -139,3 +139,19 @@ assumed constant at its start value (checked, not measured). Contact dynamics ar
   dependence on the drone's position is not modelled. For later-switch branches the last Follow
   waypoint is held; for earlier ones the goal logged at the real switch is used.
 * "Real violation" counts run 25's switch at 9.0 s (closest approach 0.4996 m) as violating.
+
+## Review notes (2026-12-10, independent read of the code; no soundness bug found)
+
+* The tube's "held-out" figure uses a model fitted on all 40 runs, so runs 20-39 are training data for
+  it, and the tube used to score the 53 cases is in-sample. Read it as in-sample, not as held-out.
+* "No 6 s window of runs 20-39 exceeds W" was measured for W fitted on runs 0-19, (0.107, 0.130);
+  the analysis uses W fitted on all runs, (0.1146, 0.1227), which was not validated held-out.
+* The tube was measured with the logged waypoints as input but is applied around the `goal` schedule;
+  its `goal` numbers are outside what was validated (the `routed` ones match).
+* The clamp relaxation's Lagrange term is about 5x looser than necessary (3 M r^2 / n^2 against about
+  0.58 M r^2 / n^2); that adds to the over-approximation. Not tightened.
+* Cached model files (`greybox.npz`, `model.npz`) are loaded without checking the data or the code:
+  delete them after changing either. `delays 0/4/8 steps`, `shift 0 flags the same 16` and
+  `tau width ~1.4 within 2 s` were observed interactively and are not produced by an entry point.
+* `SCALE = [1, 50/30]` repeats the follow controller's `roll_push_scale`.
+* Several zonotope helpers (`classify_polygon`, `split`, `hull_enclosure`, ...) are used only by tests.

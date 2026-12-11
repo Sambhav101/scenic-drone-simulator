@@ -43,7 +43,6 @@ import csv
 import sys
 import time
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 
@@ -64,6 +63,12 @@ N_SAMPLES = 64
 RESULTS = gb.RESULTS
 REPAIRS = [None, ("filter", 0.5), ("filter", 1.0), ("filter", 2.0), ("slew", 1.0), ("slew", 2.0), ("slew", 3.0)]
 REPAIR_NAMES = ["baseline", "filter 0.5s", "filter 1s", "filter 2s", "slew 1m/s", "slew 2m/s", "slew 3m/s"]
+
+
+def finite_min(current, value):
+    """min() that refuses NaN: a NaN bound must not turn into a PROVEN verdict."""
+    assert np.isfinite(value), "non-finite clearance bound"
+    return min(current, value)
 
 
 @dataclass
@@ -255,10 +260,10 @@ def analyse(model, case, w, repair=None, shifts=SHIFTS, n_samples=N_SAMPLES, see
         U = sw.schedule(case, s, repair, dt=DT, routed=routed)
         assert np.allclose(U[:first], U0[:first])
         if zono:
-            lb = min(lb, clearance_lb(c, G, case.feet))
+            lb = finite_min(lb, clearance_lb(c, G, case.feet))
         for k, ck, Gk in (reach_branch(model, case, c, G, U, first) if zono else ()):
             if k < case.n:
-                lb = min(lb, clearance_lb(ck, Gk, case.feet))
+                lb = finite_min(lb, clearance_lb(ck, Gk, case.feet))
         P = model.simulate(X0, U, case.R, E)                 # (N+1, n_samples, 2)
         for F in case.feet:
             wit = min(wit, float(sw.points_polygon_distance(P[first:].reshape(-1, 2), F).min()))
@@ -322,7 +327,7 @@ def analyse_tube(model, case, tube, repair=None, shifts=SHIFTS, routed=False):
         U = sw.schedule(case, s, repair, dt=DT, routed=routed)[j0:]
         P = model.simulate(case.x_early[None], U, case.R)[:, 0]
         d = np.min([sw.points_polygon_distance(P, F) for F in case.feet], axis=0)
-        lb = min(lb, float(np.min(d - tube[:len(P)])))
+        lb = finite_min(lb, float(np.min(d - tube[:len(P)])))
     return lb
 
 
@@ -346,7 +351,7 @@ def main(argv=()):
     n_tube = AFTER_ROWS - min(SHIFTS)
     tube, tube_out, tube_n = tube_fit(model, loaded, taus, n_tube)
     say(f"Empirical tube (grey-box closed-loop prediction error, max x 1.2, all runs) at +1/+2/+3/+4.32 s: "
-        f"{' / '.join(f'{tube[min(int(round(x / DT)), n_tube)]:.2f}' for x in (1, 2, 3, 99))} m; held-out starts "
+        f"{' / '.join(f'{tube[min(int(round(x / DT)), n_tube)]:.2f}' for x in (1, 2, 3, 99))} m; starts "
         f"leaving the train tube: {100 * tube_out:.2f}% of {tube_n}")
     sound = np.mean([soundness(model, c, w, n=32, shift=s) for c in cases[::6] for s in (-36, 36)])
     say(f"Soundness check ({len(cases[::6])} cases x 2 branches, 64 concrete model trajectories each, every row): "

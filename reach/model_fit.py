@@ -5,7 +5,7 @@ State (per horizontal axis), built from positions only, since the logs have no v
     v_k = (p_k - p_{k-1})/dt  velocity (backward difference)
     a_k = (v_k - v_{k-1})/dt  acceleration (only for order 3; a stand-in for the tilt state)
 x = [px, py, vx, vy] (order 2) or [px, py, vx, vy, ax, ay] (order 3); u = setpoint (x, y).
-The model order is chosen from held-out multi-step prediction error (see `compare_orders`).
+The model order is chosen from held-out multi-step prediction error.
 
 Because v and a are differences of positions, the only new information in x_{k+1} is
 p_{k+1}. Least squares fits one row per axis, in error coordinates so the fit is
@@ -37,7 +37,7 @@ from pathlib import Path
 
 import numpy as np
 
-RUNS_DIR = Path("/Users/sambhav/projects/scenic-drone-simulator/results/tracking/baseline/runs")
+RUNS_DIR = Path(__file__).resolve().parent.parent / "results" / "tracking" / "baseline" / "runs"
 LOG_STEP_S = 0.008
 STRIDE = 12                 # DESIGN CHOICE: model step 12 x 8 ms = 0.096 s, close to the 0.1 s replan period
 CONTACT_M = 0.35            # drone centre this close to a wall = touching (Mavic 2 half-width ~0.2 m + slack)
@@ -272,7 +272,7 @@ def multistep_error(model, runs, horizon_s=2.0, every=25, keep_contact=False):
 def chord_deviation(runs, stride=STRIDE, keep_contact=False):
     """Largest distance of an 8 ms position from the straight chord between consecutive model steps.
 
-    Used to bound the motion between steps (reach/corner.py bloats each set by it).
+    Used to bound the motion between steps (the switch analyses bloat each set by it).
     """
     worst = 0.0
     for run in runs:
