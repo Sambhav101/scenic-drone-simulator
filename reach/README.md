@@ -7,6 +7,7 @@ through `drone/` imports).
 |---|---|
 | `greybox.py` | **Round 3 model.** Known position-hold law (flight_core.py) replayed from the logs + identified plant (tilt command -> acceleration); held-out prediction error; W (`python -m reach.greybox`, ~20 s, writes `results/reach/greybox_model.txt`, `greybox.npz`). |
 | `greybox_reach.py` | **Round 3 analysis.** Sound zonotope reachability of the grey-box closed loop (clamp + rate limiter relaxed soundly), empirical tube, validation and repair tables for two setpoint schedules (`python -m reach.greybox_reach`, ~10 min, writes `results/reach/greybox_table.txt`, `greybox_bounds.png`). |
+| `lead.py` | Pursuit lead: Follow-lag reachability G(d_h <= 15) and the switch analysis on any run batch (see 'Pursuit lead'). |
 | `model_fit.py` | Round 2 black-box model x_{k+1} = A x_k + B u_k + D e_k (kept as the comparison baseline). |
 | `zonotope.py` | Zonotope class and exact 2D tests against convex polygons (distance, separation). |
 | `switches.py` | Round 2 analysis with the black-box model; its case loading, setpoint `schedule` (now with `dt` and `routed` options) and polygon helpers are reused by round 3 (`python -m reach.switches`, ~35 s). |
@@ -90,6 +91,82 @@ tube q95 34/54. The 3 remaining tube false alarms (routed) are near misses: real
 schedule replays the real run's waypoints, so it does not cover other routings; the planner's
 dependence on the drone state is not modelled. Proofs (3-4 cases) are for the model only. Yaw is
 assumed constant at its start value (checked, not measured). Contact dynamics are outside the model.
+
+## Pursuit lead (lead.py; lead_s = 3.0 vs baseline)
+
+`python -m reach.lead predcheck`, `follow BATCH`, `switches BATCH` (BATCH = baseline, L30,
+baseline_new, L30_new; unseen baseline_new is read from ../scenic-run-v1), then `table`. Writes
+`results/reach/lead_*.json`, `lead_table.txt`, `lead_follow.png`. Runtime (parallel, 4 cores busy):
+predcheck 47 s, follow 80-90 s per batch, switches 160-290 s per batch. The model is the round-3
+grey-box (`greybox.npz`, fitted on the 40 BASELINE runs only, same W); the lead runs are out-of-sample.
+
+**Model transfer.** Closed-loop prediction error (real state, logged setpoints, e = 0) at 4.3 s:
+max 0.38 / 0.40 / 0.44 / 0.33 m, q95 0.19 / 0.15 / 0.21 / 0.15 m (baseline / L30 / baseline_new /
+L30_new; baseline is in-sample). Starts whose 8 s error leaves the Follow tube: 0 / 0.01 / 0 / 0.01 %.
+
+**Why the baseline lags (model, not just data).** At constant speed v the PD hold needs
+kp e = kd v + tilt, and holding v against drag needs tilt = (c/G_f) v, so the standing error behind
+the setpoint is (kd + c/G_f)/kp x v = (2.2 + 0.678/0.321)/1.5 = **2.88 s x v**, not kd/kp = 1.47 s
+(drag doubles it; drone/follow_planner.py's comment says 1.47 s). Logged baseline Follow windows:
+mean |setpoint - drone| = 3.06 s x v + 0.43 m (fit over 181 windows). This is why lead_s ~ 3 s, not
+1.5 s, removes the lag. (L30's fit, 2.24 s x v + 1.42 m, is not a clean steady-state test: its
+setpoint moves on the target's heading x speed, which changes with the target.)
+
+**A) Follow lag, G(d_h <= 15 m).** Windows of 8 s every 10 s inside Follow stretches (pre-contact,
+follow height). Inputs: the REAL logged waypoint schedule and the REAL target path (a known time
+function; the target is not modelled). Sound bound: zonotope from the real state +- HALF0, e in the
+W box, upper d_h = farthest vertex of the position set from the target + dt max|v| + target step
+(continuous-time between 8 ms samples, target linear between samples).
+
+| | baseline | L30 | baseline_new | L30_new |
+|---|---|---|---|---|
+| windows / real max d_h > 15 | 181 / 8 | 216 / 0 | 185 / 4 | 217 / 1 |
+| mean d_h real / model | 8.97 / 8.96 | 6.05 / 6.04 | 8.86 / 8.85 | 5.93 / 5.92 |
+| \|model - real d_h\| mean / q95 of max / max | 0.05 / 0.19 / 0.42 | 0.05 / 0.16 / 0.24 | 0.05 / 0.18 / 0.33 | 0.05 / 0.18 / 0.29 |
+| PROVEN, sound zonotope with W | 6 (3 %) | 49 (23 %) | 13 (7 %) | 53 (24 %) |
+| PROVEN, sound zonotope e = 0 | 88 (49 %) | 166 (77 %) | 96 (52 %) | 166 (76 %) |
+| empirical tube <= 15 (not a proof) | 173 | 215 | 180 | 216 |
+| median time the W bound stays <= 15 m | 6.4 s | 7.4 s | 6.5 s | 7.4 s |
+
+The tube never clears a window whose real max exceeds 15 m (0 misses), and flags 0 / 1 / 1 / 0
+windows that stay below 15 m. The real path is inside the W set at 100 % of rows in every window.
+* The model reproduces the 9 m vs 6 m lag to 0.05 m on average (it is driven by the real setpoints
+  from the real state, so this checks the dynamics, not the planner).
+* **The sound W bound mostly does not prove the 8 s property** (3 % baseline, 23 % lead). Reason,
+  measured on baseline run 3 at 11.4 s: the y-axis tilt command is rate-limited at 99.5 % of Follow
+  rows (x: 67 %), so the set straddles a rate-limiter corner almost every step and the relaxation adds
+  width each step. Bound at 2 / 4 / 6 / 8 s: 7.0 / 10.3 / 18.1 / 31.8 m (W), 6.7 / 8.5 / 11.9 / 18.1 m
+  (e = 0), 6.5 / 7.0 / 8.4 / 9.9 m with e = 0 and the initial box shrunk 100x (nominal 9.85 m). So the
+  looseness is wrapping of the initial + disturbance set through the limiter, not W alone. W was not
+  tuned. What IS shown soundly: the lead raises the proven fraction 3.5-8x (W) / ~1.5x (e = 0) and
+  lengthens the median proven horizon by ~1 s (capped at the 8 s window), because it starts ~3 m further from the 15 m limit.
+
+**B) Switches (same analysis as round 3, switches from the logged mode: reproduces the 60 rows of
+baseline/switches.csv and the round-3 table exactly).** Flagged = bound < 0.5 m; zero violations are missed
+in every batch.
+
+| | baseline | L30 | baseline_new | L30_new |
+|---|---|---|---|---|
+| switches / analysable / real < 0.5 m | 60 / 53 / 7 | 30 / 28 / 0 | 53 / 46 / 2 | 31 / 27 / 0 |
+| min real clearance | 0.15 m | 1.11 m | 0.07 m | 0.85 m |
+| flagged, tube (routed) | 10 (7 TP) | **0** | 6 (2 TP) | **0** |
+| flagged, sampled model trajectories (routed) | 11 (7 TP) | 0 | 7 (2 TP) | 1 |
+| flagged, zonotope e = 0 (routed) | 14 | 11 | 11 | 11 |
+| flagged, zonotope W (routed) | 49 | 25 | 40 | 25 |
+| flagged, tube / samples (`goal` schedule) | 16 / 16 | 10 / 9 | 11 / 14 | 10 / 10 |
+
+The lead halves the number of switches (60 -> 30) and the tube and sampled-model analysis agree it
+removed the dangerous ones (0 flagged with the routed schedule). The sound W zonotope still does not
+discriminate (flags 25 of 28 safe L30 switches; proves 3); with `goal` the model flies straight
+through buildings the real drone routed round, as in round 3.
+
+**Limits.** Same as round 3 (W and tube empirical, fit on baseline; yaw constant; contact outside the
+model). The target path and the setpoint schedule are replayed from each run, so nothing here covers
+other target paths or the planner's reaction to the drone; "proven" means for the model, given that
+schedule, from the logged state +- HALF0. Follow windows start every 10 s of Follow-mode time (Follow
+implies the target is seen), at most 8 s long; the property is not checked across Reacquire.
+No analysable L30 / L30_new switch comes within 0.5 m of a building; the 3/40 flight failures of each
+lead batch are not analysed here (2 + 4 lead switches are skipped: log too short).
 
 ## Round 2 method (switches.py, black-box; superseded by round 3)
 
