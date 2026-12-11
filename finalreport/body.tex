@@ -98,8 +98,7 @@ at the switch is small there (median $9^\circ$, against 22\% of city switches ov
 \section{Controller Repair}
 \label{sec:repair}
 \textbf{The baseline lags.} While it sees the target, the baseline drone flies on average 9.2\,m from it (median 9.2, 90th percentile 11.1), not the 6\,m of its setpoint.
-The position hold is a PD law, so holding a speed $v$ needs a standing error of about $(k_d+c/G)/k_p\,v\approx2.9\,v$ (4.3\,m at 1.5\,m/s, Sec.~\ref{sec:reach}); route detours add more. The drone therefore starts every
-occlusion already close to the 15\,m and 5\,s limits, and a switch to search often pushes it over them.
+The position hold is a PD law, so holding a speed $v$ needs a standing error of about $(k_d+c/G)/k_p\,v\approx2.9\,v$ (4.3\,m at 1.5\,m/s, Sec.~\ref{sec:reach}); route detours add more. We read this as the reason the drone starts occlusions already close to the 15\,m and 5\,s limits, so that a switch to search often pushes it over them (not tested separately).
 
 \textbf{Pursuit lead.} In Follow, the goal is moved on along the target's estimated heading by $\text{lead}\times\text{speed}$ (the lead is a planner setting, off in the baseline).
 Table~\ref{tab:lead} sweeps it on the 40 design scenes and on 40 unseen scenes (seeds 6000--6029 and 7000--7009, not used for any design choice; the lead size was chosen on the design scenes).
@@ -197,7 +196,7 @@ $(k_d+c/G)/k_p\cdot v\approx2.9\,v$ (4.3\,m at 1.5\,m/s; a fit over the 181 base
 We replay the real logged setpoints and target path over 8\,s windows, one every 10\,s inside Follow stretches, on the baseline and the 3.0\,s lead flights of both scene sets
 (model fitted on the 40 baseline design flights only, same $e$). The mean model distance matches the logged one to 0.01\,m in all four batches, and the largest error in a window is 0.42\,m (Fig.~\ref{fig:lead}, Table~\ref{tab:lead_reach}).
 For $G(d_h\le15)$, the sound zonotope with $e$ proves 3\,\% of the baseline windows and 23\,\% of the lead windows (7\,\% and 24\,\% on unseen scenes), so the lead makes the property provable
-for the model far more often, but most windows stay unproven because the rate-limited $y$ tilt (99.5\,\% of Follow rows) widens the set (8\,s bound on baseline run 3: 7, 10, 18, 32\,m at 2, 4, 6, 8\,s).
+for the model far more often, but most windows stay unproven because the rate limiter widens the set (in one window of baseline run 3 the $y$ tilt is rate-limited in 99.5\,\% of rows; the 8\,s bound there is 7, 10, 18, 32\,m at 2, 4, 6, 8\,s).
 With $e=0$ the sound proof covers 49\,\% and 77\,\%. Applying the switch analysis to the lead flights, no switch is a real violation (30 switches, 28 analysable, minimum clearance 1.11\,m; unseen: 31 and 27, 0.85\,m) and the error tube flags none, against 10 and 6 flagged on the baseline sets; the sound zonotope with $e$ still flags 25 of 28, so it separates nothing.
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}

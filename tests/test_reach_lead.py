@@ -3,6 +3,7 @@
 import numpy as np
 
 from reach import greybox as gb
+from reach import greybox_reach as gr
 from reach import lead as ld
 from reach import model_fit as mf
 
@@ -63,7 +64,7 @@ def test_window_reach_contains_model_trajectories():
     ub, _ = ld.window_reach(m, R, x0, U, T, w)
     rng = np.random.default_rng(1)
     s = rng.choice([-1.0, 1.0], size=(32, 10))
-    half = np.concatenate([ld.gr.HALF0, w])
+    half = np.concatenate([gr.HALF0, w])
     X = np.concatenate([x0, np.zeros(2)]) + s * half
     P = m.simulate(X[:, :8], U, R, X[:, 8:])
     d = np.linalg.norm(P - T[:, None, :], axis=2).max(axis=1)

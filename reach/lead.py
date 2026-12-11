@@ -124,11 +124,10 @@ def window_reach(model, R, x0, U, target, w):
 
 
 def follow_tube(model, n):
-    """Empirical tube radius (n+1,) on the 40 baseline runs (max x 1.2), and the per-start errors."""
+    """Empirical tube radius (n+1,) on the 40 baseline runs (max x 1.2, greybox_reach.tube_fit)."""
     with runs_dir(BATCHES["baseline"]):
         loaded, taus = gb.load_all()
-        err = np.vstack([gb.prediction_errors(model, loaded[r], taus[r], rows=range(n + 1)) for r in loaded])
-    return 1.2 * err.max(axis=0)
+        return gr.tube_fit(model, loaded, taus, n)[0]
 
 
 def follow_batch(model, batch, tube, n):
