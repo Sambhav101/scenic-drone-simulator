@@ -73,6 +73,10 @@ def default_follow_settings():
         # heading for the time they have been hidden (at most this many seconds); None = the
         # last-seen point (baseline).
         "predict_horizon_s": None,
+        # Pursuit lead: in Follow the goal is moved on along the person's heading by speed x lead_s.
+        # The position hold settles kd/kp = 1.47 s of target travel behind its setpoint, so a lead of
+        # about that size removes the steady lag behind a walking target. None = no lead (baseline).
+        "lead_s": None,
     }
 
 
@@ -328,6 +332,9 @@ class FollowPlanner:
                 self.margin = self.visibility_margin(drone_xy, position[2]) if seen else 0.0
             if seen:
                 self.goal = self.behind_point(self.last_seen, drone_xy)
+                if settings["lead_s"] is not None and self.heading is not None:
+                    self.goal = self.nearest_free((self.goal[0] + self.heading[0] * self.speed * settings["lead_s"],
+                                                   self.goal[1] + self.heading[1] * self.speed * settings["lead_s"]))
             else:
                 # The person walks 1-2 m from walls; the drone aims at the nearest point 1.5 m out.
                 self.goal = self.nearest_free(self.expected_position(t))

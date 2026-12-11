@@ -190,3 +190,13 @@ def test_setpoint_radius_caps_the_distance_not_the_direction():
     planner = FollowPlanner([], settings(setpoint_radius_m=3.0))
     assert planner.shape(0.0, (1.0, 1.0), None, (1.0, 11.0)) == pytest.approx((1.0, 4.0))
     assert planner.shape(0.1, (1.0, 1.0), None, (2.0, 1.0)) == (2.0, 1.0)      # inside the radius: unchanged
+
+
+def test_lead_moves_the_follow_goal_along_the_walking_direction():
+    def follow_goal(lead):
+        planner = FollowPlanner([], settings(lead_s=lead))
+        for k in range(11):
+            x, _, _ = planner.update(0.1 * k, (0, 0, 8), seen((0.15 * k, 0)))   # walking +x at 1.5 m/s
+        return x
+    assert follow_goal(None) == pytest.approx(1.5 - 6.0, abs=0.2)                # 6 m behind (1.5, 0)
+    assert follow_goal(1.5) == pytest.approx(1.5 - 6.0 + 1.5 * 1.5, abs=0.2)     # led by 1.5 s of travel
