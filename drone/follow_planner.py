@@ -20,6 +20,7 @@ import collections
 import heapq
 import math
 
+from drone.visibility import ShadowSet
 from drone.geometry import closest_point_on_box, footprint_corners, horizontal_clearance, horizontal_distance
 
 
@@ -45,12 +46,28 @@ def default_follow_settings():
         # Setpoint slew: the setpoint sent to the position hold moves toward the planned
         # waypoint by at most this many m/s, so a 6 m jump at a mode switch is spread out.
         "slew_mps": None,
+        # Setpoint low-pass filter (alternative to the slew, linear so reachability can model it
+        # exactly): setpoint moves a fraction dt / tau of the way to the waypoint each step.
+        "filter_tau_s": None,
+        # If set, the slew acts only this many seconds after a Follow -> Reacquire switch (the
+        # moment the setpoint jumps); at other times the setpoint is the waypoint itself.
+        "slew_window_s": None,
+        # Guard-aware slew: the setpoint may move at slew_near_mps when the drone is about to lose
+        # sight of the person (visibility margin s <= 0, hidden), rising linearly to slew_far_mps
+        # when s >= slew_ramp_m. Overrides slew_mps when slew_near_mps is set.
+        "slew_near_mps": None,
+        "slew_far_mps": 3.3,
+        "slew_ramp_m": 4.0,
         # Safe approach speed: the speed toward the nearest building may not exceed
         # sqrt(2 * a * (distance - safe margin)); above it, the setpoint is pushed away from the
         # building by brake_gain metres per m/s of excess, which makes the position hold brake.
         "brake_decel_mps2": None,
         "brake_margin_m": 1.0,
         "brake_gain": 3.0,
+        # Reacquire goal: where the person would be if they kept walking at their last speed and
+        # heading for the time they have been hidden (at most this many seconds); None = the
+        # last-seen point (baseline).
+        "predict_horizon_s": None,
     }
 
 
@@ -70,11 +87,16 @@ class FollowPlanner:
         self.sightings = collections.deque()   # recent (time, x, y) of the person
         self.last_seen = None
         self.heading = None            # unit vector of the person's walking direction
+        self.speed = 0.0               # their walking speed (m/s), 0 until they have walked
+        self.last_seen_t = None
         self.goal = None
         self.waypoint = None
         self.next_replan = -math.inf
         self.setpoint = None           # slewed setpoint (improved controller)
         self.last_t = None
+        self.last_sent = None
+        self.margin = 0.0              # visibility margin s at the last replan (0 while hidden)
+        self.reacquire_since = None    # time of the latest Follow -> Reacquire switch
         self.braking = 0               # 1 while the safe-approach-speed rule is acting
         self.nodes = self.corner_nodes()
         self.edges = {i: [(j, math.dist(a, b)) for j, b in enumerate(self.nodes)
@@ -129,7 +151,19 @@ class FollowPlanner:
             speed = math.hypot(person_xy[0] - x0, person_xy[1] - y0) / (t - t0)
             if speed >= self.settings["min_walking_speed_mps"]:
                 self.heading = unit(person_xy[0] - x0, person_xy[1] - y0)
+                self.speed = speed
         self.last_seen = person_xy
+        self.last_seen_t = t
+
+    def expected_position(self, t):
+        """Where the hidden person is expected to be: the last-seen point, moved on along their
+        last heading at their last speed for the hidden time (at most predict_horizon_s)."""
+        horizon = self.settings["predict_horizon_s"]
+        if horizon is None or self.heading is None:
+            return self.last_seen
+        hidden = min(t - self.last_seen_t, horizon)
+        return (self.last_seen[0] + self.heading[0] * self.speed * hidden,
+                self.last_seen[1] + self.heading[1] * self.speed * hidden)
 
     def behind_point(self, person_xy, drone_xy):
         """The free point on the 6 m circle closest to straight behind the person.
@@ -189,17 +223,40 @@ class FollowPlanner:
             node = previous[node]
         return [start] + route[::-1] + [goal]
 
+    def visibility_margin(self, drone_xy, altitude):
+        """The visibility margin s of the drone's position for the person at the last sighting."""
+        eye = (self.last_seen[0], self.last_seen[1], 1.0)       # eye point 1 m above the person's feet
+        return ShadowSet(eye, self.boxes).margin((drone_xy[0], drone_xy[1], altitude))
+
+    def slew_rate(self):
+        settings = self.settings
+        if settings["slew_near_mps"] is None:
+            return settings["slew_mps"]
+        fraction = min(max(self.margin / settings["slew_ramp_m"], 0.0), 1.0)
+        return settings["slew_near_mps"] + (settings["slew_far_mps"] - settings["slew_near_mps"]) * fraction
+
     # ---- shaping the setpoint (improved controller) ----
+    def slew_active(self, t):
+        window = self.settings["slew_window_s"]
+        return window is None or (self.reacquire_since is not None and t - self.reacquire_since <= window)
+
     def shape(self, t, drone_xy, velocity, waypoint):
         """The setpoint actually sent: the waypoint, slewed and kept from approaching a wall too fast."""
         settings = self.settings
         dt = 0.0 if self.last_t is None else t - self.last_t
         self.last_t = t
         target = waypoint
-        if settings["slew_mps"] is not None:
+        if settings["filter_tau_s"] is not None:
             if self.setpoint is None:
-                self.setpoint = drone_xy
-            step = settings["slew_mps"] * dt
+                self.setpoint = self.last_sent or drone_xy   # continue from the setpoint last sent
+            blend = min(dt / settings["filter_tau_s"], 1.0)
+            self.setpoint = (self.setpoint[0] + (waypoint[0] - self.setpoint[0]) * blend,
+                             self.setpoint[1] + (waypoint[1] - self.setpoint[1]) * blend)
+            target = self.setpoint
+        elif self.slew_rate() is not None and self.slew_active(t):
+            if self.setpoint is None:
+                self.setpoint = self.last_sent or drone_xy   # continue from the setpoint last sent
+            step = self.slew_rate() * dt
             gap = math.dist(self.setpoint, waypoint)
             if gap <= step:
                 self.setpoint = waypoint
@@ -207,6 +264,8 @@ class FollowPlanner:
                 self.setpoint = (self.setpoint[0] + (waypoint[0] - self.setpoint[0]) * step / gap,
                                  self.setpoint[1] + (waypoint[1] - self.setpoint[1]) * step / gap)
             target = self.setpoint
+        else:
+            self.setpoint = None           # inactive: the next slew starts again from the drone
         self.braking = 0
         if settings["brake_decel_mps2"] is not None and velocity is not None and self.boxes:
             nearest = min((closest_point_on_box((*drone_xy, 0.0), box) for box in self.boxes),
@@ -224,6 +283,7 @@ class FollowPlanner:
                     if rel_n < push:
                         target = (target[0] + (push - rel_n) * nx, target[1] + (push - rel_n) * ny)
                         self.braking = 1
+        self.last_sent = target
         return target
 
     # ---- one control step ----
@@ -242,13 +302,18 @@ class FollowPlanner:
             self.mode = "wait"
         if self.mode == "climb" or self.last_seen is None:
             return self.start_xy[0], self.start_xy[1], settings["follow_height_m"]    # hold over the start
+        previous_mode = self.mode
         self.mode = "follow" if seen else "reacquire"
+        if self.mode == "reacquire" and previous_mode == "follow":
+            self.reacquire_since = t
         if t >= self.next_replan or self.waypoint is None:
+            if self.settings["slew_near_mps"] is not None:
+                self.margin = self.visibility_margin(drone_xy, position[2]) if seen else 0.0
             if seen:
                 self.goal = self.behind_point(self.last_seen, drone_xy)
             else:
                 # The person walks 1-2 m from walls; the drone aims at the nearest point 1.5 m out.
-                self.goal = self.nearest_free(self.last_seen)
+                self.goal = self.nearest_free(self.expected_position(t))
             self.waypoint = self.path(drone_xy, self.goal)[1]
             self.next_replan = t + settings["replan_period_s"]
         target = self.shape(t, drone_xy, velocity, self.waypoint)

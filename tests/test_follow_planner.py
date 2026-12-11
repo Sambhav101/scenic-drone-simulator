@@ -132,3 +132,55 @@ def test_governor_leaves_a_slow_or_tangential_motion_alone():
     assert planner.shape(0.0, (7.0, 0.0), (-1.0, 0.0), (0.0, 0.0)) == (0.0, 0.0)    # slow enough
     assert planner.shape(0.1, (7.0, 0.0), (0.0, 3.0), (0.0, 0.0)) == (0.0, 0.0)     # fast, but along the wall
     assert planner.braking == 0
+
+
+def test_predicted_goal_moves_on_along_the_last_heading():
+    planner = FollowPlanner([], settings(predict_horizon_s=4.0))
+    for k in range(6):
+        planner.update(0.1 * k, (0, 0, 8), seen((0.15 * k, 0)))        # walking +x at 1.5 m/s
+    t = 0.5
+    x, y, _ = planner.update(t + 2.0, (0, 0, 8), HIDDEN)              # hidden for 2 s
+    assert planner.mode == "reacquire"
+    assert planner.goal == pytest.approx((0.75 + 1.5 * 2.0, 0.0), abs=0.2)
+    planner.update(t + 9.0, (0, 0, 8), HIDDEN)                        # capped at the 4 s horizon
+    assert planner.goal == pytest.approx((0.75 + 1.5 * 4.0, 0.0), abs=0.2)
+
+
+def test_baseline_goal_stays_at_the_last_sighting():
+    planner = FollowPlanner([], settings())
+    for k in range(6):
+        planner.update(0.1 * k, (0, 0, 8), seen((0.15 * k, 0)))
+    planner.update(2.5, (0, 0, 8), HIDDEN)
+    assert planner.goal == pytest.approx((0.75, 0.0))
+
+
+def test_filter_moves_a_fraction_of_the_way_each_step():
+    planner = FollowPlanner([], settings(filter_tau_s=1.0))
+    planner.shape(0.0, (0.0, 0.0), None, (10.0, 0.0))
+    assert planner.shape(0.1, (0.0, 0.0), None, (10.0, 0.0)) == pytest.approx((1.0, 0.0))
+    assert planner.shape(0.2, (0.0, 0.0), None, (10.0, 0.0)) == pytest.approx((1.0 + 0.9, 0.0))
+
+
+def test_windowed_slew_acts_only_after_a_follow_to_reacquire_switch():
+    planner = FollowPlanner([], settings(slew_mps=1.0, slew_window_s=2.0))
+    for k in range(6):
+        planner.update(0.1 * k, (0, 0, 8), seen((0.15 * k, 0)))
+    follow_x = planner.update(0.6, (0, 0, 8), seen((0.9, 0)))[0]
+    assert follow_x == pytest.approx(-5.1, abs=0.3)                     # no slew while following
+    jump = planner.update(1.2, (0, 0, 8), HIDDEN)[0]                    # switch: goal jumps to the last sighting
+    assert abs(jump - follow_x) <= 0.65 and planner.mode == "reacquire"  # moved <= 1 m/s * 0.6 s toward it
+    late = planner.update(5.0, (0, 0, 8), HIDDEN)[0]                    # window over: waypoint itself
+    assert late == pytest.approx(planner.waypoint[0])
+
+
+def test_guard_aware_slew_rate_falls_as_the_drone_nears_a_shadow():
+    wall = building(centre=(0, 0), size=(10, 10))
+    cfg = settings(slew_near_mps=1.0, slew_far_mps=3.0, slew_ramp_m=4.0)
+    planner = FollowPlanner([wall], cfg)
+    planner.update(0.0, (0, 0, 8), seen((-20, 0)))
+    planner.update(0.1, (-20, 0, 8), seen((-20, 0)))      # open ground, building not between them
+    far_rate = planner.slew_rate()
+    planner.last_seen = (20.0, 0.0)                        # person behind the building from this drone
+    planner.margin = planner.visibility_margin((-20.0, 0.0), 8.0)
+    assert planner.margin < 0 and planner.slew_rate() == pytest.approx(1.0)
+    assert far_rate > 1.0
