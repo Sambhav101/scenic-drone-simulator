@@ -124,23 +124,32 @@ Lead & Fail & Wall & City/road & & Fail & Wall & City/road \\
 \end{tabular}
 \end{table}
 
-\textbf{Speed limits remove the hits but cost tracking.} Before the lead, we tried seven edits aimed at the switch itself, each a planner setting that is off by default: a slew limit on the setpoint, a
-braking rule on the approach speed to the nearest wall, a first-order setpoint filter, the slew limit only after a switch, a guard-aware slew limit (rate set by $s$), a predicted search goal, and a cap on the
-distance from the drone to the setpoint. On 15 scenes (the six wall hits, run 9 and the eight scenes the slew changed; chosen after seeing results) only a limit on the speed \emph{before} the switch removed the hits.
-The braking rule, the filter and the limit applied only after the switch did not (6, 5 and 6 scenes with a hit), and the predicted goal gave the same scores as the 2\,m/s slew alone.
-Over all 40 design scenes a 2\,m/s slew limit removes all six hits and halves the city failures (14 to 7), but the road scenes, which the baseline always passes, then fail 7 times out of 10, so the total stays at 14
-(Table~\ref{tab:slew}); on the unseen scenes it stays at 13. Limits of 3.0, 2.5 and 1.5\,m/s give 16, 14 and 21 failing scenes. A speed limit trades one failure for another; the lead removes the cause.
+\textbf{Speed limits remove the hits but cost tracking.} Before the lead we tried seven edits aimed at the switch itself, each a planner setting that is off by default (slew limit on the setpoint, braking rule, setpoint filter, slew only after a switch, guard-aware slew, predicted search goal, cap on the setpoint distance).
+Only a limit on the speed \emph{before} the switch removed the wall hits. A 2\,m/s slew limit removes all six on the 40 design scenes and halves the city failures (14 to 7), but the road scenes, which the baseline always passes, then fail 7 of 10, so the total stays 14 (13 on unseen scenes).
+Limits of 3.0, 2.5, 2.0 and 1.5\,m/s give 16, 14, 14 and 21 failing scenes and 5, 3, 0 and 0 wall hits. A speed limit trades one failure for another; the lead removes the cause.
+
+\textbf{Other scene families.} The lead was tuned on one distribution, so we flew 30 new scenes (unseen seeds) of each of four families with the baseline and the 3.0\,s lead, with no retuning (Table~\ref{tab:fam}).
+The families change only the scene generator and keep the filter that an ideal follower loses sight once: U-turn walks (half the legs turn back by $180^\circ\pm15^\circ$), zigzag walks (3--7\,m legs, alternate turns of $60$--$110^\circ$), curved walks (arcs of 8--20\,m radius) and low buildings (3 of 6 buildings 3--7\,m tall, below the 8\,m flight height, which the planner still avoids as obstacles).
+The baseline fails 55\,\% of these 120 scenes (95\,\% interval 46--64) against 34\,\% of the original 80, and the lead 11\,\% (6--18) against 8\,\% (3--15), so the lead carries over, but not equally:
+on zigzag walks it still hits a wall in 5 of 30 scenes. In three of those five (and three of the baseline's nine) the drone hits the wall while following and seeing the target. In the one run we traced, the target turns along a wall and the drone, still moving at 1.9\,m/s and 6\,m from its setpoint, reaches 0.2\,m from the wall: the lag of Sec.~\ref{sec:repair} cuts the corner and the planner's 1.5\,m margin does not cover it. We did not test this on the other runs or repair it.
+A fifth family, narrow roads between two buildings, is a stress test rather than a typical scene: the drone keeps 1.5\,m from walls, so it cannot enter a gap under 3\,m. At 3.5\,m both controllers pass 10 of 10; at 3.0 and 2.5\,m the baseline fails 10 of 10 and the lead 7 and 9 of 10.
 \begin{table}[t]
 \centering\small
-\caption{Slew limit on the setpoint (m/s), 40 design scenes.}
-\label{tab:slew}
-\begin{tabular}{lcccccc}
+\caption{Failing scenes (wall hits in brackets) by scene family; 30 scenes each unless noted.}
+\label{tab:fam}
+\begin{tabular}{lcc}
 \toprule
-Slew & None & 3.0 & 2.5 & 2.0 & 1.5 \\
+Family & Baseline & Lead 3.0\,s \\
 \midrule
-Fail & 14 & 16 & 14 & 14 & 21 \\
-Wall & 6 & 5 & 3 & 0 & 0 \\
-City / road & 14 / 0 & 11 / 5 & 9 / 5 & 7 / 7 & 12 / 9 \\
+Original city + road (40, design) & 14 (6) & 3 (0) \\
+Original, unseen seeds (40) & 13 (6) & 3 (0) \\
+U-turn walks & 16 (9) & 2 (1) \\
+Zigzag walks & 18 (9) & 5 (5) \\
+Curved walks & 18 (10) & 4 (3) \\
+Low buildings & 14 (4) & 2 (0) \\
+Narrow road 3.5\,m (10) & 0 (0) & 0 (0) \\
+Narrow road 3.0\,m (10) & 10 (0) & 7 (0) \\
+Narrow road 2.5\,m (10) & 10 (4) & 9 (5) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -231,7 +240,7 @@ Flagged by tube & 10 & 0 & 6 & 0 \\
 6\,m, cutting the failures to 3 of 40 on both scene sets and the wall hits to 0. A speed limit alone removes the hits but costs tracking, so the number of failing scenes does not improve.
 Reachability on a grey-box model that reuses the known controller law is sound for the model but proves only 4 of 53 switches; its empirical error tube separates the seven violations from the rest with three false alarms. The same model reproduces the 9\,m and 6\,m following distances of the baseline and the lead to 0.01\,m, proves $G(d_h\le15)$ for 23\,\% of lead windows against 3\,\% of baseline windows, and flags no lead switch.
 
-\textbf{Limits.} Two layouts and one walk family. The scenes were selected so that sight is lost at least once, so the baseline rate is for hard scenes. Forty scenes per set means a difference of a few scenes is within sampling noise, and the lead was chosen on
+\textbf{Limits.} Box buildings in one block, and the families above. The scenes were selected so that sight is lost at least once, so the baseline rate is for hard scenes. Forty scenes per set means a difference of a few scenes is within sampling noise, and the lead was chosen on
 the design set. The lead needs the target's heading and speed, which the drone estimates from its own sightings; it does not look at the building layout. The disturbance bound, the tube and the fit are empirical (fitted on the same 40 flights they are tested on, apart from the held-out prediction check),
-so a proof holds for the model, not for Webots. The reachability runs use the logged setpoints and target path rather than closing the loop with the planner, and we did not analyse why three lead flights still fail. Wider scene families (U-turn and zigzag walks, polygon buildings, narrow gaps) and the learned target predictor from the midterm plan were not done.
+so a proof holds for the model, not for Webots. The reachability runs use the logged setpoints and target path rather than closing the loop with the planner, and we did not analyse why three lead flights still fail. Not done: polygon (non-box) buildings, a street grid with 90-degree turns, reachability on the new families, a repair round for zigzag walks, and the learned target predictor from the midterm plan. The new families share the box-building generator and one 6-building block size.
 \textbf{Next.} A tighter disturbance model for the rate-limited phase (it limits every sound proof here), reachability across the Reacquire mode, and the wider scenes.

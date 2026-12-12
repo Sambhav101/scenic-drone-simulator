@@ -44,23 +44,20 @@
 \newlabel{fig:runs}{{3}{3}{Four baseline runs from above: city runs 27 (passes), 15 (hits a wall), 9 (loses the target) and road run 32 (passes). The drone's path is blue while it sees the target and orange while hidden; the target's path is green}{figure.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Pursuit lead (s) on 40 design and 40 unseen scenes (30 city, 10 road each). Fail = scenes violating any part of $\varphi $; wall = scenes violating safety.}}{3}{table.1}\protected@file@percent }
 \newlabel{tab:lead}{{I}{3}{Pursuit lead (s) on 40 design and 40 unseen scenes (30 city, 10 road each). Fail = scenes violating any part of $\varphi $; wall = scenes violating safety}{table.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Slew limit on the setpoint (m/s), 40 design scenes.}}{3}{table.2}\protected@file@percent }
-\newlabel{tab:slew}{{II}{3}{Slew limit on the setpoint (m/s), 40 design scenes}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Failing scenes (wall hits in brackets) by scene family; 30 scenes each unless noted.}}{3}{table.2}\protected@file@percent }
+\newlabel{tab:fam}{{II}{3}{Failing scenes (wall hits in brackets) by scene family; 30 scenes each unless noted}{table.2}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VI}Hybrid Reachability}{3}{section.6}\protected@file@percent }
 \newlabel{sec:reach}{{VI}{3}{Hybrid Reachability}{section.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Clearance bound against the real closest approach, one dot per switch (left: Reacquire setpoint is the logged goal; right: the logged route waypoint, the one used in Table~\ref {tab:reach}). Above the diagonal is optimistic; the dashed line is the 0.5\,m rule.}}{4}{figure.4}\protected@file@percent }
-\newlabel{fig:reach}{{4}{4}{Clearance bound against the real closest approach, one dot per switch (left: Reacquire setpoint is the logged goal; right: the logged route waypoint, the one used in Table~\ref {tab:reach}). Above the diagonal is optimistic; the dashed line is the 0.5\,m rule}{figure.4}{}}
+\bibcite{sun2024}{1}
+\bibcite{penin2018}{2}
+\bibcite{hague2026}{3}
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Grey-box analysis of 53 switches with 7 real violations. Flagged = clearance bound below 0.5\,m.}}{4}{table.3}\protected@file@percent }
 \newlabel{tab:reach}{{III}{4}{Grey-box analysis of 53 switches with 7 real violations. Flagged = clearance bound below 0.5\,m}{table.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Pursuit lead in the model. Follow windows (8\,s) and Follow$\to $Reacquire switches, baseline (B) and lead 3.0\,s (L), design and unseen scenes.}}{4}{table.4}\protected@file@percent }
 \newlabel{tab:lead_reach}{{IV}{4}{Pursuit lead in the model. Follow windows (8\,s) and Follow$\to $Reacquire switches, baseline (B) and lead 3.0\,s (L), design and unseen scenes}{table.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Left: model-predicted against logged mean $d_h$ per Follow window (all four batches). Right: share of windows satisfying or proven to satisfy $G(d_h\le 15\,\text  {m})$.}}{4}{figure.5}\protected@file@percent }
-\newlabel{fig:lead}{{5}{4}{Left: model-predicted against logged mean $d_h$ per Follow window (all four batches). Right: share of windows satisfying or proven to satisfy $G(d_h\le 15\,\text {m})$}{figure.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VII}Limitations and Conclusion}{4}{section.7}\protected@file@percent }
 \newlabel{sec:concl}{{VII}{4}{Limitations and Conclusion}{section.7}{}}
-\bibcite{sun2024}{1}
-\bibcite{penin2018}{2}
-\bibcite{hague2026}{3}
+\@writefile{toc}{\contentsline {section}{References}{4}{section*.1}\protected@file@percent }
 \bibcite{maler2004}{4}
 \bibcite{donze2010}{5}
 \bibcite{fainekos2009}{6}
@@ -75,5 +72,8 @@
 \bibcite{li2024switched}{15}
 \bibcite{crow1977}{16}
 \bibcite{michel2004}{17}
-\@writefile{toc}{\contentsline {section}{References}{5}{section*.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Clearance bound against the real closest approach, one dot per switch (left: Reacquire setpoint is the logged goal; right: the logged route waypoint, the one used in Table~\ref {tab:reach}). Above the diagonal is optimistic; the dashed line is the 0.5\,m rule.}}{5}{figure.4}\protected@file@percent }
+\newlabel{fig:reach}{{4}{5}{Clearance bound against the real closest approach, one dot per switch (left: Reacquire setpoint is the logged goal; right: the logged route waypoint, the one used in Table~\ref {tab:reach}). Above the diagonal is optimistic; the dashed line is the 0.5\,m rule}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Left: model-predicted against logged mean $d_h$ per Follow window (all four batches). Right: share of windows satisfying or proven to satisfy $G(d_h\le 15\,\text  {m})$.}}{5}{figure.5}\protected@file@percent }
+\newlabel{fig:lead}{{5}{5}{Left: model-predicted against logged mean $d_h$ per Follow window (all four batches). Right: share of windows satisfying or proven to satisfy $G(d_h\le 15\,\text {m})$}{figure.5}{}}
 \gdef \@abspage@last{5}

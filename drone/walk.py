@@ -32,6 +32,15 @@ def default_walk_settings():
     follow = default_follow_settings()
     return {
         "route": "random",          # or "alley" (layout "road" of tracking_city.scenic): see generate_walk
+        # How the non-corner legs of a random walk are drawn: "mixed" (the original: random length and
+        # turn up to max_turn_deg), "uturn", "zigzag" or "curved" (scene families, see styled_leg).
+        "style": "mixed",
+        "uturn_probability": 0.5,           # uturn: chance that a leg turns back by 180 +- 15 degrees
+        "zigzag_leg_m": (3.0, 7.0),         # zigzag: short legs ...
+        "zigzag_turn_deg": (60.0, 110.0),   # ... turning alternately left and right by this much
+        "arc_radius_m": (8.0, 20.0),        # curved: arcs of this radius ...
+        "arc_sweep_deg": (30.0, 100.0),     # ... sweeping this angle, to either side
+        "arc_step_m": 1.0,                  # arc waypoint spacing
         "duration_s": 60.0,
         # DESIGN CHOICE (report): at least 1 m from buildings.
         "clearance_m": 1.0,
@@ -146,6 +155,35 @@ def random_leg(position, heading, rng, settings):
     return position + length * np.array([math.cos(new_heading), math.sin(new_heading)])
 
 
+def styled_leg(style, position, heading, rng, settings, flip):
+    """Points of the next non-corner move for the scene families (style != "mixed").
+
+    uturn: with uturn_probability a normal-length leg back the way we came (180 +- 15 degrees),
+        else a random leg as in the original walks.
+    zigzag: a short leg turning by 60-110 degrees, to the opposite side of the previous turn
+        (flip is +1 or -1).
+    curved: an arc of one radius, bending to a random side, as waypoints arc_step_m apart.
+    """
+    if style == "uturn":
+        if rng.random() < settings["uturn_probability"]:
+            new_heading = heading + math.pi + rng.uniform(-1, 1) * math.radians(15.0)
+            length = rng.uniform(*settings["leg_length_m"])
+            return [position + length * np.array([math.cos(new_heading), math.sin(new_heading)])]
+        return [random_leg(position, heading, rng, settings)]
+    if style == "zigzag":
+        new_heading = heading + flip * math.radians(rng.uniform(*settings["zigzag_turn_deg"]))
+        length = rng.uniform(*settings["zigzag_leg_m"])
+        return [position + length * np.array([math.cos(new_heading), math.sin(new_heading)])]
+    if style == "curved":
+        radius, sweep = rng.uniform(*settings["arc_radius_m"]), math.radians(rng.uniform(*settings["arc_sweep_deg"]))
+        side = rng.choice([-1.0, 1.0])
+        forward, left = np.array([math.cos(heading), math.sin(heading)]), np.array([-math.sin(heading), math.cos(heading)])
+        count = max(2, int(math.ceil(radius * sweep / settings["arc_step_m"])))
+        angles = np.linspace(0.0, sweep, count + 1)[1:]
+        return [position + radius * (math.sin(a) * forward + side * (1 - math.cos(a)) * left) for a in angles]
+    raise ValueError(f"unknown walk style {style!r}")
+
+
 def try_walk(boxes, drone_start, speed, rng, settings):
     """One attempt; returns the waypoints or None."""
     angle = rng.uniform(-math.pi, math.pi)
@@ -155,17 +193,21 @@ def try_walk(boxes, drone_start, speed, rng, settings):
         return None
     waypoints, heading = [start], rng.uniform(-math.pi, math.pi)
     remaining = speed * settings["duration_s"]
+    flip = 1.0
     while remaining > 1e-9:
         for _ in range(settings["tries_per_leg"]):
             if boxes and rng.random() < settings["corner_move_probability"]:
                 targets = corner_route(boxes[rng.integers(len(boxes))], rng, settings)
-            else:
+            elif settings["style"] == "mixed":
                 targets = [random_leg(waypoints[-1], heading, rng, settings)]
+            else:
+                targets = styled_leg(settings["style"], waypoints[-1], heading, rng, settings, flip)
             route = [waypoints[-1]] + targets
             if all(leg_is_free(p, q, boxes, settings) for p, q in zip(route, route[1:])):
                 break
         else:
             return None
+        flip = -flip
         for p, q in zip(route, route[1:]):
             length = float(np.linalg.norm(q - p))
             if length < 1e-9:
