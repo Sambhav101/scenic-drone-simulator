@@ -1,0 +1,272 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\newcommand{\TODO}[1]{\textbf{[#1]}}
+\begin{document}
+\title{Falsifying and Repairing a Target-Tracking Drone with Scenic:\\
+Mode Switches, Occlusion and Hybrid Reachability}
+\author{\IEEEauthorblockN{Sambhav Shrestha}
+\IEEEauthorblockA{Department of Computer Science\\
+Stony Brook University\\
+Stony Brook, NY, USA}}
+\maketitle
+\begin{abstract}
+We use simulation-based falsification (Scenic~3, Webots) to find, explain and repair failures of a hybrid system:
+a drone that tracks a moving ground target between buildings and switches from following to searching when
+a building hides the target. We model the loop as a hybrid automaton with a hidden-time clock and express visibility as a signed
+distance to the buildings' shadows, so one signal temporal logic (STL) specification covers collisions, distance and
+loss of sight. A baseline controller satisfies the specification in 26 of 40 random scenes. It lags 9.2\,m behind the target on average (nominal 6\,m), and its six wall collisions all follow a Follow$\to$Reacquire switch. A pursuit lead on the setpoint restores the 6\,m, cutting the failing scenes from 14 to 3 of 40 and from 13 to 3 on 40 unseen scenes, with no wall hits. Speed limits alone remove the hits but lose the target on roads, and five other tried repairs do not remove them. For reachability we replay the known controller law to get a grey-box model of the drone, which predicts held-out
+flights about 3 to 10 times better than a black-box fit. Zonotope reach sets around 53 switches are sound for the model but
+too conservative: they certify only 3--4 switches as safe. The model's empirical error tube separates all seven real
+violations from the passing switches with three false alarms.
+\end{abstract}
+\section{Introduction}
+Drones track moving targets in search and rescue, filming and inspection~\cite{sun2024}. Occlusion by buildings is a known
+difficulty~\cite{penin2018,hague2026}. The controller is a hybrid system: it follows the target while it is visible and searches for it
+when it is hidden. Failures tend to occur at the switch between the two modes, and hand-written tests rarely find them.
+Falsification looks for them automatically: it samples scenes from a program, simulates each one and scores the run with an
+STL specification~\cite{maler2004,donze2010,fainekos2009}. Reachability analysis of the same hybrid model works the other way
+and can prove that no failure occurs for a whole set of starting states~\cite{girard2005}.
+
+\textbf{What we build on, and what is ours} (Fig.~\ref{fig:pipeline}). Built on: Scenic~3 and its Webots interface~\cite{vin2023}, the
+Webots simulator~\cite{michel2004}, Webots' stock stabilisation of the Mavic~2 Pro, STL robustness~\cite{donze2010}, and zonotope
+reachability~\cite{girard2005}. Ours: the tracking scenario, the walking target and the line-of-sight and shadow signals; the
+visibility margin as an STL signal; the hybrid automaton and the planner; the position hold; the failure analysis; the controller
+variants and their evaluation; and the grey-box model with its reachability analysis. We also replicate the Scenic~3
+vacuum study~\cite{vin2023} as a check of the pipeline.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.95\textwidth}{!}{\input{pipeline.tex}}
+\caption{Pipeline. Grey boxes are existing tools, white boxes are ours.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Related Work}
+\label{sec:related}
+Scenic~\cite{fremont2019} defines distributions over scenes; Scenic~3~\cite{vin2023} adds 3D geometry, ray-traced visibility and
+temporal requirements, falsifies a robot vacuum in Webots and names drones as future work. VerifAI~\cite{dreossi2019} connects Scenic to
+samplers, and Fremont et al.~\cite{fremont2020} used it to falsify and retrain a neural aircraft taxiing system; we also close the
+loop from falsification to repair, but repair a hand-written hybrid planner and check the repair by flights and by reachability.
+S-TaLiRo~\cite{annapureddy2011} falsifies hybrid systems by minimising the robustness of temporal logic~\cite{fainekos2009}; we
+falsify by the same score over Scenic parameters, by sampling and a small cross-entropy search. Girard~\cite{girard2005} encloses reachable sets of uncertain
+linear systems with zonotopes; we use them on a model whose guards~\cite{henzinger1996} are occlusion conditions and whose controller
+has a clamp and a rate limiter. Penin et al.~\cite{penin2018} and Jeon et al.~\cite{jeon2020} plan paths that keep a target visible; our
+walks make some loss unavoidable, so we test how the controller behaves when it loses sight. Li et al.~\cite{li2024switched} switch between
+tracking and recovery modes and prove stability by a dwell-time argument on a real drone; we keep that structure but check collision,
+distance and hidden-time requirements among buildings. Hague and Wolek~\cite{hague2026} compute visibility volumes for a UAV tracking a
+target on a known path; our shadows are similar regions (shadow volumes~\cite{crow1977}), used as a robustness signal.
+
+\section{Methodology}
+\label{sec:method}
+\textbf{Scenario.} Scenic samples a 100\,m$\times$100\,m block with six box buildings (8--16\,m wide, 10--40\,m tall) and a drone start
+(\emph{city}), or two buildings 4--7\,m apart with a road between them (\emph{road}). The target walks a sampled path at
+0.8--1.8\,m/s, 1--2\,m from the walls; a path is kept only if an ideal follower loses sight at least once. The drone flies a position hold on Webots'
+stock stabilisation (top speed 3.3\,m/s) at 8\,m height and receives the target's position only while it is visible.
+
+\textbf{Visibility as a signal.} The drone sees the target when the straight line to a point 1\,m above the target misses every building.
+Each building casts a convex \emph{shadow} of drone positions it hides; the margin $s$ is the distance from the drone to the nearest shadow,
+negative inside one, so $s>0$ exactly when the target is visible (the sign matched a direct segment test at all 33{,}753 steps checked).
+
+\textbf{Hybrid automaton.} The planner (Fig.~\ref{fig:automaton}) climbs, waits for the first sighting, then follows or searches. In Follow
+the setpoint $u$ is 6\,m behind the target, flown along a visibility-graph route; in Reacquire (baseline) it is the free point nearest the
+last-seen position $\ell$, and a clock $c$ runs. The planner replans 10 times a second and passes $u$ to the position hold
+(push $=1.5\,(u-p)-2.2\,v$, clamped to 8; tilt command rate-limited to 2 per second).
+\begin{figure}[t]
+\centering
+\input{automaton.tex}
+\caption{The closed loop as a hybrid automaton ($p$: target, $\ell$: last-seen point, $c$: hidden-time clock, $g$: search goal).}
+\label{fig:automaton}
+\end{figure}
+
+\textbf{Specification.} With $d_o$ the distance to the nearest building and $d_h$ the horizontal distance to the target,
+$\varphi = G(d_o \ge 0.5) \land G(d_h \le 15) \land G\big(s \le 0 \rightarrow F_{[0,5]}(s > 0)\big)$. Each part is scored by its worst moment
+($\min_t d_o-0.5$, $15-\max_t d_h$, $\min_t \max_{t'\in[t,t+5]} s(t')$); the robustness is the minimum, and $\rho\le0$ violates $\varphi$.
+
+\section{Baseline Results}
+\label{sec:results}
+\textbf{Vacuum replication.} With the stock controller in rooms with 0--16 toys (25 runs each), our mean robustness is within about one standard error
+of the paper's at every toy level, and at 16 toys our failure rate is 44\%, the same as the paper's (95\% interval 27--63\%). Our drop in robustness
+from 0 to 16 toys is smaller (0.084 against 0.115), and the paper does not give its seeds. 35 of 150 runs fail.
+
+\textbf{Drone baseline.} We flew 30 city scenes (seeds 3000--3029) and 10 road scenes (5000--5009) (Fig.~\ref{fig:runs}). The drone satisfies
+$\varphi$ in 26 of 40; six runs violate safety (0.15\,m from a wall at worst), nine violate distance (up to 44.2\,m) and ten violate sight (hidden up to 39.0\,s). Re-flying all 40 reproduced every robustness value.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{tracking_runs}
+\caption{Four baseline runs from above: city runs 27 (passes), 15 (hits a wall), 9 (loses the target) and road run 32 (passes). The drone's path is blue while it sees the target and orange while hidden; the target's path is green.}
+\label{fig:runs}
+\end{figure*}
+
+\textbf{Failures at the mode switch.} In all six safety violations the drone was closest to the wall 0.3--3.6\,s after a Follow$\to$Reacquire
+switch, when the setpoint jumped 5.7--6.1\,m; it kept its Follow velocity and drifted into the wall. The planned path never came closer than the
+drone already was, so the plan was safe and the drone did not follow it. Road scenes never fail (probability 0.002 at the city rate): the turn needed
+at the switch is small there (median $9^\circ$, against 22\% of city switches over $90^\circ$).
+
+\section{Controller Repair}
+\label{sec:repair}
+\textbf{The baseline lags.} While it sees the target, the baseline drone flies on average 9.2\,m from it (median 9.2, 90th percentile 11.1), not the 6\,m of its setpoint.
+The position hold is a PD law, so holding a speed $v$ needs a standing error of about $(k_d+c/G)/k_p\,v\approx2.9\,v$ (4.3\,m at 1.5\,m/s, Sec.~\ref{sec:reach}); route detours add more. We read this as the reason the drone starts occlusions already close to the 15\,m and 5\,s limits, so that a switch to search often pushes it over them (not tested separately).
+
+\textbf{Pursuit lead.} In Follow, the goal is moved on along the target's estimated heading by $\text{lead}\times\text{speed}$ (the lead is a planner setting, off in the baseline).
+Table~\ref{tab:lead} sweeps it on the 40 design scenes and on 40 unseen scenes (seeds 6000--6029 and 7000--7009, not used for any design choice; the lead size was chosen on the design scenes).
+A 3.0\,s lead brings the mean following distance to 6.1\,m and cuts the failing scenes from 14 to 3 (design) and from 13 to 3 (unseen), and the wall hits from 6 to 0 in both.
+We read the safety gain as follows (not tested separately): a drone that is closer when the target disappears has a shorter search. A 4.0\,s lead scores 1 failing scene but holds only 5.3\,m, closer than the nominal 6\,m, so we do not count it as the controller. Six scenes still fail with the 3.0\,s lead (three per set, none by a wall hit); we come back to them below.
+\begin{table}[t]
+\centering\small
+\caption{Pursuit lead (s) on 40 design and 40 unseen scenes (30 city, 10 road each). Fail = scenes violating any part of $\varphi$; wall = scenes violating safety.}
+\label{tab:lead}
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{3}{c}{Design (3000/5000)} & & \multicolumn{3}{c}{Unseen (6000/7000)} \\
+\cmidrule{2-4}\cmidrule{6-8}
+Lead & Fail & Wall & City/road & & Fail & Wall & City/road \\
+\midrule
+0 (baseline) & 14 & 6 & 14 / 0 & & 13 & 6 & 13 / 0 \\
+1.5 & 7 & 3 & 5 / 2 & & 8 & 2 & 6 / 2 \\
+2.5 & 5 & 1 & 2 / 3 & & 4 & 1 & 2 / 2 \\
+3.0 & 3 & 0 & 1 / 2 & & 3 & 0 & 1 / 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Speed limits remove the hits but cost tracking.} Before the lead we tried seven edits aimed at the switch itself, each a planner setting that is off by default (slew limit, braking rule, setpoint filter, slew only after a switch, guard-aware slew, predicted search goal, cap on the setpoint distance).
+Only a limit on the speed \emph{before} the switch removed the wall hits: a 2\,m/s slew limit removes all six on the design scenes and halves the city failures (14 to 7), but the road scenes, which the baseline always passes, then fail 7 of 10, so the total stays 14 (13 unseen). A speed limit trades one failure for another; the lead removes the cause.
+
+\textbf{What still fails.} Five of the six flights that still fail with the 3.0\,s lead have a target walking at 1.5\,m/s or faster: 5 of 23 such scenes fail against 1 of 57 slower ones (Fisher exact $p=0.007$; we chose the 1.5\,m/s cut after seeing the failures, so this is exploratory).
+In the logs the drone follows the planner's route from corner point to corner point and slows to a near stop at each one, so it is slow just when the target turns a corner.
+In three flights it moves at 0.4\,m/s, the next point 10--12\,m away, when the target disappears, and sees it again only after 5.6--5.8\,s (limit 5\,s) where the ideal follower is hidden 1.5--2\,s;
+a fourth is hidden 4.7\,s and ends 15.6\,m behind. In a fifth, the drone sits at one corner point for 13\,s with the target in view and falls 21\,m behind, because the first point of its route flips between that point and a far one (replaying the planner on the logged positions reproduces the flip).
+In the sixth the target walks through a 2.4\,m gap that the drone cannot enter (1.5\,m margin each side), so its route to the last sighting is 51\,m instead of 16\,m and it stays hidden 22\,s, the cause of the narrow-road failures below.
+Over the 61 lead switches, a drone slower than 0.6\,m/s half a second before the loss stays hidden a median 2.6\,s against 1.3\,s above 1.2\,m/s.
+A first change tests this reading (\textbf{corner advance}, a planner setting that is off by default): once the drone is within 2\,m of the next route point it aims at the one after, if that leg keeps 1.0\,m from the buildings; the 2\,m and 1.0\,m were fixed before flying, not tuned.
+At the full 1.5\,m margin the cut is almost never possible (the leg's clearance has a median of 1.1\,m in 451 logged states near a route point), and our first flights with it were identical to the lead alone. With 1.0\,m the failing scenes fall from 3 to 1 on the design scenes and from 3 to 1 on the unseen scenes, with no wall hit and a closest approach above 0.7\,m.
+The two that remain are the 2.4\,m gap and the flight where the route flipped. On fresh families it helps less: zigzag walks 5 to 4 failing scenes (wall hits 5 to 3), dense scenes 4 to 3, which is within noise.
+
+\textbf{Searching for escapes.} We also searched for scenes that defeat the lead: three rounds of 24 flights of a cross-entropy search over walk speed, walk style and number of buildings (4--10), each round refitted to the worst third. It found no more failures: 3, 3 and 1 of 24 flights fail (round 0 is uniform sampling: 12\,\%, interval 4--31\,\%), and with about three failures per round most elites did not fail.
+Pooled, 7 of 72 fail, 6 by a wall hit (the lead had none on the original scenes), and 5 of the 7 have 9 or 10 buildings (5 of 18 against 2 of 54, Fisher $p=0.009$, found after the fact). A test planned from this on 30 fresh scenes with 10 buildings did not confirm it: the lead fails 4 (13\,\%) against 3 of 40 on the design scenes, while the baseline fails 19 of 30.
+
+\textbf{Other scene families.} The lead was tuned on one distribution, so we flew 30 unseen scenes of each of four families with no retuning (Table~\ref{tab:fam}); each keeps the filter that an ideal follower loses sight once: U-turn walks (half the legs turn back), zigzag walks (3--7\,m legs, alternate turns of $60$--$110^\circ$), curved walks (arcs of 8--20\,m radius) and low buildings (3 of 6 buildings 3--7\,m tall, below the flight height but still obstacles).
+The baseline fails 55\,\% of these 120 scenes (95\,\% interval 46--64) against 34\,\% of the original 80, and the lead 11\,\% (6--18) against 8\,\% (3--15), so the lead carries over, but not equally:
+on zigzag walks it still hits a wall in 5 of 30 scenes. In three of those five the drone hits the wall while following and seeing the target. In the one run we traced, the target turns along a wall and the drone, moving at 1.9\,m/s and 6\,m from its setpoint, reaches 0.2\,m from the wall: the lag cuts the corner and the 1.5\,m margin does not cover it. We did not test this on the other runs or repair it.
+The scenes above keep the filter that an ideal follower loses sight once, so we also flew 30 scenes without it (unselected walks; the drone loses sight at least once in 17 baseline and 9 lead flights): the baseline still fails 11 (37\,\%, 95\,\% interval 22--54; 6 by a wall hit) and the lead 3 (10\,\%, 3--26; 2 by a wall hit). The selection therefore does not make the baseline fail, and failures were not rare in any set we flew.
+A fifth family, narrow roads between two buildings, is a stress test rather than a typical scene: the drone keeps 1.5\,m from walls, so it cannot enter a gap under 3\,m. At 3.5\,m both controllers pass 10 of 10; at 3.0 and 2.5\,m the baseline fails 10 of 10 and the lead 7 and 9 of 10.
+\begin{table}[t]
+\centering\small
+\caption{Failing scenes (wall hits in brackets) by scene family; 30 scenes each unless noted.}
+\label{tab:fam}
+\begin{tabular}{lccc}
+\toprule
+Family & Baseline & Lead 3.0\,s & + advance \\
+\midrule
+Original city + road (40, design) & 14 (6) & 3 (0) & 1 (0) \\
+Original, unseen seeds (40) & 13 (6) & 3 (0) & 1 (0) \\
+U-turn walks & 16 (9) & 2 (1) & -- \\
+Zigzag walks & 18 (9) & 5 (5) & 4 (3) \\
+Curved walks & 18 (10) & 4 (3) & -- \\
+Low buildings & 14 (4) & 2 (0) & -- \\
+Unselected walks (no filter) & 11 (6) & 3 (2) & -- \\
+Dense, 10 buildings & 19 (7) & 4 (2) & 3 (2) \\
+Narrow road 3.5 / 3.0 / 2.5\,m (10 each) & 0 / 10 / 10 (0 / 0 / 4) & 0 / 7 / 9 (0 / 0 / 5) & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hybrid Reachability}
+\label{sec:reach}
+\textbf{Model.} A black-box linear model fitted to the flight logs predicts poorly (error 1.2\,m after 2\,s; $|\lambda|$ up to 0.99), so a disturbance
+bound on it swamps the clearances. But the controller is known: the position hold computes a tilt command from the setpoint, clamps it
+(norm $\le 8$), and rate-limits it (2 per second). We replay this law on the logged positions to recover the tilt command of every step,
+and identify only the plant from tilt command to acceleration by least squares (gain $\approx$ 0.32 per tilt unit, drag 0.68\,/s, lag 0.02\,s).
+Fitted on runs 0--19, the closed loop predicts runs 20--39 from a real state with error (max $\times1.2$) 0.07, 0.22, 0.36, 0.49\,m after 1, 2, 3, 4.3\,s;
+the black-box model on the same data gives 0.18, 1.05, 2.46, 5.00\,m. The model error $e$ in acceleration is a constant offset over a switch window, bounded by
+1.5 times the largest 6\,s window mean in the logs ($|e|\le 0.12$\,m/s$^2$; no held-out window exceeds it).
+
+\textbf{Analysis.} Around each Follow$\to$Reacquire switch the initial set is the real state 2\,s before it, widened by a small box; the switch time is
+branched by $\pm0.29$\,s; the setpoint is the logged one (the target's path is given, so the planner's output is a function of time).
+Reach sets are zonotopes over 10 states at the 8\,ms step: the linear parts are exact, the norm clamp and the rate limiter are over-approximated
+soundly (Taylor remainder; DeepZ chord), and a set is checked against the buildings after one step of motion is added. A switch is \emph{proven} if the clearance bound stays at
+least 0.5\,m for 4\,s. Samples of the nonlinear model stayed inside the sets in all runs checked. A proof holds for the model with this $e$ and the logged routing, not for Webots.
+
+\textbf{Results.} We analyse 53 switches; seven really come within 0.5\,m of a wall (the six wall-hit runs, plus run 25 once at 0.4996\,m).
+No method misses one (Table~\ref{tab:reach}, Fig.~\ref{fig:reach}). The sound zonotopes flag 49 switches and prove 4: they are sound for the
+model but far too conservative. Two causes were measured. A constant 0.12\,m/s$^2$ in the worst direction moves model trajectories by up to
+2\,m in 6\,s, because the loop is open while the tilt is rate-limited. The relaxation at the rate limiter also adds width each step. With $e=0$ the
+zonotopes flag 14 (7 false alarms), so a tighter $e$ would help. The empirical error tube around the nominal model path is not a proof but separates
+the cases: 10 flagged, 3 false alarms, all near misses (0.59--0.67\,m).
+\begin{table}[t]
+\centering\small
+\caption{Grey-box analysis of 53 switches with 7 real violations. Flagged = clearance bound below 0.5\,m.}
+\label{tab:reach}
+\begin{tabular}{lcc}
+\toprule
+Method & Flagged & False alarms \\
+\midrule
+Sound zonotope with $e$ (model proof) & 49 & 42 \\
+Sound zonotope, $e=0$ & 14 & 7 \\
+Closest of 64 sampled model trajectories & 11 & 4 \\
+Empirical error tube (not a proof) & 10 & 3 \\
+Black-box model (54 switches) & 54 & 47 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{greybox_bounds}
+\caption{Clearance bound against the real closest approach, one dot per switch (left: Reacquire setpoint is the logged goal; right: the logged route waypoint, the one used in Table~\ref{tab:reach}). Above the diagonal is optimistic; the dashed line is the 0.5\,m rule.}
+\label{fig:reach}
+\end{figure*}
+On the seven violating switches, replacing the Reacquire setpoint by a filtered or slew-limited one proves none of them safe in the model, which matches the flights (filter and post-switch slew did not remove the hits); the repairs that worked (the lead and the speed limit) act in Follow, which the next analysis covers.
+
+\textbf{Follow lag and the lead.} The same model explains the lag of Sec.~\ref{sec:repair}. Holding speed $v$ against drag needs tilt $(c/G)v$ on top of the damping term, so the standing setpoint error is
+$(k_d+c/G)/k_p\cdot v\approx2.9\,v$ (4.3\,m at 1.5\,m/s; a fit over the 181 baseline Follow windows gives $3.1\,v+0.4$\,m), which is why a lead near 3\,s works and 1.5\,s does only half the job.
+We replay the real logged setpoints and target path over 8\,s windows, one every 10\,s inside Follow stretches, on the baseline and the 3.0\,s lead flights of both scene sets
+(model fitted on the 40 baseline design flights only, same $e$). The mean model distance matches the logged one to 0.01\,m in all four batches, and the largest error in a window is 0.42\,m.
+For $G(d_h\le15)$, the sound zonotope with $e$ proves 3\,\% of the baseline windows and 23\,\% of the lead windows (7\,\% and 24\,\% on unseen scenes), so the lead makes the property provable
+for the model far more often, but most windows stay unproven because the rate limiter widens the set.
+Applying the switch analysis to the lead flights, no switch is a real violation (30 switches, 28 analysable, minimum clearance 1.11\,m; unseen: 31 and 27, 0.85\,m) and the error tube flags none, against 10 and 6 flagged on the baseline sets; the sound zonotope with $e$ still flags 25 of 28, so it separates nothing.
+
+\textbf{Scene families.} On the 150 scenes per controller of the five families of Sec.~\ref{sec:repair} the unchanged model predicts the logged $d_h$ with a largest window error of 0.57\,m (baseline) and 0.48\,m (lead), against 0.42\,m before.
+The sound zonotope proves $G(d_h\le15)$ in 7\,\% of 671 baseline windows and 24\,\% of 792 lead windows; 37 and 5 windows really exceed 15\,m, and the error tube never misses one.
+Of the switches, 184 baseline and 94 lead ones can be analysed; 30 and 7 end within 0.5\,m of a wall, and the tube flags all 37 with six false alarms (per family: \emph{lead\_family\_table.txt} in the repository).
+
+
+\section{Limitations and Conclusion}
+\label{sec:concl}
+\textbf{What the evidence supports.} The baseline fails 14 of 40 design scenes (13 of 40 unseen), and its position hold leaves it 9.2\,m behind the target on average. A pursuit lead of 3.0\,s restores the nominal
+6\,m, cutting the failures to 3 of 40 on both scene sets and the wall hits to 0; a speed limit alone removes the hits but costs tracking. The lead still fails 11\,\% of the new walk scenes and 10\,\% of unselected walks, and a search for failing scenes found no more.
+Reachability on a grey-box model that reuses the known controller law is sound for the model but proves only 4 of 53 switches; its empirical error tube separates the seven violations from the rest with three false alarms. The same model reproduces the 9\,m and 6\,m following distances to 0.01\,m and proves $G(d_h\le15)$ for 23\,\% of lead windows against 3\,\% of baseline windows.
+
+\textbf{Limits.} Box buildings in one block, and the families above. Most scenes were selected so that sight is lost at least once (the unselected set is the exception). A difference of a few scenes out of 30 or 40 is within sampling noise, and the lead was chosen on the design set. The lead needs the target's heading and speed, which the drone estimates from its own sightings; it does not look at the building layout. The disturbance bound, the tube and the fit are empirical (fitted on the same 40 flights they are tested on, apart from the held-out prediction check),
+so a proof holds for the model, not for Webots. The reachability runs use the logged setpoints and target path rather than closing the loop with the planner, and the model was not refitted on the new families. The diagnosis of the six remaining lead failures comes from logs and one planner replay; the corner advance was tried with one setting, and on 60 fresh scenes its gain is within noise. Not done: polygon (non-box) buildings, a street grid with 90-degree turns, a repair for the narrow gaps and for zigzag walls, a route that does not flip between points, and the learned target predictor from the midterm plan. The new families share the box-building generator and one 6-building block size.
+\textbf{Next.} A route planner that handles gaps under 3\,m and does not flip between points, a tighter disturbance model for the rate-limited phase (it limits every sound proof here), and reachability across the Reacquire mode.
+\footnotesize
+\begin{thebibliography}{99}
+\bibitem{sun2024} N.~Sun, J.~Zhao, Q.~Shi, C.~Liu, and P.~Liu, ``Moving target tracking by unmanned aerial vehicle: A survey and taxonomy,'' \emph{IEEE Trans. Ind. Informat.}, vol.~20, no.~5, pp.~7056--7068, 2024.
+\bibitem{penin2018} B.~Penin, P.~Robuffo~Giordano, and F.~Chaumette, ``Vision-based reactive planning for aggressive target tracking while avoiding collisions and occlusions,'' \emph{IEEE Robot. Autom. Lett.}, vol.~3, no.~4, pp.~3725--3732, 2018.
+\bibitem{hague2026} C.~Hague and A.~Wolek, ``Occlusion-aware ground target tracking by a Dubins vehicle using visibility volumes,'' \emph{J. Guid. Control Dyn.}, vol.~49, no.~11, pp.~3352--3372, 2026.
+\bibitem{maler2004} O.~Maler and D.~Nickovic, ``Monitoring temporal properties of continuous signals,'' in \emph{Proc. FORMATS}, 2004, pp.~152--166.
+\bibitem{donze2010} A.~Donz\'e and O.~Maler, ``Robust satisfaction of temporal logic over real-valued signals,'' in \emph{Proc. FORMATS}, 2010, pp.~92--106.
+\bibitem{fainekos2009} G.~E. Fainekos and G.~J. Pappas, ``Robustness of temporal logic specifications for continuous-time signals,'' \emph{Theoretical Computer Science}, vol.~410, no.~42, pp.~4262--4291, 2009.
+\bibitem{girard2005} A.~Girard, ``Reachability of uncertain linear systems using zonotopes,'' in \emph{Proc. HSCC}, 2005, pp.~291--305.
+\bibitem{fremont2019} D.~J. Fremont, T.~Dreossi, S.~Ghosh, X.~Yue, A.~L. Sangiovanni-Vincentelli, and S.~A. Seshia, ``Scenic: A language for scenario specification and scene generation,'' in \emph{Proc. PLDI}, 2019, pp.~63--78.
+\bibitem{vin2023} E.~Vin \emph{et al.}, ``3D environment modeling for falsification and beyond with Scenic~3.0,'' in \emph{Proc. CAV}, 2023, pp.~253--265.
+\bibitem{dreossi2019} T.~Dreossi \emph{et al.}, ``VerifAI: A toolkit for the formal design and analysis of artificial intelligence-based systems,'' in \emph{Proc. CAV}, 2019, pp.~432--442.
+\bibitem{fremont2020} D.~J. Fremont, J.~Chiu, D.~D. Margineantu, D.~Osipychev, and S.~A. Seshia, ``Formal analysis and redesign of a neural network-based aircraft taxiing system with VerifAI,'' in \emph{Proc. CAV}, 2020, pp.~122--134.
+\bibitem{annapureddy2011} Y.~Annapureddy, C.~Liu, G.~Fainekos, and S.~Sankaranarayanan, ``S-TaLiRo: A tool for temporal logic falsification for hybrid systems,'' in \emph{Proc. TACAS}, 2011, pp.~254--257.
+\bibitem{henzinger1996} T.~A. Henzinger, ``The theory of hybrid automata,'' in \emph{Proc. LICS}, 1996, pp.~278--292.
+\bibitem{jeon2020} B.~Jeon, Y.~Lee, and H.~J. Kim, ``Integrated motion planner for real-time aerial videography with a drone in a dense environment,'' in \emph{Proc. ICRA}, 2020, pp.~1243--1249.
+\bibitem{li2024switched} Y.~Li, B.~C. Yang, and S.~Mitra, ``Visual tracking with intermittent visibility: Switched control design and implementation,'' arXiv:2411.08144, 2024.
+\bibitem{crow1977} F.~C. Crow, ``Shadow algorithms for computer graphics,'' in \emph{Proc. SIGGRAPH}, 1977, pp.~242--248.
+\bibitem{michel2004} O.~Michel, ``Webots: Professional mobile robot simulation,'' \emph{Int. J. Advanced Robotic Systems}, vol.~1, no.~1, pp.~39--42, 2004.
+\end{thebibliography}
+
+\end{document}

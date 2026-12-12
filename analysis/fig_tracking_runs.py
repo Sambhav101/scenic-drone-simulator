@@ -1,4 +1,4 @@
-"""Three baseline tracking runs from above: one that passes, one near-crash, one lost target.
+"""Four baseline tracking runs from above: a city run that passes, a near-crash, a lost target, a road run that passes.
 
 Run from the project root:   ./venv/bin/python -m analysis.fig_tracking_runs
 Reads:  results/tracking/baseline/robustness.csv and, for each run in RUNS,
@@ -19,7 +19,8 @@ from analysis.fig_city_maps import draw_city
 from drone.scene_io import read_json
 
 # (run number, what it shows, the parts of the rule it must violate for that caption to be true)
-RUNS = ((27, "passes", "none"), (15, "slides into a wall", "safety+seen"), (9, "loses the target", "near+seen"))
+RUNS = ((27, "passes", "none"), (15, "slides into a wall", "safety+seen"), (9, "loses the target", "near+seen"),
+        (32, "road, passes", "none"))
 
 
 def draw_run(ax, folder, score, story, s):
@@ -59,7 +60,7 @@ def main():
     config = default_config()
     out_dir = config["results"] / "tracking" / "baseline"
     scores = {row["run"]: row for row in read_csv_rows(out_dir / "robustness.csv")}
-    fig, axes, s = plotting.new_figure(1, len(RUNS), size=(10.5, 4.0))
+    fig, axes, s = plotting.new_figure(1, len(RUNS), size=(3.5 * len(RUNS), 4.0))
     for ax, (run, story, failed_parts) in zip(axes, RUNS):
         name = f"run_{run:03d}"
         # The captions are written by hand: stop if a re-run changed what the run shows.

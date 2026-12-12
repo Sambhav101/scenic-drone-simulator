@@ -14,6 +14,7 @@ from drone.walk import (
     generate_walk,
     horizontal_clearance,
     ideal_follower_loses_sight,
+    try_walk,
 )
 
 from tests.helpers import make_box as shared_make_box  # noqa: E402
@@ -121,3 +122,61 @@ def test_alley_walk_needs_side_by_side_buildings():
     turned = make_box("building_1", (14, 0, 10), (8, 12, 20), 0.3)
     with pytest.raises(WalkNotFound):
         alley_walk([first, turned], (0, -30, 0.1), 1.0, 0, {**default_walk_settings(), "route": "alley"})
+
+
+def turn_angles_deg(walk):
+    """Heading change at every waypoint, degrees in (-180, 180]."""
+    d = np.diff(walk.waypoints, axis=0)
+    h = np.arctan2(d[:, 1], d[:, 0])
+    return np.degrees(np.angle(np.exp(1j * np.diff(h))))
+
+
+@pytest.mark.parametrize("style", ["uturn", "zigzag", "curved"])
+def test_scene_family_walks_meet_the_rules(style):
+    boxes, start = city(0)
+    settings = {**default_walk_settings(), "style": style}
+    walk = generate_walk(boxes, start, speed=1.3, seed=21, settings=settings)
+    assert walk.duration == pytest.approx(settings["duration_s"])
+    for p, q in zip(walk.waypoints, walk.waypoints[1:]):
+        assert all(horizontal_clearance(p, q, box) >= settings["clearance_m"] - 1e-9 for box in boxes)
+    assert ideal_follower_loses_sight(walk, boxes, settings)
+
+
+def test_uturn_walks_turn_back_zigzags_alternate_and_arcs_are_smooth():
+    boxes, start = city(0)
+    base = default_walk_settings()
+    uturn = np.concatenate([turn_angles_deg(generate_walk(boxes, start, 1.3, seed=s, settings={**base, "style": "uturn"}))
+                            for s in range(8)])
+    assert np.max(np.abs(uturn)) > 150           # at least one real U-turn
+    arcs = np.concatenate([turn_angles_deg(generate_walk(boxes, start, 1.3, seed=s, settings={**base, "style": "curved"}))
+                           for s in range(8)])
+    assert np.median(np.abs(arcs)) < 10          # one-metre arc steps turn by a few degrees
+    # a zigzag with no corner moves: consecutive turns alternate in sign
+    zig_settings = {**base, "style": "zigzag", "corner_move_probability": 0.0}
+    zig_points = next(w for w in (try_walk([], (0, 0, 0), 1.3, np.random.default_rng(k), zig_settings)
+                                  for k in range(50)) if w is not None)
+    zig = Walk(zig_points, 1.3)
+    turns = turn_angles_deg(zig)
+    assert np.all(np.sign(turns[:-1]) != np.sign(turns[1:]))
+    assert np.all(60 - 1e-6 <= np.abs(turns[:-1])) and np.all(np.abs(turns[:-1]) <= 110 + 1e-6)
+
+
+def test_default_style_is_unchanged():
+    boxes, start = city(0)
+    a = generate_walk(boxes, start, 1.3, seed=5)
+    b = generate_walk(boxes, start, 1.3, seed=5, settings={"style": "mixed"})
+    assert np.array_equal(a.waypoints, b.waypoints)
+
+
+def test_unknown_walk_style_is_rejected_up_front():
+    boxes, start = city(0)
+    with pytest.raises(ValueError, match="unknown walk style"):
+        generate_walk(boxes, start, 1.3, seed=0, settings={"style": "spiral"})
+
+
+def test_occlusion_rule_can_be_switched_off():
+    boxes, start = city(0)
+    settings = {**default_walk_settings(), "require_occlusion": False}
+    walk = generate_walk(boxes, start, 1.3, seed=5, settings=settings)
+    assert walk.attempts == 1                     # no walk is rejected for being unoccluded
+    assert walk.duration == pytest.approx(settings["duration_s"])

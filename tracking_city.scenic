@@ -36,6 +36,8 @@ else:
     # DESIGN CHOICE: the number of buildings is a parameter, so clutter can be
     # varied and searched over later.
     param numBuildings = 6
+    # Scene family "low buildings": how many of them are 3-7 m tall instead of 10-40 m (default none).
+    param lowBuildings = 0
 param blockSize = 100
 # Which Webots controller runs on the drone.
 param droneController = 'follow_controller'
@@ -87,8 +89,15 @@ else:
     # Scenic rejects any sample where two objects overlap, so buildings never
     # intersect each other or the drone.
     buildings = []
+    assert 0 <= globalParameters.lowBuildings <= globalParameters.numBuildings, "lowBuildings must be in 0..numBuildings"
     for i in range(globalParameters.numBuildings):
-        buildings.append(new Building on buildingArea, facing (Range(0, 360) deg, 0, 0))
+        if i < globalParameters.lowBuildings:
+            # Scene family "low buildings": below the drone's 8 m follow height (the planner still
+            # treats them as obstacles). Not drawn when lowBuildings = 0, so existing seeds are unchanged.
+            buildings.append(new Building on buildingArea, facing (Range(0, 360) deg, 0, 0),
+                             with height Range(3, 7))
+        else:
+            buildings.append(new Building on buildingArea, facing (Range(0, 360) deg, 0, 0))
     # DESIGN CHOICE: customData starts empty; the supervisor writes the drone's
     # per-step message into it (what the drone may know about the person).
     ego = new Drone on groundRegion(blockSize), facing (Range(0, 360) deg, 0, 0),

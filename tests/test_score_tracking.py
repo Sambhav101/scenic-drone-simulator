@@ -1,18 +1,11 @@
 """score_tracking.score_run on a small synthetic run folder."""
 
-import csv
 import json
 
 import pytest
 
 from analysis.score_tracking import score_run
-
-
-def write_csv(path, columns, rows):
-    with open(path, "w", newline="") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(columns)
-        writer.writerows(rows)
+from tests.helpers import write_csv
 
 
 def test_only_walking_rows_are_scored(tmp_path):
