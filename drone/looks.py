@@ -79,3 +79,28 @@ def add_obstacle_looks(supervisor, obstacles):
     children = supervisor.getRoot().getField("children")
     for box in obstacles:
         children.importMFNodeFromString(-1, obstacle_look(box))
+
+
+# ---- ground of the grid city (tracking_city_grid.scenic): picture only ----
+
+# DESIGN CHOICE: block ground by district, so a video shows where the high-rise, mid-rise and low-rise
+# quarters are: paved grey, light grey, grass green. The streets stay the world's asphalt floor.
+GROUND_COLOURS = {"high": (0.42, 0.43, 0.46), "mid": (0.62, 0.62, 0.58), "low": (0.38, 0.55, 0.30),
+                  "alley": (0.16, 0.16, 0.17)}
+GROUND_THICKNESS_M = 0.04
+ALLEY_THICKNESS_M = 0.05      # a little above the block slab it lies on
+
+
+def ground_look(slab, index):
+    """Webots node text for one block's ground: slab = (centre x, centre y, size x, size y, district or "alley")."""
+    x, y, size_x, size_y, kind = slab
+    thickness = ALLEY_THICKNESS_M if kind == "alley" else GROUND_THICKNESS_M
+    return (f"DEF LOOK_BLOCK_{index} " +
+            box_shape([x, y, thickness / 2], [size_x, size_y, thickness], GROUND_COLOURS.get(kind, DEFAULT_COLOUR), 1))
+
+
+def add_ground_looks(supervisor, slabs):
+    """Add the ground slab of every block to the running world."""
+    children = supervisor.getRoot().getField("children")
+    for index, slab in enumerate(slabs):
+        children.importMFNodeFromString(-1, ground_look(slab, index))

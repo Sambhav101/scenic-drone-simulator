@@ -15,7 +15,8 @@ own num_runs, base_seed and params; runs are numbered through the groups in orde
 seed is its group's base_seed + its number within the group. The baseline uses this to hold the
 "city" and "road" layouts of tracking_city.scenic in one batch.
 
-The walk's route follows the scene's layout: "city" -> random walk, "road" -> through the road.
+The walk's route follows the scene's layout: "city" and "grid" -> random walk, "road" -> through the road.
+A scenario may also set the parameter walkStyle (tracking_city_grid.scenic): it chooses the walk's style.
 
 Optional job keys:
     "only_runs": [9, 15]    run just these run numbers
@@ -27,7 +28,8 @@ import time
 
 from drone.batch import CallbackSlot, numbered_folder, run_next, sample_job_scene, simulate
 from drone.follow_planner import default_follow_settings
-from drone.looks import add_obstacle_looks
+from drone.city_grid import CITY_SIZE_M, ground_slabs
+from drone.looks import add_ground_looks, add_obstacle_looks
 from drone.scene_io import scene_to_dict, write_json
 from drone.tracking_log import TrackingRecorder
 from drone.video import with_video
@@ -52,7 +54,9 @@ def walk_look_points(walk, eye_height, follow_height):
 
 
 # Walk route (drone/walk.py) for each layout of tracking_city.scenic.
-WALK_ROUTE = {"city": "random", "road": "alley"}
+WALK_ROUTE = {"city": "random", "road": "alley", "grid": "random"}
+# Walk settings a layout needs (the grid city is 160 m across, the walk's default block is 100 m).
+LAYOUT_WALK_SETTINGS = {"grid": {"block_half_m": CITY_SIZE_M / 2}}
 
 
 def group_job(job, index):
@@ -89,13 +93,19 @@ def run_one(supervisor, job, project_root, index):
     # The follow settings are the one source of the follow distance and height: the walk's
     # ideal follower and the recorder take them from here.
     follow_settings = {**default_follow_settings(), **job.get("follow", {})}
+    layout = scene.params.get("layout", "city")
     walk_settings = {**default_walk_settings(), "follow_distance_m": follow_settings["follow_distance_m"],
-                     "follow_height_m": follow_settings["follow_height_m"], **job.get("walk", {}),
-                     "route": WALK_ROUTE[scene.params.get("layout", "city")]}
+                     "follow_height_m": follow_settings["follow_height_m"], **LAYOUT_WALK_SETTINGS.get(layout, {}),
+                     **job.get("walk", {}), "route": WALK_ROUTE[layout]}
+    if "walkStyle" in scene.params:          # a scenario-drawn style wins over the job's
+        walk_settings["style"] = scene.params["walkStyle"]
     scene_data.update({"run": index, "seed": seed, "scenario": job["scenario"], "params": scene_params,
                        "walk_speed_mps": speed, "walk_seed": walk_seed, "walk_settings": walk_settings,
                        "follow_settings": follow_settings, "control": job.get("control", {}),
                        "sampling_iterations": iterations, "sampling_seconds": sampling_seconds})
+    city = scene.params.get("cityLayout")
+    if city is not None:
+        scene_data["city"] = city
     try:
         walk = generate_walk(boxes, scene_data["drone_start"]["position"], speed, walk_seed, walk_settings)
     except WalkNotFound as error:
@@ -112,6 +122,8 @@ def run_one(supervisor, job, project_root, index):
     def build_recorder():
         # Called on the first simulation step, when the drone's Webots node exists.
         add_obstacle_looks(supervisor, boxes)
+        if city is not None:
+            add_ground_looks(supervisor, ground_slabs(city))
         person = add_person(supervisor)
         recorder = TrackingRecorder(supervisor, drone.webotsObject, person, boxes, walk,
                                     walk_settings, follow_settings, folder / "trace.csv", folder)
