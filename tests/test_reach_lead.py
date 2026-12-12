@@ -70,3 +70,11 @@ def test_window_reach_contains_model_trajectories():
     d = np.linalg.norm(P - T[:, None, :], axis=2).max(axis=1)
     assert np.all(d <= ub + 1e-9)
     assert ub.max() < 15
+
+
+def test_run_ids_count_the_run_folders_of_the_current_batch(tmp_path):
+    for n in range(3):
+        (tmp_path / f"run_{n:03d}").mkdir()
+    (tmp_path / "notes").mkdir()
+    with ld.runs_dir(tmp_path):
+        assert list(ld.run_ids()) == [0, 1, 2]

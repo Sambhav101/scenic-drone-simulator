@@ -232,3 +232,7 @@ lead batch are not analysed here (2 + 4 lead switches are skipped: log too short
   `tau width ~1.4 within 2 s` were observed interactively and are not produced by an entry point.
 * `SCALE = [1, 50/30]` repeats the follow controller's `roll_push_scale`.
 * Several zonotope helpers (`classify_polygon`, `split`, `hull_enclosure`, ...) are used only by tests.
+
+## Scene families (2026-12-12)
+
+`python -m reach.lead follow|switches fam_<family>_<base|L30>` and `python -m reach.lead predcheck fam_...` run the same analysis, with the model unchanged (fitted on the first 40 baseline flights), on the five scene-family batches of `analysis/family_table.py`; `python -m reach.lead families` writes `results/reach/lead_family_table.txt`. Pooled over the five families: the sound zonotope proves G(d_h <= 15) in 7% of 671 baseline windows and 24% of 792 lead windows; the empirical tube never misses a real violation; 30 of 184 baseline and 7 of 94 lead switches end within 0.5 m of a wall (tube flags all 37 with 6 false alarms). Same limits as above: proofs hold for the model, not Webots; the tube and W are empirical.

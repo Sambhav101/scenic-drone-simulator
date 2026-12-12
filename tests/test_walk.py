@@ -172,3 +172,11 @@ def test_unknown_walk_style_is_rejected_up_front():
     boxes, start = city(0)
     with pytest.raises(ValueError, match="unknown walk style"):
         generate_walk(boxes, start, 1.3, seed=0, settings={"style": "spiral"})
+
+
+def test_occlusion_rule_can_be_switched_off():
+    boxes, start = city(0)
+    settings = {**default_walk_settings(), "require_occlusion": False}
+    walk = generate_walk(boxes, start, 1.3, seed=5, settings=settings)
+    assert walk.attempts == 1                     # no walk is rejected for being unoccluded
+    assert walk.duration == pytest.approx(settings["duration_s"])

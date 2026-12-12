@@ -1,0 +1,13 @@
+Reachability on the scene families: baseline vs lead 3.0 (grey-box model fitted on the 40 baseline runs of the first scene set, not refitted).
+family         ctrl     runs |  win real>15 d_h real |err| mean/max predict 4.3 s max |  proven W    tube tube miss | sw ana viol min real | routed: zono W       tube
+U-turn walks   baseline   30 |  129       3     8.66   0.05/0.44              0.45 |   10/129  126/129         0 |     31    9     0.06 | 29:9TP/20FP  9:9TP/0FP
+               lead 3.0   30 |  161       0     6.01   0.05/0.34              0.33 |   53/161  161/161         0 |     15    1     0.19 | 15:1TP/14FP  1:1TP/0FP
+zigzag walks   baseline   30 |  143       4     8.58   0.05/0.49              0.45 |    8/143  138/143         0 |     28    6     0.02 | 26:6TP/20FP  6:6TP/0FP
+               lead 3.0   30 |  164       0     5.84   0.05/0.35              0.36 |   32/164  164/164         0 |     14    3     0.20 | 13:3TP/10FP  4:3TP/1FP
+curved walks   baseline   30 |  141      16     9.51   0.05/0.50              0.39 |    5/141  122/141         0 |     29    9     0.08 | 25:9TP/16FP 10:9TP/1FP
+               lead 3.0   30 |  160       1     6.22   0.05/0.30              0.30 |   25/160  159/160         0 |     15    1     0.29 | 15:1TP/14FP  2:1TP/1FP
+low buildings  baseline   30 |  145       8     9.23   0.05/0.57              0.54 |   11/145  136/145         0 |     32    2     0.47 | 27:2TP/25FP  4:2TP/2FP
+               lead 3.0   30 |  174       3     6.15   0.05/0.48              0.44 |   54/174  171/174         0 |     10    0     0.92 |  9:0TP/9FP  1:0TP/1FP
+narrow roads   baseline   30 |  113       6     8.20   0.04/0.34              0.61 |   14/113  107/113         0 |     64    4     0.16 | 50:4TP/46FP  4:4TP/0FP
+               lead 3.0   30 |  133       1     6.28   0.05/0.37              0.44 |   23/133  132/133         0 |     40    2     0.16 | 39:2TP/37FP  2:2TP/0FP
+  win = 8 s Follow windows; real>15 = windows whose logged d_h exceeds 15 m; proven W = windows where the sound zonotope bound stays <= 15 m; tube miss = real d_h > 15 m but the empirical tube bound <= 15 m. sw ana / viol = analysed Follow->Reacquire switches / real closest approach < 0.5 m; TP/FP = flagged (bound < 0.5 m) switches that were / were not real violations. predict 4.3 s max = largest closed-loop prediction error at 4.3 s (m).

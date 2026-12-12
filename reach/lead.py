@@ -22,7 +22,9 @@ B) Switch analysis: greybox_reach.analyse / analyse_tube on every Follow->Reacqu
 Run:  python -m reach.lead follow BATCH      (writes results/reach/lead_follow_BATCH.json)
       python -m reach.lead switches BATCH    (writes results/reach/lead_switches_BATCH.json)
       python -m reach.lead table             (results/reach/lead_table.txt, lead_follow.png)
-BATCH in baseline, L30, baseline_new, L30_new.
+      python -m reach.lead predcheck [BATCH ...]   (model validity per batch; results/reach/lead_predcheck.json)
+      python -m reach.lead families          (results/reach/lead_family_table.txt, after the above for every fam_ batch)
+BATCH in baseline, L30, baseline_new, L30_new, or fam_{uturn,zigzag,curved,low,narrow}_{base,L30}.
 """
 
 import csv
@@ -48,6 +50,11 @@ BATCHES = {
     "baseline_new": ROOT.parent / "scenic-run-v1" / "results" / "tracking" / "baseline_new" / "runs",
     "L30_new": TRACKING / "L30_new" / "runs",
 }
+# Scene families (analysis/family_table.py): baseline and lead 3.0, 30 scenes each (narrow roads pooled).
+FAMILIES = {"uturn": "U-turn walks", "zigzag": "zigzag walks", "curved": "curved walks",
+            "low": "low buildings", "narrow": "narrow roads"}
+FAMILY_BATCHES = {f"fam_{f}_{c}": TRACKING / f"fam_{f}_{c}" / "runs" for f in FAMILIES for c in ("base", "L30")}
+ALL_BATCHES = {**BATCHES, **FAMILY_BATCHES}
 DT = gb.DT
 FOLLOW_LEN_S, FOLLOW_EVERY_S = 8.0, 10.0
 DH_MAX_M = 15.0
@@ -63,6 +70,11 @@ def runs_dir(path):
         yield
     finally:
         mf.RUNS_DIR = old
+
+
+def run_ids():
+    """Run numbers of the batch model_fit currently points at (inside runs_dir)."""
+    return range(sum(1 for p in mf.RUNS_DIR.glob("run_*") if p.is_dir()))
 
 
 # ---------------------------------------------------------------- pure functions
@@ -133,8 +145,8 @@ def follow_tube(model, n):
 def follow_batch(model, batch, tube, n):
     every = int(round(FOLLOW_EVERY_S / DT))
     out = []
-    with runs_dir(BATCHES[batch]):
-        for run in range(40):
+    with runs_dir(ALL_BATCHES[batch]):
+        for run in run_ids():
             r = mf.load_run(run)
             tau = gb.replay(r)
             dh = load_dh(run)[:len(r["p"])]
@@ -175,8 +187,8 @@ def follow_batch(model, batch, tube, n):
 
 def switch_cases(model, batch):
     cases, skipped = [], []
-    with runs_dir(BATCHES[batch]):
-        for run in range(40):
+    with runs_dir(ALL_BATCHES[batch]):
+        for run in run_ids():
             r = mf.load_run(run)
             tau = gb.replay(r)
             for k in mf.switch_indices(r["mode"]):
@@ -208,8 +220,8 @@ def prediction_check(model, batch, tube, horizons=gb.HORIZONS_S):
     """Grey-box (baseline fit) closed-loop prediction error on this batch: max and q95 per horizon,
     and the fraction of 8 s starts whose position error leaves the Follow tube (baseline max x 1.2)."""
     n = len(tube) - 1
-    with runs_dir(BATCHES[batch]):                      # run_yaw reads scene.json: stay inside
-        loaded, taus = gb.load_all()
+    with runs_dir(ALL_BATCHES[batch]):                  # run_yaw reads scene.json: stay inside
+        loaded, taus = gb.load_all(run_ids())
         e = np.vstack([gb.prediction_errors(model, loaded[r], taus[r], horizons) for r in loaded])
         e8 = np.vstack([gb.prediction_errors(model, loaded[r], taus[r], rows=range(n + 1)) for r in loaded])
     return {"n": len(e), "max": e.max(axis=0).tolist(), "q95": np.quantile(e, 0.95, axis=0).tolist(),
@@ -334,6 +346,43 @@ def table():
     fig.savefig(RESULTS / "lead_follow.png", dpi=150)
 
 
+def families():
+    """results/reach/lead_family_table.txt: per scene family, baseline vs lead 3.0 (needs `follow` and
+    `switches` run for every fam_* batch, and `predcheck` for the model-validity columns)."""
+    preds = json.loads((RESULTS / "lead_predcheck.json").read_text())
+    L = []
+    say = L.append
+    say("Reachability on the scene families: baseline vs lead 3.0 (grey-box model fitted on the 40 baseline "
+        "runs of the first scene set, not refitted).")
+    say(f"{'family':<15}{'ctrl':<9}{'runs':>4} | {'win':>4} {'real>15':>7} {'d_h real':>8} {'|err| mean/max':>14} "
+        f"{'predict 4.3 s max':>17} | {'proven W':>9} {'tube':>7} {'tube miss':>9} | {'sw ana':>6} {'viol':>4} "
+        f"{'min real':>8} | {'routed: zono W':>14} {'tube':>10}")
+    for fam, label in FAMILIES.items():
+        for ctrl, name in (("base", "baseline"), ("L30", "lead 3.0")):
+            b = f"fam_{fam}_{ctrl}"
+            ws = json.loads((RESULTS / f"lead_follow_{b}.json").read_text())
+            sd = json.loads((RESULTS / f"lead_switches_{b}.json").read_text())
+            s, cs = summarise_follow(ws), sd["cases"]
+            real = np.array([c["real"] for c in cs])
+            viol = real < gr.CLEAR_MIN_M
+            fl = lambda key: np.array([c["routed"][key] < gr.CLEAR_MIN_M for c in cs])  # noqa: E731
+            miss = sum(w["real_max"] > DH_MAX_M and w["tube_max"] <= DH_MAX_M for w in ws)
+            n = s["n"]
+            say(f"{label if ctrl == 'base' else '':<15}{name:<9}{s['runs']:>4} | {n:>4} {s['real_viol']:>7} "
+                f"{s['real_mean']:>8.2f} {s['err_mean']:>6.2f}/{s['err_max']:.2f} {preds[b]['max'][-1]:>17.2f} | "
+                f"{round(s['zono_proven'] * n):>4}/{n:<4} {round(s['tube_ok'] * n):>3}/{n:<3} {miss:>9} | "
+                f"{len(cs):>6} {viol.sum():>4} {real.min():>8.2f} | "
+                f"{fl('lb_w').sum():>2}:{(fl('lb_w') & viol).sum()}TP/{(fl('lb_w') & ~viol).sum()}FP "
+                f"{fl('tube').sum():>2}:{(fl('tube') & viol).sum()}TP/{(fl('tube') & ~viol).sum()}FP")
+    say("  win = 8 s Follow windows; real>15 = windows whose logged d_h exceeds 15 m; proven W = windows where the sound "
+        "zonotope bound stays <= 15 m; tube miss = real d_h > 15 m but the empirical tube bound <= 15 m. "
+        "sw ana / viol = analysed Follow->Reacquire switches / real closest approach < 0.5 m; TP/FP = flagged "
+        "(bound < 0.5 m) switches that were / were not real violations. predict 4.3 s max = largest closed-loop "
+        "prediction error at 4.3 s (m).")
+    (RESULTS / "lead_family_table.txt").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
 def main(argv):
     t0 = time.time()
     cmd = argv[0] if argv else "table"
@@ -342,12 +391,16 @@ def main(argv):
     model = gb.load()
     if cmd == "predcheck":
         tube = follow_tube(model, int(round(FOLLOW_LEN_S / DT)))
-        out = {b: prediction_check(model, b, tube) for b in BATCHES}
-        (RESULTS / "lead_predcheck.json").write_text(json.dumps(out, indent=1))
+        f = RESULTS / "lead_predcheck.json"
+        out = json.loads(f.read_text()) if f.exists() else {}
+        out.update({b: prediction_check(model, b, tube) for b in (argv[1:] or BATCHES)})
+        f.write_text(json.dumps(out, indent=1))
     elif cmd == "follow":
         n = int(round(FOLLOW_LEN_S / DT))
         out = follow_batch(model, argv[1], follow_tube(model, n), n)
         (RESULTS / f"lead_follow_{argv[1]}.json").write_text(json.dumps(out))
+    elif cmd == "families":
+        return families()
     elif cmd == "switches":
         out = switch_batch(model, argv[1])
         (RESULTS / f"lead_switches_{argv[1]}.json").write_text(json.dumps(out, indent=0))

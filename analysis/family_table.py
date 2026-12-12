@@ -17,6 +17,7 @@ FAMILIES = [
     ("zigzag walks", "fam_zigzag_base", "fam_zigzag_L30", None),
     ("curved walks", "fam_curved_base", "fam_curved_L30", None),
     ("low buildings", "fam_low_base", "fam_low_L30", None),
+    ("unselected walks", "fam_free_base", "fam_free_L30", None),     # no occlusion filter
     ("narrow road 3.5 m", "fam_narrow_base", "fam_narrow_L30", range(8300, 8310)),
     ("narrow road 3.0 m", "fam_narrow_base", "fam_narrow_L30", range(8400, 8410)),
     ("narrow road 2.5 m", "fam_narrow_base", "fam_narrow_L30", range(8500, 8510)),

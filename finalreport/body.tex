@@ -103,8 +103,7 @@ The position hold is a PD law, so holding a speed $v$ needs a standing error of 
 \textbf{Pursuit lead.} In Follow, the goal is moved on along the target's estimated heading by $\text{lead}\times\text{speed}$ (the lead is a planner setting, off in the baseline).
 Table~\ref{tab:lead} sweeps it on the 40 design scenes and on 40 unseen scenes (seeds 6000--6029 and 7000--7009, not used for any design choice; the lead size was chosen on the design scenes).
 A 3.0\,s lead brings the mean following distance to 6.1\,m and cuts the failing scenes from 14 to 3 (design) and from 13 to 3 (unseen), and the wall hits from 6 to 0 in both.
-We read the safety gain as follows (not tested separately): a drone that is closer when the target disappears has a shorter search. A 4.0\,s lead scores 1 failing scene on the design scenes but holds only
-5.3\,m, closer than the nominal 6\,m, so we do not count it as a better controller: part of its gain is following closer. Three scenes still fail with the 3.0\,s lead (design: 1 city and 2 road).
+We read the safety gain as follows (not tested separately): a drone that is closer when the target disappears has a shorter search. A 4.0\,s lead scores 1 failing scene but holds only 5.3\,m, closer than the nominal 6\,m, so we do not count it as the controller. Six scenes still fail with the 3.0\,s lead (three per set, none by a wall hit); we come back to them below.
 \begin{table}[t]
 \centering\small
 \caption{Pursuit lead (s) on 40 design and 40 unseen scenes (30 city, 10 road each). Fail = scenes violating any part of $\varphi$; wall = scenes violating safety.}
@@ -117,21 +116,28 @@ Lead & Fail & Wall & City/road & & Fail & Wall & City/road \\
 \midrule
 0 (baseline) & 14 & 6 & 14 / 0 & & 13 & 6 & 13 / 0 \\
 1.5 & 7 & 3 & 5 / 2 & & 8 & 2 & 6 / 2 \\
-2.0 & 6 & 3 & 4 / 2 & & 6 & 2 & 4 / 2 \\
 2.5 & 5 & 1 & 2 / 3 & & 4 & 1 & 2 / 2 \\
 3.0 & 3 & 0 & 1 / 2 & & 3 & 0 & 1 / 2 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Speed limits remove the hits but cost tracking.} Before the lead we tried seven edits aimed at the switch itself, each a planner setting that is off by default (slew limit on the setpoint, braking rule, setpoint filter, slew only after a switch, guard-aware slew, predicted search goal, cap on the setpoint distance).
-Only a limit on the speed \emph{before} the switch removed the wall hits. A 2\,m/s slew limit removes all six on the 40 design scenes and halves the city failures (14 to 7), but the road scenes, which the baseline always passes, then fail 7 of 10, so the total stays 14 (13 on unseen scenes).
-Limits of 3.0, 2.5, 2.0 and 1.5\,m/s give 16, 14, 14 and 21 failing scenes and 5, 3, 0 and 0 wall hits. A speed limit trades one failure for another; the lead removes the cause.
+\textbf{Speed limits remove the hits but cost tracking.} Before the lead we tried seven edits aimed at the switch itself, each a planner setting that is off by default (slew limit, braking rule, setpoint filter, slew only after a switch, guard-aware slew, predicted search goal, cap on the setpoint distance).
+Only a limit on the speed \emph{before} the switch removed the wall hits: a 2\,m/s slew limit removes all six on the design scenes and halves the city failures (14 to 7), but the road scenes, which the baseline always passes, then fail 7 of 10, so the total stays 14 (13 unseen). A speed limit trades one failure for another; the lead removes the cause.
+
+\textbf{What still fails.} Five of the six flights that still fail with the 3.0\,s lead have a target walking at 1.5\,m/s or faster: 5 of 23 such scenes fail against 1 of 57 slower ones (Fisher exact $p=0.007$; we chose the 1.5\,m/s cut after seeing the failures, so this is exploratory).
+In the logs the drone follows the planner's route from corner point to corner point and slows to a near stop at each one, so it is slow just when the target turns a corner.
+In three flights it moves at 0.4\,m/s, the next point 10--12\,m away, when the target disappears, and sees it again only after 5.6--5.8\,s (limit 5\,s) where the ideal follower is hidden 1.5--2\,s;
+a fourth is hidden 4.7\,s and ends 15.6\,m behind. In a fifth, the drone sits at one corner point for 13\,s with the target in view and falls 21\,m behind, because the first point of its route flips between that point and a far one (replaying the planner on the logged positions reproduces the flip).
+In the sixth the target walks through a 2.4\,m gap that the drone cannot enter (1.5\,m margin each side), so its route to the last sighting is 51\,m instead of 16\,m and it stays hidden 22\,s, the cause of the narrow-road failures below.
+Over the 61 switches of the lead batches, a drone slower than 0.6\,m/s half a second before the loss stays hidden a median 2.6\,s against 1.3\,s above 1.2\,m/s, and 6 of those 13 slow switches are in failing scenes.
+We did not change the route follower, so this is a reading of the logs, not a tested cause.
 
 \textbf{Other scene families.} The lead was tuned on one distribution, so we flew 30 new scenes (unseen seeds) of each of four families with the baseline and the 3.0\,s lead, with no retuning (Table~\ref{tab:fam}).
 The families change only the scene generator and keep the filter that an ideal follower loses sight once: U-turn walks (half the legs turn back by $180^\circ\pm15^\circ$), zigzag walks (3--7\,m legs, alternate turns of $60$--$110^\circ$), curved walks (arcs of 8--20\,m radius) and low buildings (3 of 6 buildings 3--7\,m tall, below the 8\,m flight height, which the planner still avoids as obstacles).
 The baseline fails 55\,\% of these 120 scenes (95\,\% interval 46--64) against 34\,\% of the original 80, and the lead 11\,\% (6--18) against 8\,\% (3--15), so the lead carries over, but not equally:
-on zigzag walks it still hits a wall in 5 of 30 scenes. In three of those five (and three of the baseline's nine) the drone hits the wall while following and seeing the target. In the one run we traced, the target turns along a wall and the drone, still moving at 1.9\,m/s and 6\,m from its setpoint, reaches 0.2\,m from the wall: the lag of Sec.~\ref{sec:repair} cuts the corner and the planner's 1.5\,m margin does not cover it. We did not test this on the other runs or repair it.
+on zigzag walks it still hits a wall in 5 of 30 scenes. In three of those five the drone hits the wall while following and seeing the target. In the one run we traced, the target turns along a wall and the drone, moving at 1.9\,m/s and 6\,m from its setpoint, reaches 0.2\,m from the wall: the lag cuts the corner and the 1.5\,m margin does not cover it. We did not test this on the other runs or repair it.
+The scenes above keep the filter that an ideal follower loses sight once, so we also flew 30 scenes without it (unselected walks; the drone loses sight at least once in 17 baseline and 9 lead flights): the baseline still fails 11 (37\,\%, 95\,\% interval 22--54; 6 by a wall hit) and the lead 3 (10\,\%, 3--26; 2 by a wall hit). The selection therefore does not make the baseline fail, and failures were not rare in any set we flew.
 A fifth family, narrow roads between two buildings, is a stress test rather than a typical scene: the drone keeps 1.5\,m from walls, so it cannot enter a gap under 3\,m. At 3.5\,m both controllers pass 10 of 10; at 3.0 and 2.5\,m the baseline fails 10 of 10 and the lead 7 and 9 of 10.
 \begin{table}[t]
 \centering\small
@@ -147,6 +153,7 @@ U-turn walks & 16 (9) & 2 (1) \\
 Zigzag walks & 18 (9) & 5 (5) \\
 Curved walks & 18 (10) & 4 (3) \\
 Low buildings & 14 (4) & 2 (0) \\
+Unselected walks (30, no occlusion filter) & 11 (6) & 3 (2) \\
 Narrow road 3.5\,m (10) & 0 (0) & 0 (0) \\
 Narrow road 3.0\,m (10) & 10 (0) & 7 (0) \\
 Narrow road 2.5\,m (10) & 10 (4) & 9 (5) \\
@@ -205,8 +212,8 @@ $(k_d+c/G)/k_p\cdot v\approx2.9\,v$ (4.3\,m at 1.5\,m/s; a fit over the 181 base
 We replay the real logged setpoints and target path over 8\,s windows, one every 10\,s inside Follow stretches, on the baseline and the 3.0\,s lead flights of both scene sets
 (model fitted on the 40 baseline design flights only, same $e$). The mean model distance matches the logged one to 0.01\,m in all four batches, and the largest error in a window is 0.42\,m (Fig.~\ref{fig:lead}, Table~\ref{tab:lead_reach}).
 For $G(d_h\le15)$, the sound zonotope with $e$ proves 3\,\% of the baseline windows and 23\,\% of the lead windows (7\,\% and 24\,\% on unseen scenes), so the lead makes the property provable
-for the model far more often, but most windows stay unproven because the rate limiter widens the set (in one window of baseline run 3 the $y$ tilt is rate-limited in 99.5\,\% of rows; the 8\,s bound there is 7, 10, 18, 32\,m at 2, 4, 6, 8\,s).
-With $e=0$ the sound proof covers 49\,\% and 77\,\%. Applying the switch analysis to the lead flights, no switch is a real violation (30 switches, 28 analysable, minimum clearance 1.11\,m; unseen: 31 and 27, 0.85\,m) and the error tube flags none, against 10 and 6 flagged on the baseline sets; the sound zonotope with $e$ still flags 25 of 28, so it separates nothing.
+for the model far more often, but most windows stay unproven because the rate limiter widens the set.
+Applying the switch analysis to the lead flights, no switch is a real violation (30 switches, 28 analysable, minimum clearance 1.11\,m; unseen: 31 and 27, 0.85\,m) and the error tube flags none, against 10 and 6 flagged on the baseline sets; the sound zonotope with $e$ still flags 25 of 28, so it separates nothing.
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Pursuit lead in the model. Follow windows (8\,s) and Follow$\to$Reacquire switches, baseline (B) and lead 3.0\,s (L), design and unseen scenes.}
@@ -219,7 +226,6 @@ Windows & 181 & 216 & 185 & 217 \\
 Real $\max d_h>15$\,m & 8 & 0 & 4 & 1 \\
 Mean $d_h$ real/model (m) & 8.97/8.96 & 6.05/6.04 & 8.86/8.85 & 5.93/5.92 \\
 Proven, zonotope with $e$ & 6 & 49 & 13 & 53 \\
-Proven, zonotope $e=0$ & 88 & 166 & 96 & 166 \\
 Switches analysable & 53 & 28 & 46 & 27 \\
 Real violations ($<0.5$\,m) & 7 & 0 & 2 & 0 \\
 Flagged by tube & 10 & 0 & 6 & 0 \\
@@ -228,19 +234,23 @@ Flagged by tube & 10 & 0 & 6 & 0 \\
 \end{table}
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{lead_follow}
+\includegraphics[width=0.7\linewidth]{lead_follow}
 \caption{Left: model-predicted against logged mean $d_h$ per Follow window (all four batches). Right: share of windows satisfying or proven to satisfy $G(d_h\le15\,\text{m})$.}
 \label{fig:lead}
 \end{figure}
+
+\textbf{Scene families.} The unchanged model on the 150 scenes per controller of the five families of Sec.~\ref{sec:repair} predicts the logged $d_h$ with a largest window error of 0.57\,m (baseline) and 0.48\,m (lead), against 0.42\,m before.
+The sound zonotope proves $G(d_h\le15)$ in 7\,\% of 671 baseline windows and 24\,\% of 792 lead windows; 37 and 5 windows really exceed 15\,m, and the error tube never misses one.
+Of the switches, 184 baseline and 94 lead ones can be analysed; 30 and 7 end within 0.5\,m of a wall. The tube flags all 37 with six false alarms.
+The lead's seven violations are in zigzag (3), narrow-road (2), U-turn (1) and curved (1) scenes, none in low buildings (per family: \emph{lead\_family\_table.txt} in the repository).
 
 
 \section{Limitations and Conclusion}
 \label{sec:concl}
 \textbf{What the evidence supports.} The baseline fails 14 of 40 design scenes (13 of 40 unseen) because its position hold leaves it 9.2\,m behind the target on average. A pursuit lead of 3.0\,s restores the nominal
-6\,m, cutting the failures to 3 of 40 on both scene sets and the wall hits to 0. A speed limit alone removes the hits but costs tracking, so the number of failing scenes does not improve.
-Reachability on a grey-box model that reuses the known controller law is sound for the model but proves only 4 of 53 switches; its empirical error tube separates the seven violations from the rest with three false alarms. The same model reproduces the 9\,m and 6\,m following distances of the baseline and the lead to 0.01\,m, proves $G(d_h\le15)$ for 23\,\% of lead windows against 3\,\% of baseline windows, and flags no lead switch.
+6\,m, cutting the failures to 3 of 40 on both scene sets and the wall hits to 0. A speed limit alone removes the hits but costs tracking.
+Reachability on a grey-box model that reuses the known controller law is sound for the model but proves only 4 of 53 switches; its empirical error tube separates the seven violations from the rest with three false alarms. The same model reproduces the 9\,m and 6\,m following distances to 0.01\,m and proves $G(d_h\le15)$ for 23\,\% of lead windows against 3\,\% of baseline windows.
 
-\textbf{Limits.} Box buildings in one block, and the families above. The scenes were selected so that sight is lost at least once, so the baseline rate is for hard scenes. Forty scenes per set means a difference of a few scenes is within sampling noise, and the lead was chosen on
-the design set. The lead needs the target's heading and speed, which the drone estimates from its own sightings; it does not look at the building layout. The disturbance bound, the tube and the fit are empirical (fitted on the same 40 flights they are tested on, apart from the held-out prediction check),
-so a proof holds for the model, not for Webots. The reachability runs use the logged setpoints and target path rather than closing the loop with the planner, and we did not analyse why three lead flights still fail. Not done: polygon (non-box) buildings, a street grid with 90-degree turns, reachability on the new families, a repair round for zigzag walks, and the learned target predictor from the midterm plan. The new families share the box-building generator and one 6-building block size.
-\textbf{Next.} A tighter disturbance model for the rate-limited phase (it limits every sound proof here), reachability across the Reacquire mode, and the wider scenes.
+\textbf{Limits.} Box buildings in one block, and the families above. Most scenes were selected so that sight is lost at least once (the unselected set is the exception). A difference of a few scenes out of 30 or 40 is within sampling noise, and the lead was chosen on the design set. The lead needs the target's heading and speed, which the drone estimates from its own sightings; it does not look at the building layout. The disturbance bound, the tube and the fit are empirical (fitted on the same 40 flights they are tested on, apart from the held-out prediction check),
+so a proof holds for the model, not for Webots. The reachability runs use the logged setpoints and target path rather than closing the loop with the planner, and the model was not refitted on the new families. The diagnosis of the six remaining lead failures comes from logs and one planner replay; the route-follower change it points to was not tried. Not done: polygon (non-box) buildings, a street grid with 90-degree turns, a repair round for zigzag walks and for the route follower, and the learned target predictor from the midterm plan. The new families share the box-building generator and one 6-building block size.
+\textbf{Next.} A route follower that does not stop at corner points, a tighter disturbance model for the rate-limited phase (it limits every sound proof here), and reachability across the Reacquire mode.

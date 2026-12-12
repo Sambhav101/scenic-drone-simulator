@@ -45,6 +45,10 @@ def default_walk_settings():
         "arc_sweep_deg": (30.0, 100.0),     # ... sweeping this angle, to either side
         "arc_step_m": 1.0,                  # arc waypoint spacing
         "duration_s": 60.0,
+        # DESIGN CHOICE: keep only walks where an ideal follower loses sight at least once (the scenes
+        # are meant to test occlusion handling). False = unselected walks, to measure how often the
+        # controller fails on ordinary scenes (report, scene families).
+        "require_occlusion": True,
         # DESIGN CHOICE (report): at least 1 m from buildings.
         "clearance_m": 1.0,
         "block_half_m": 50.0,       # the block is 100 m x 100 m, centred on the origin
@@ -269,7 +273,8 @@ def alley_walk(boxes, drone_start, speed, seed, settings):
 def generate_walk(boxes, drone_start, speed, seed, settings=None):
     """The walk for this scene. Raises WalkNotFound.
 
-    route "random" (default): the first random walk (attempt 0, 1, ...) that meets all rules.
+    route "random" (default): the first random walk (attempt 0, 1, ...) that meets all rules (the
+    occlusion rule only if require_occlusion).
     route "alley": alley_walk, through the road between the first two buildings.
     """
     settings = {**default_walk_settings(), **(settings or {})}     # settings saved before "route" existed
@@ -281,6 +286,6 @@ def generate_walk(boxes, drone_start, speed, seed, settings=None):
         if waypoints is None:
             continue
         walk = Walk(waypoints, speed, attempts=attempt + 1)
-        if ideal_follower_loses_sight(walk, boxes, settings):
+        if not settings["require_occlusion"] or ideal_follower_loses_sight(walk, boxes, settings):
             return walk
     raise WalkNotFound(f"no walk after {settings['max_attempts']} attempts (seed {seed})")
