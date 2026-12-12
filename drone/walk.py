@@ -24,6 +24,9 @@ from drone.geometry import (box_frame_to_world, footprint_corners, horizontal_cl
                             segment_hits_box, world_to_box_frame)
 
 
+WALK_STYLES = ("mixed", "uturn", "zigzag", "curved")
+
+
 class WalkNotFound(Exception):
     """No walk met the rules within the allowed number of attempts."""
 
@@ -148,11 +151,16 @@ def corner_route(box, rng, settings):
     return [np.array(box_frame_to_world(point, box)) for point in local]
 
 
+def point_ahead(position, heading, length):
+    """The point `length` metres from `position` along `heading` (radians)."""
+    return position + length * np.array([math.cos(heading), math.sin(heading)])
+
+
 def random_leg(position, heading, rng, settings):
     """End point of one straight leg with a random turn and length."""
     new_heading = heading + rng.uniform(-1, 1) * math.radians(settings["max_turn_deg"])
     length = rng.uniform(*settings["leg_length_m"])
-    return position + length * np.array([math.cos(new_heading), math.sin(new_heading)])
+    return point_ahead(position, new_heading, length)
 
 
 def styled_leg(style, position, heading, rng, settings, flip):
@@ -168,12 +176,12 @@ def styled_leg(style, position, heading, rng, settings, flip):
         if rng.random() < settings["uturn_probability"]:
             new_heading = heading + math.pi + rng.uniform(-1, 1) * math.radians(15.0)
             length = rng.uniform(*settings["leg_length_m"])
-            return [position + length * np.array([math.cos(new_heading), math.sin(new_heading)])]
+            return [point_ahead(position, new_heading, length)]
         return [random_leg(position, heading, rng, settings)]
     if style == "zigzag":
         new_heading = heading + flip * math.radians(rng.uniform(*settings["zigzag_turn_deg"]))
         length = rng.uniform(*settings["zigzag_leg_m"])
-        return [position + length * np.array([math.cos(new_heading), math.sin(new_heading)])]
+        return [point_ahead(position, new_heading, length)]
     if style == "curved":
         radius, sweep = rng.uniform(*settings["arc_radius_m"]), math.radians(rng.uniform(*settings["arc_sweep_deg"]))
         side = rng.choice([-1.0, 1.0])
@@ -186,6 +194,8 @@ def styled_leg(style, position, heading, rng, settings, flip):
 
 def try_walk(boxes, drone_start, speed, rng, settings):
     """One attempt; returns the waypoints or None."""
+    if settings["style"] not in WALK_STYLES:
+        raise ValueError(f"unknown walk style {settings['style']!r}; expected one of {WALK_STYLES}")
     angle = rng.uniform(-math.pi, math.pi)
     start = np.asarray(drone_start[:2], dtype=float) + settings["start_distance_m"] * np.array(
         [math.cos(angle), math.sin(angle)])

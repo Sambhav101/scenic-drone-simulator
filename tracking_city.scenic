@@ -89,6 +89,7 @@ else:
     # Scenic rejects any sample where two objects overlap, so buildings never
     # intersect each other or the drone.
     buildings = []
+    assert 0 <= globalParameters.lowBuildings <= globalParameters.numBuildings, "lowBuildings must be in 0..numBuildings"
     for i in range(globalParameters.numBuildings):
         if i < globalParameters.lowBuildings:
             # Scene family "low buildings": below the drone's 8 m follow height (the planner still

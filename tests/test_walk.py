@@ -12,9 +12,9 @@ from drone.walk import (
     WalkNotFound,
     default_walk_settings,
     generate_walk,
-    try_walk,
     horizontal_clearance,
     ideal_follower_loses_sight,
+    try_walk,
 )
 
 from tests.helpers import make_box as shared_make_box  # noqa: E402
@@ -166,3 +166,9 @@ def test_default_style_is_unchanged():
     a = generate_walk(boxes, start, 1.3, seed=5)
     b = generate_walk(boxes, start, 1.3, seed=5, settings={"style": "mixed"})
     assert np.array_equal(a.waypoints, b.waypoints)
+
+
+def test_unknown_walk_style_is_rejected_up_front():
+    boxes, start = city(0)
+    with pytest.raises(ValueError, match="unknown walk style"):
+        generate_walk(boxes, start, 1.3, seed=0, settings={"style": "spiral"})
