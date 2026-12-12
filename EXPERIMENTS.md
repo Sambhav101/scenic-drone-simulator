@@ -67,7 +67,7 @@ Walks are scored with the occlusion filter (an ideal follower loses sight at lea
 - Not covered: the unselected and dense sets, the corner-advance flights; runs replay logged setpoints instead of closing the loop with the planner.
 
 ### 6. The six failures that remain with the lead (log diagnosis, `analysis/scratch_2026-12-12/diag*.py ideal.py infer.py`)
-- Lead failures: design 3025, 5001, 5006; unseen 6012, 7005, 7009; none is a wall hit. Five of six have a target at 1.5 m/s or faster (5 of 23 fast scenes vs 1 of 57 slower, Fisher p = 0.007; the 1.5 cut was chosen after seeing the failures: exploratory).
+- Lead failures: design 3025, 5001, 5006; unseen 6012, 7005, 7009; none is a wall hit. Parts of the spec violated (`robustness.csv`): 3025 near+seen (36.8 m from the target, hidden 22.3 s); 5001 near+seen (15.6 m, hidden 5.8 s); 5006 seen (hidden 5.7 s); 6012 near only (21.4 m, longest hidden 3.8 s); 7005 near only (15.6 m, hidden 4.7 s); 7009 seen (hidden 5.6 s). So four of the six break the 5 s regain-sight rule and four break the 15 m nearness rule (two break both). Five of six have a target at 1.5 m/s or faster (5 of 23 fast scenes vs 1 of 57 slower, Fisher p = 0.007; the 1.5 cut was chosen after seeing the failures: exploratory).
 - Mechanism seen in the logs: the drone slows to a near stop at each route corner point (runs 5001, 5006, 7009: 0.4 m/s with the next point 10-12 m away when the target is lost, hidden 5.6-5.8 s vs 1.5-2 s for an ideal follower; 7005 hidden 4.7 s then 15.6 m behind); run 6012: waypoint flips between a near and a far route point for 13 s while the target is in view (reproduced by replaying the planner on logged positions); run 3025: the target uses a 2.4 m gap the drone cannot enter, route 51 m instead of 16 m, hidden 22 s.
 - Across 61 lead switches: drone slower than 0.6 m/s half a second before the loss, median hidden 2.6 s; above 1.2 m/s, 1.3 s.
 - Existing 80 baseline scenes: failure does not track ideal-follower hidden time (Spearman 0.05) but rises with speed (19% under 1 m/s, 48% at 1.5 m/s or more).
@@ -93,6 +93,7 @@ Walks are scored with the occlusion filter (an ideal follower loses sight at lea
 | `results/media/tracking_3d_baseline_run_031.{mp4,gif}`, `tracking_3d_baseline_contacts_run_009/015/027.{mp4,gif}` | 3D renderings of baseline failures |
 | `docs/media/tracking_3d_run_015.gif` | 3D animation of baseline run 015 |
 | `results/tracking/videos*` (four camera tries, 1.4 GB in total), `results/tracking/videos/tracking_run_015.mp4`, `tracking_run_027.mp4` | Webots videos |
+| `results/figures/route_cases.png`, `results/media/route_corner_stop_L30_run_031.mp4`, `route_route_flip_L30_new_run_012.mp4` (gifs next to them are git-ignored, rebuilt by `python -m analysis.route_cases anim`) | corner-point stop (seed 5001) and route flip (seed 6012): top-down maps, time series, 3D animations of the logged flights |
 | `results/media/drone_*`, `results/vacuum/vacuum_run.mp4`, `results/media/vacuum_run_brightened.*` | earlier delivery-drone and vacuum clips |
 | `archive/` (untracked) | superseded animations, old report versions, delivery-drone study |
 
