@@ -1,0 +1,13 @@
+11 runs scored, 0 without a walk; satisfied 10 of 11
+failed parts: {'none': 10, 'safety': 1}
+  run_000 seed 21006: rho    1.1494 (none); closest building 1.649 m, farthest 8.283 m, longest hidden 0.296 s, reacquire 0.005
+  run_001 seed 21007: rho    1.4641 (none); closest building 1.964 m, farthest 10.163 m, longest hidden 2.896 s, reacquire 0.048
+  run_002 seed 21008: rho    1.0894 (none); closest building 1.589 m, farthest 7.436 m, longest hidden 0.000 s, reacquire 0.000
+  run_003 seed 21009: rho    1.1017 (none); closest building 1.602 m, farthest 7.684 m, longest hidden 3.184 s, reacquire 0.053
+  run_004 seed 21010: rho    1.1810 (none); closest building 1.681 m, farthest 9.159 m, longest hidden 0.000 s, reacquire 0.000
+  run_005 seed 21011: rho    1.4398 (none); closest building 1.940 m, farthest 10.886 m, longest hidden 0.000 s, reacquire 0.000
+  run_006 seed 21012: rho    0.6608 (none); closest building 1.161 m, farthest 8.063 m, longest hidden 0.000 s, reacquire 0.000
+  run_007 seed 21013: rho   -0.2827 (safety); closest building 0.217 m, farthest 9.822 m, longest hidden 1.392 s, reacquire 0.023
+  run_008 seed 21014: rho    1.4035 (none); closest building 1.903 m, farthest 9.949 m, longest hidden 0.336 s, reacquire 0.006
+  run_009 seed 21019: rho    1.4526 (none); closest building 1.953 m, farthest 7.264 m, longest hidden 0.000 s, reacquire 0.000
+  run_010 seed 21021: rho    0.4403 (none); closest building 0.940 m, farthest 8.710 m, longest hidden 1.312 s, reacquire 0.022

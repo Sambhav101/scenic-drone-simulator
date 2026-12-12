@@ -1,0 +1,32 @@
+30 runs scored, 0 without a walk; satisfied 27 of 30
+failed parts: {'none': 27, 'safety+seen': 1, 'safety': 1, 'near+seen': 1}
+  run_000 seed 8800: rho    1.4727 (none); closest building 1.973 m, farthest 10.060 m, longest hidden 0.000 s, reacquire 0.000
+  run_001 seed 8801: rho    7.5145 (none); closest building 17.722 m, farthest 7.486 m, longest hidden 0.000 s, reacquire 0.000
+  run_002 seed 8802: rho    0.6704 (none); closest building 1.170 m, farthest 9.425 m, longest hidden 0.000 s, reacquire 0.000
+  run_003 seed 8803: rho    1.5386 (none); closest building 2.039 m, farthest 9.648 m, longest hidden 1.248 s, reacquire 0.021
+  run_004 seed 8804: rho    1.2955 (none); closest building 1.796 m, farthest 8.632 m, longest hidden 0.000 s, reacquire 0.000
+  run_005 seed 8805: rho   -0.6987 (safety+seen); closest building 0.389 m, farthest 11.205 m, longest hidden 5.464 s, reacquire 0.091
+  run_006 seed 8806: rho    1.6566 (none); closest building 2.157 m, farthest 7.065 m, longest hidden 0.000 s, reacquire 0.000
+  run_007 seed 8807: rho    5.3093 (none); closest building 5.809 m, farthest 7.057 m, longest hidden 0.000 s, reacquire 0.000
+  run_008 seed 8808: rho    1.1135 (none); closest building 1.613 m, farthest 7.964 m, longest hidden 0.000 s, reacquire 0.000
+  run_009 seed 8809: rho    0.8466 (none); closest building 1.347 m, farthest 10.420 m, longest hidden 0.000 s, reacquire 0.000
+  run_010 seed 8810: rho   -0.0247 (safety); closest building 0.475 m, farthest 9.717 m, longest hidden 3.448 s, reacquire 0.064
+  run_011 seed 8811: rho    1.5324 (none); closest building 2.032 m, farthest 8.887 m, longest hidden 0.000 s, reacquire 0.000
+  run_012 seed 8812: rho    1.3140 (none); closest building 1.814 m, farthest 6.946 m, longest hidden 0.000 s, reacquire 0.000
+  run_013 seed 8813: rho  -20.7098 (near+seen); closest building 1.615 m, farthest 35.710 m, longest hidden 6.352 s, reacquire 0.145
+  run_014 seed 8814: rho    1.5127 (none); closest building 2.013 m, farthest 9.310 m, longest hidden 0.000 s, reacquire 0.000
+  run_015 seed 8815: rho    0.9290 (none); closest building 1.429 m, farthest 11.104 m, longest hidden 0.912 s, reacquire 0.015
+  run_016 seed 8816: rho    7.5163 (none); closest building 8.016 m, farthest 7.061 m, longest hidden 0.000 s, reacquire 0.000
+  run_017 seed 8817: rho    1.1568 (none); closest building 1.657 m, farthest 7.744 m, longest hidden 0.000 s, reacquire 0.000
+  run_018 seed 8818: rho    0.6931 (none); closest building 1.193 m, farthest 11.892 m, longest hidden 1.272 s, reacquire 0.021
+  run_019 seed 8819: rho    1.5978 (none); closest building 2.098 m, farthest 8.051 m, longest hidden 0.000 s, reacquire 0.000
+  run_020 seed 8820: rho    5.5521 (none); closest building 6.052 m, farthest 6.097 m, longest hidden 0.000 s, reacquire 0.000
+  run_021 seed 8821: rho    1.1833 (none); closest building 1.683 m, farthest 10.928 m, longest hidden 0.000 s, reacquire 0.000
+  run_022 seed 8822: rho    1.2703 (none); closest building 1.770 m, farthest 7.867 m, longest hidden 0.000 s, reacquire 0.000
+  run_023 seed 8823: rho    1.2269 (none); closest building 1.727 m, farthest 8.799 m, longest hidden 0.000 s, reacquire 0.000
+  run_024 seed 8824: rho    0.9150 (none); closest building 2.128 m, farthest 9.936 m, longest hidden 3.688 s, reacquire 0.062
+  run_025 seed 8825: rho    0.1111 (none); closest building 0.611 m, farthest 9.181 m, longest hidden 0.000 s, reacquire 0.000
+  run_026 seed 8826: rho    0.8529 (none); closest building 1.353 m, farthest 10.601 m, longest hidden 1.296 s, reacquire 0.022
+  run_027 seed 8827: rho    1.5891 (none); closest building 2.089 m, farthest 7.801 m, longest hidden 0.000 s, reacquire 0.000
+  run_028 seed 8828: rho    7.4744 (none); closest building 19.344 m, farthest 7.526 m, longest hidden 0.000 s, reacquire 0.000
+  run_029 seed 8829: rho    0.9689 (none); closest building 1.469 m, farthest 8.916 m, longest hidden 1.840 s, reacquire 0.031

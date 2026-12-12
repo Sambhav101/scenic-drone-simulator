@@ -1,0 +1,32 @@
+30 runs scored, 0 without a walk; satisfied 14 of 30
+failed parts: {'none': 14, 'near+seen': 10, 'seen': 1, 'safety': 3, 'safety+near+seen': 2}
+  run_000 seed 8300: rho    1.1499 (none); closest building 1.650 m, farthest 8.554 m, longest hidden 1.504 s, reacquire 0.042
+  run_001 seed 8301: rho    0.8014 (none); closest building 1.650 m, farthest 14.199 m, longest hidden 3.376 s, reacquire 0.148
+  run_002 seed 8302: rho    1.1500 (none); closest building 1.650 m, farthest 7.912 m, longest hidden 0.000 s, reacquire 0.000
+  run_003 seed 8303: rho    1.1498 (none); closest building 1.650 m, farthest 8.870 m, longest hidden 0.000 s, reacquire 0.000
+  run_004 seed 8304: rho    0.6673 (none); closest building 1.646 m, farthest 14.333 m, longest hidden 4.160 s, reacquire 0.182
+  run_005 seed 8305: rho    1.1499 (none); closest building 1.650 m, farthest 9.698 m, longest hidden 1.280 s, reacquire 0.020
+  run_006 seed 8306: rho    1.1475 (none); closest building 1.647 m, farthest 13.786 m, longest hidden 3.696 s, reacquire 0.178
+  run_007 seed 8307: rho    1.0654 (none); closest building 1.565 m, farthest 6.044 m, longest hidden 0.000 s, reacquire 0.000
+  run_008 seed 8308: rho    1.1436 (none); closest building 1.644 m, farthest 12.767 m, longest hidden 2.512 s, reacquire 0.115
+  run_009 seed 8309: rho    0.9255 (none); closest building 1.425 m, farthest 10.431 m, longest hidden 0.000 s, reacquire 0.000
+  run_010 seed 8400: rho  -18.3074 (near+seen); closest building 1.414 m, farthest 30.144 m, longest hidden 40.904 s, reacquire 0.569
+  run_011 seed 8401: rho    0.6689 (none); closest building 1.169 m, farthest 12.034 m, longest hidden 3.608 s, reacquire 0.057
+  run_012 seed 8402: rho   -1.0088 (seen); closest building 1.341 m, farthest 12.956 m, longest hidden 6.016 s, reacquire 0.188
+  run_013 seed 8403: rho   -9.2712 (near+seen); closest building 1.503 m, farthest 20.350 m, longest hidden 13.240 s, reacquire 0.188
+  run_014 seed 8404: rho   -3.0424 (near+seen); closest building 1.327 m, farthest 15.697 m, longest hidden 7.040 s, reacquire 0.269
+  run_015 seed 8405: rho    0.5873 (none); closest building 1.087 m, farthest 8.741 m, longest hidden 0.000 s, reacquire 0.000
+  run_016 seed 8406: rho   -7.9615 (near+seen); closest building 1.589 m, farthest 18.827 m, longest hidden 12.416 s, reacquire 0.228
+  run_017 seed 8407: rho  -10.5408 (near+seen); closest building 1.493 m, farthest 21.933 m, longest hidden 13.432 s, reacquire 0.148
+  run_018 seed 8408: rho    0.8257 (none); closest building 1.326 m, farthest 12.323 m, longest hidden 3.888 s, reacquire 0.056
+  run_019 seed 8409: rho  -11.2458 (near+seen); closest building 1.635 m, farthest 20.845 m, longest hidden 14.096 s, reacquire 0.168
+  run_020 seed 8500: rho    0.2089 (none); closest building 0.709 m, farthest 10.047 m, longest hidden 0.992 s, reacquire 0.018
+  run_021 seed 8501: rho  -13.9487 (near+seen); closest building 1.229 m, farthest 28.949 m, longest hidden 14.232 s, reacquire 0.273
+  run_022 seed 8502: rho   -6.4903 (near+seen); closest building 0.804 m, farthest 18.834 m, longest hidden 7.680 s, reacquire 0.190
+  run_023 seed 8503: rho  -11.0199 (near+seen); closest building 0.958 m, farthest 20.186 m, longest hidden 15.544 s, reacquire 0.353
+  run_024 seed 8504: rho   -8.6109 (near+seen); closest building 0.921 m, farthest 19.353 m, longest hidden 16.544 s, reacquire 0.405
+  run_025 seed 8505: rho   -0.0233 (safety); closest building 0.477 m, farthest 10.414 m, longest hidden 1.816 s, reacquire 0.034
+  run_026 seed 8506: rho  -16.4403 (safety+near+seen); closest building 0.065 m, farthest 27.163 m, longest hidden 29.272 s, reacquire 0.679
+  run_027 seed 8507: rho   -0.1334 (safety); closest building 0.367 m, farthest 9.640 m, longest hidden 0.000 s, reacquire 0.000
+  run_028 seed 8508: rho  -16.8174 (safety+near+seen); closest building 0.163 m, farthest 22.938 m, longest hidden 53.992 s, reacquire 0.616
+  run_029 seed 8509: rho   -0.3220 (safety); closest building 0.178 m, farthest 10.461 m, longest hidden 2.400 s, reacquire 0.058

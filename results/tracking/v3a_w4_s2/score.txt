@@ -1,0 +1,17 @@
+15 runs scored, 0 without a walk; satisfied 7 of 15
+failed parts: {'safety+seen': 2, 'near+seen': 1, 'near': 1, 'safety+near+seen': 3, 'safety': 1, 'none': 7}
+  run_006 seed 3006: rho   -4.1003 (safety+seen); closest building 0.148 m, farthest 12.965 m, longest hidden 7.224 s, reacquire 0.161
+  run_009 seed 3009: rho  -29.1704 (near+seen); closest building 1.480 m, farthest 44.170 m, longest hidden 38.960 s, reacquire 0.649
+  run_010 seed 3010: rho   -1.8121 (near); closest building 1.574 m, farthest 16.812 m, longest hidden 2.784 s, reacquire 0.047
+  run_013 seed 3013: rho   -6.8313 (safety+near+seen); closest building 0.121 m, farthest 16.725 m, longest hidden 11.312 s, reacquire 0.189
+  run_014 seed 3014: rho   -0.1162 (safety); closest building 0.384 m, farthest 11.008 m, longest hidden 4.272 s, reacquire 0.071
+  run_015 seed 3015: rho   -3.1516 (safety+seen); closest building 0.173 m, farthest 9.899 m, longest hidden 7.440 s, reacquire 0.124
+  run_020 seed 3020: rho   -2.0477 (safety+near+seen); closest building 0.180 m, farthest 17.048 m, longest hidden 7.136 s, reacquire 0.187
+  run_025 seed 3025: rho  -11.9800 (safety+near+seen); closest building 0.091 m, farthest 26.980 m, longest hidden 9.704 s, reacquire 0.247
+  run_031 seed 5001: rho    0.5314 (none); closest building 1.781 m, farthest 14.180 m, longest hidden 4.720 s, reacquire 0.167
+  run_032 seed 5002: rho    1.2243 (none); closest building 1.822 m, farthest 11.994 m, longest hidden 3.600 s, reacquire 0.215
+  run_033 seed 5003: rho    1.0615 (none); closest building 1.562 m, farthest 11.048 m, longest hidden 3.248 s, reacquire 0.124
+  run_034 seed 5004: rho    1.5888 (none); closest building 2.089 m, farthest 11.755 m, longest hidden 3.232 s, reacquire 0.171
+  run_035 seed 5005: rho    1.3315 (none); closest building 1.831 m, farthest 9.722 m, longest hidden 3.168 s, reacquire 0.137
+  run_036 seed 5006: rho    1.1745 (none); closest building 1.675 m, farthest 13.076 m, longest hidden 3.728 s, reacquire 0.090
+  run_037 seed 5007: rho    1.2797 (none); closest building 1.780 m, farthest 11.020 m, longest hidden 2.656 s, reacquire 0.113

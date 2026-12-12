@@ -1,0 +1,100 @@
+{
+  "buildings": [
+    {
+      "name": "building_0",
+      "centre": [
+        7.204572008175752,
+        -21.228635734138194,
+        9.937636474510951
+      ],
+      "size": [
+        13.286998545491343,
+        10.915694657698818,
+        19.875172949021902
+      ],
+      "yaw": 2.4970075191907144
+    },
+    {
+      "name": "building_1",
+      "centre": [
+        -7.175629533844631,
+        22.71726938450449,
+        6.351636665320212
+      ],
+      "size": [
+        10.256802143002052,
+        13.84955589443559,
+        12.703173330640425
+      ],
+      "yaw": -1.2002995229769384
+    },
+    {
+      "name": "building_2",
+      "centre": [
+        6.003390266516774,
+        28.436496504852627,
+        10.92768077195039
+      ],
+      "size": [
+        8.666290069425045,
+        13.126598463009351,
+        21.85526154390078
+      ],
+      "yaw": 0.6704567924109027
+    },
+    {
+      "name": "building_3",
+      "centre": [
+        -23.05341120312476,
+        1.4596238976125804,
+        5.618535645726255
+      ],
+      "size": [
+        14.127215800388267,
+        9.21683203860617,
+        11.23697129145251
+      ],
+      "yaw": 1.6942566397916883
+    },
+    {
+      "name": "building_4",
+      "centre": [
+        -34.35896860298575,
+        -29.098653367104077,
+        9.822960054159733
+      ],
+      "size": [
+        8.263512386809145,
+        12.196516191475276,
+        19.645820108319466
+      ],
+      "yaw": 0.5649912903699087
+    }
+  ],
+  "follow_settings": {
+    "follow_distance_m": 6.0,
+    "follow_height_m": 8.0,
+    "ceiling_m": 20.0,
+    "building_margin_m": 1.5,
+    "node_extra_m": 0.3,
+    "candidate_count": 24,
+    "climb_done_margin_m": 0.5,
+    "replan_period_s": 0.1,
+    "heading_window_s": 0.5,
+    "min_walking_speed_mps": 0.2,
+    "slew_mps": null,
+    "filter_tau_s": null,
+    "slew_window_s": null,
+    "setpoint_radius_m": null,
+    "slew_near_mps": null,
+    "slew_far_mps": 3.3,
+    "slew_ramp_m": 4.0,
+    "brake_decel_mps2": null,
+    "brake_margin_m": 1.0,
+    "brake_gain": 3.0,
+    "predict_horizon_s": null,
+    "lead_s": 3.0,
+    "advance_radius_m": null
+  },
+  "control": {}
+}

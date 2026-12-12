@@ -1,0 +1,180 @@
+{
+  "obstacles": [
+    {
+      "name": "building_0",
+      "centre": [
+        16.13166103555296,
+        33.35916859426196,
+        17.515420820899305
+      ],
+      "size": [
+        11.568633582408808,
+        12.881758622197687,
+        35.030741641798606
+      ],
+      "yaw": 0.3187173201655565
+    },
+    {
+      "name": "building_1",
+      "centre": [
+        29.449834439760032,
+        37.753719218219594,
+        11.765628279699456
+      ],
+      "size": [
+        11.48031064093443,
+        8.915186606650686,
+        23.53115655939891
+      ],
+      "yaw": 0.3187173201655565
+    },
+    {
+      "name": "building_2",
+      "centre": [
+        -17.47477548754756,
+        0.8029287692089824,
+        7.722711347304228
+      ],
+      "size": [
+        12.312762178224888,
+        8.84423504880754,
+        15.445322694608457
+      ],
+      "yaw": 2.249160476564788
+    },
+    {
+      "name": "building_3",
+      "centre": [
+        19.03487826296186,
+        -35.76506924161421,
+        15.278778676460993
+      ],
+      "size": [
+        11.494875690373323,
+        15.404375046892593,
+        30.557457352921986
+      ],
+      "yaw": 1.3953784926656452
+    }
+  ],
+  "drone_start": {
+    "position": [
+      30.177070668966508,
+      13.241839444371418,
+      0.10005000000000308
+    ],
+    "yaw": 0.3187173201655565
+  },
+  "message_to_controller": "{}",
+  "run": 28,
+  "seed": 8508,
+  "scenario": "tracking_city.scenic",
+  "params": {
+    "layout": "road",
+    "roadWidth": 2.5,
+    "droneController": "follow_controller"
+  },
+  "walk_speed_mps": 0.8225875264901796,
+  "walk_seed": 428365308,
+  "walk_settings": {
+    "route": "alley",
+    "style": "mixed",
+    "uturn_probability": 0.5,
+    "zigzag_leg_m": [
+      3.0,
+      7.0
+    ],
+    "zigzag_turn_deg": [
+      60.0,
+      110.0
+    ],
+    "arc_radius_m": [
+      8.0,
+      20.0
+    ],
+    "arc_sweep_deg": [
+      30.0,
+      100.0
+    ],
+    "arc_step_m": 1.0,
+    "duration_s": 60.0,
+    "clearance_m": 1.0,
+    "block_half_m": 50.0,
+    "edge_margin_m": 2.0,
+    "leg_length_m": [
+      8.0,
+      25.0
+    ],
+    "max_turn_deg": 120.0,
+    "corner_move_probability": 0.5,
+    "corner_offset_m": [
+      0.0,
+      1.0
+    ],
+    "face_run_m": [
+      3.0,
+      10.0
+    ],
+    "start_distance_m": 6.0,
+    "eye_height_m": 1.0,
+    "follow_distance_m": 6.0,
+    "follow_height_m": 8.0,
+    "sight_check_step_s": 0.25,
+    "tries_per_leg": 30,
+    "max_attempts": 200
+  },
+  "follow_settings": {
+    "follow_distance_m": 6.0,
+    "follow_height_m": 8.0,
+    "ceiling_m": 20.0,
+    "building_margin_m": 1.5,
+    "node_extra_m": 0.3,
+    "candidate_count": 24,
+    "climb_done_margin_m": 0.5,
+    "replan_period_s": 0.1,
+    "heading_window_s": 0.5,
+    "min_walking_speed_mps": 0.2,
+    "slew_mps": null,
+    "filter_tau_s": null,
+    "slew_window_s": null,
+    "setpoint_radius_m": null,
+    "slew_near_mps": null,
+    "slew_far_mps": 3.3,
+    "slew_ramp_m": 4.0,
+    "brake_decel_mps2": null,
+    "brake_margin_m": 1.0,
+    "brake_gain": 3.0,
+    "predict_horizon_s": null,
+    "lead_s": null
+  },
+  "control": {},
+  "sampling_iterations": 2,
+  "sampling_seconds": 0.005656003952026367,
+  "walk": {
+    "waypoints": [
+      [
+        29.237024457822415,
+        16.09075382021946
+      ],
+      [
+        20.356281169754354,
+        43.0048320023983
+      ],
+      [
+        6.858253434417268,
+        38.550935480238195
+      ],
+      [
+        11.769123986502144,
+        23.667997229004833
+      ],
+      [
+        25.26715172183923,
+        28.121893751164933
+      ]
+    ],
+    "speed_mps": 0.8225875264901796,
+    "duration_s": 88.06522343405253,
+    "attempts": 1
+  }
+}

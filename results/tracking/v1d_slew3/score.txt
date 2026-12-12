@@ -1,0 +1,17 @@
+15 runs scored, 0 without a walk; satisfied 5 of 15
+failed parts: {'safety+seen': 3, 'near+seen': 4, 'none': 5, 'seen': 2, 'near': 1}
+  run_006 seed 3006: rho   -2.4541 (safety+seen); closest building 0.137 m, farthest 12.571 m, longest hidden 7.160 s, reacquire 0.168
+  run_009 seed 3009: rho   -3.5172 (near+seen); closest building 1.739 m, farthest 17.428 m, longest hidden 7.136 s, reacquire 0.232
+  run_010 seed 3010: rho    1.1513 (none); closest building 1.651 m, farthest 11.306 m, longest hidden 3.328 s, reacquire 0.056
+  run_013 seed 3013: rho   -5.7355 (safety+seen); closest building 0.150 m, farthest 14.884 m, longest hidden 8.048 s, reacquire 0.134
+  run_014 seed 3014: rho    0.9884 (none); closest building 1.488 m, farthest 10.604 m, longest hidden 3.824 s, reacquire 0.064
+  run_015 seed 3015: rho   -4.0654 (safety+seen); closest building 0.151 m, farthest 9.859 m, longest hidden 9.288 s, reacquire 0.155
+  run_020 seed 3020: rho    0.0109 (none); closest building 0.511 m, farthest 12.836 m, longest hidden 4.000 s, reacquire 0.105
+  run_025 seed 3025: rho  -20.0023 (near+seen); closest building 0.616 m, farthest 35.002 m, longest hidden 29.608 s, reacquire 0.494
+  run_031 seed 5001: rho   -4.3438 (near+seen); closest building 1.802 m, farthest 16.522 m, longest hidden 7.064 s, reacquire 0.250
+  run_032 seed 5002: rho   -1.0786 (near+seen); closest building 1.984 m, farthest 16.079 m, longest hidden 5.208 s, reacquire 0.257
+  run_033 seed 5003: rho   -1.7136 (seen); closest building 1.842 m, farthest 13.663 m, longest hidden 5.792 s, reacquire 0.187
+  run_034 seed 5004: rho   -0.7335 (near); closest building 1.978 m, farthest 15.733 m, longest hidden 4.016 s, reacquire 0.205
+  run_035 seed 5005: rho    0.9442 (none); closest building 1.621 m, farthest 9.676 m, longest hidden 3.544 s, reacquire 0.153
+  run_036 seed 5006: rho   -3.3185 (seen); closest building 1.393 m, farthest 14.002 m, longest hidden 7.000 s, reacquire 0.191
+  run_037 seed 5007: rho    0.8011 (none); closest building 1.782 m, farthest 14.199 m, longest hidden 3.504 s, reacquire 0.141
