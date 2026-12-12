@@ -1,0 +1,73 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_city.scenic",
+  "groups": [
+    {
+      "num_runs": 1,
+      "base_seed": 20002,
+      "params": {
+        "layout": "city",
+        "numBuildings": 7,
+        "walkSpeed": 1.407,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 20007,
+      "params": {
+        "layout": "city",
+        "numBuildings": 8,
+        "walkSpeed": 0.924,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 20009,
+      "params": {
+        "layout": "city",
+        "numBuildings": 8,
+        "walkSpeed": 1.781,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 20011,
+      "params": {
+        "layout": "city",
+        "numBuildings": 6,
+        "walkSpeed": 1.521,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 20013,
+      "params": {
+        "layout": "city",
+        "numBuildings": 6,
+        "walkSpeed": 1.158,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 20023,
+      "params": {
+        "layout": "city",
+        "numBuildings": 10,
+        "walkSpeed": 0.905,
+        "droneController": "follow_controller"
+      }
+    }
+  ],
+  "out_dir": "results/adversary/lead/r0_zigzag",
+  "walk": {
+    "style": "zigzag"
+  },
+  "follow": {
+    "lead_s": 3.0
+  }
+}

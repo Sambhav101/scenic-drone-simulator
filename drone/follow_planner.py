@@ -78,6 +78,15 @@ def default_follow_settings():
         # (reach/README.md, "Pursuit lead"; kd/kp alone is 1.5 s), so a lead near 3 s removes the
         # steady lag behind a walking target. None = no lead (baseline).
         "lead_s": None,
+        # Corner advance: the drone follows the route through points just outside building corners and
+        # the position hold brakes to a near stop at each one. If set, once the drone is this close to
+        # the route's next point it aims at the point after it instead (when that leg keeps the margin),
+        # so it cuts the corner rather than stopping at it. None = aim at each point in turn (baseline).
+        # The leg to the point after it must keep advance_margin_m from the buildings (not the full 1.5 m:
+        # route points sit just outside the corners, so at the full margin the cut is blocked in practice;
+        # a first flight with the full margin was identical to the lead alone). The specification only needs 0.5 m.
+        "advance_radius_m": None,
+        "advance_margin_m": 1.0,
     }
 
 
@@ -235,6 +244,17 @@ class FollowPlanner:
             node = previous[node]
         return [start] + route[::-1] + [goal]
 
+    def next_waypoint(self, route, drone_xy):
+        """route[1], or route[2] when the drone is within advance_radius_m of route[1] and the
+        straight leg to route[2] keeps advance_margin_m (relaxed to 90% of the drone's current
+        distance if it is already closer, as in path)."""
+        radius = self.settings["advance_radius_m"]
+        if radius is None or len(route) < 3 or math.dist(drone_xy, route[1]) > radius:
+            return route[1]
+        current = min((horizontal_distance(drone_xy, box) for box in self.boxes), default=math.inf)
+        margin = min(self.settings["advance_margin_m"], 0.9 * current)
+        return route[2] if self.clear(drone_xy, route[2], margin) else route[1]
+
     def visibility_margin(self, drone_xy, altitude):
         """The visibility margin s of the drone's position for the person at the last sighting."""
         from drone.visibility import ShadowSet   # only here: pulls in scipy, which the baseline does not need
@@ -339,7 +359,7 @@ class FollowPlanner:
             else:
                 # The person walks 1-2 m from walls; the drone aims at the nearest point 1.5 m out.
                 self.goal = self.nearest_free(self.expected_position(t))
-            self.waypoint = self.path(drone_xy, self.goal)[1]
+            self.waypoint = self.next_waypoint(self.path(drone_xy, self.goal), drone_xy)
             self.next_replan = t + settings["replan_period_s"]
         target = self.shape(t, drone_xy, velocity, self.waypoint)
         return target[0], target[1], settings["follow_height_m"]

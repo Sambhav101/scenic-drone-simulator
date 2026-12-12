@@ -1,0 +1,123 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_city.scenic",
+  "groups": [
+    {
+      "num_runs": 1,
+      "base_seed": 21006,
+      "params": {
+        "layout": "city",
+        "numBuildings": 6,
+        "walkSpeed": 1.238,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21007,
+      "params": {
+        "layout": "city",
+        "numBuildings": 5,
+        "walkSpeed": 1.569,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21008,
+      "params": {
+        "layout": "city",
+        "numBuildings": 5,
+        "walkSpeed": 0.938,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21009,
+      "params": {
+        "layout": "city",
+        "numBuildings": 8,
+        "walkSpeed": 1.299,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21010,
+      "params": {
+        "layout": "city",
+        "numBuildings": 8,
+        "walkSpeed": 1.367,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21011,
+      "params": {
+        "layout": "city",
+        "numBuildings": 4,
+        "walkSpeed": 1.396,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21012,
+      "params": {
+        "layout": "city",
+        "numBuildings": 4,
+        "walkSpeed": 1.325,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21013,
+      "params": {
+        "layout": "city",
+        "numBuildings": 4,
+        "walkSpeed": 1.256,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21014,
+      "params": {
+        "layout": "city",
+        "numBuildings": 10,
+        "walkSpeed": 1.602,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21019,
+      "params": {
+        "layout": "city",
+        "numBuildings": 7,
+        "walkSpeed": 1.101,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21021,
+      "params": {
+        "layout": "city",
+        "numBuildings": 9,
+        "walkSpeed": 1.215,
+        "droneController": "follow_controller"
+      }
+    }
+  ],
+  "out_dir": "results/adversary/lead/r1_uturn",
+  "walk": {
+    "style": "uturn"
+  },
+  "follow": {
+    "lead_s": 3.0
+  }
+}

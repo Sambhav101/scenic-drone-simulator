@@ -1,0 +1,895 @@
+{
+ "rounds": [
+  {
+   "round": 0,
+   "dist": {
+    "speed_mean": 1.3,
+    "speed_std": 0.2886751345948129,
+    "style_p": [
+     0.25,
+     0.25,
+     0.25,
+     0.25
+    ],
+    "buildings_p": [
+     0.14285714285714285,
+     0.14285714285714285,
+     0.14285714285714285,
+     0.14285714285714285,
+     0.14285714285714285,
+     0.14285714285714285,
+     0.14285714285714285
+    ],
+    "uniform": true
+   },
+   "thetas": [
+    {
+     "speed": 1.437,
+     "style": "uturn",
+     "buildings": 4,
+     "seed": 20000
+    },
+    {
+     "speed": 0.817,
+     "style": "curved",
+     "buildings": 10,
+     "seed": 20001
+    },
+    {
+     "speed": 1.407,
+     "style": "zigzag",
+     "buildings": 7,
+     "seed": 20002
+    },
+    {
+     "speed": 1.735,
+     "style": "curved",
+     "buildings": 4,
+     "seed": 20003
+    },
+    {
+     "speed": 1.657,
+     "style": "mixed",
+     "buildings": 9,
+     "seed": 20004
+    },
+    {
+     "speed": 0.976,
+     "style": "curved",
+     "buildings": 7,
+     "seed": 20005
+    },
+    {
+     "speed": 1.1,
+     "style": "uturn",
+     "buildings": 4,
+     "seed": 20006
+    },
+    {
+     "speed": 0.924,
+     "style": "zigzag",
+     "buildings": 8,
+     "seed": 20007
+    },
+    {
+     "speed": 1.415,
+     "style": "uturn",
+     "buildings": 10,
+     "seed": 20008
+    },
+    {
+     "speed": 1.781,
+     "style": "zigzag",
+     "buildings": 8,
+     "seed": 20009
+    },
+    {
+     "speed": 1.488,
+     "style": "uturn",
+     "buildings": 4,
+     "seed": 20010
+    },
+    {
+     "speed": 1.521,
+     "style": "zigzag",
+     "buildings": 6,
+     "seed": 20011
+    },
+    {
+     "speed": 1.286,
+     "style": "curved",
+     "buildings": 10,
+     "seed": 20012
+    },
+    {
+     "speed": 1.158,
+     "style": "zigzag",
+     "buildings": 6,
+     "seed": 20013
+    },
+    {
+     "speed": 1.394,
+     "style": "uturn",
+     "buildings": 6,
+     "seed": 20014
+    },
+    {
+     "speed": 1.69,
+     "style": "mixed",
+     "buildings": 8,
+     "seed": 20015
+    },
+    {
+     "speed": 0.884,
+     "style": "curved",
+     "buildings": 9,
+     "seed": 20016
+    },
+    {
+     "speed": 1.039,
+     "style": "curved",
+     "buildings": 4,
+     "seed": 20017
+    },
+    {
+     "speed": 1.136,
+     "style": "mixed",
+     "buildings": 7,
+     "seed": 20018
+    },
+    {
+     "speed": 1.596,
+     "style": "mixed",
+     "buildings": 4,
+     "seed": 20019
+    },
+    {
+     "speed": 1.205,
+     "style": "mixed",
+     "buildings": 4,
+     "seed": 20020
+    },
+    {
+     "speed": 1.38,
+     "style": "uturn",
+     "buildings": 8,
+     "seed": 20021
+    },
+    {
+     "speed": 1.0,
+     "style": "curved",
+     "buildings": 6,
+     "seed": 20022
+    },
+    {
+     "speed": 0.905,
+     "style": "zigzag",
+     "buildings": 10,
+     "seed": 20023
+    }
+   ],
+   "robustness": [
+    1.6727,
+    0.9317,
+    1.2926,
+    0.9229,
+    -1.2819,
+    1.6281,
+    1.3818,
+    1.2022,
+    -0.2811,
+    1.3716,
+    0.9102,
+    1.4246,
+    1.4223,
+    0.5805,
+    0.8797,
+    0.7369,
+    -10.0495,
+    1.491,
+    1.4171,
+    1.0863,
+    1.6392,
+    0.9426,
+    0.828,
+    1.1901
+   ],
+   "satisfied": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "failed_parts": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "safety+near+seen",
+    "none",
+    "none",
+    "none",
+    "safety",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "near+seen",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none"
+   ],
+   "elites": [
+    {
+     "speed": 0.884,
+     "style": "curved",
+     "buildings": 9,
+     "seed": 20016
+    },
+    {
+     "speed": 1.657,
+     "style": "mixed",
+     "buildings": 9,
+     "seed": 20004
+    },
+    {
+     "speed": 1.415,
+     "style": "uturn",
+     "buildings": 10,
+     "seed": 20008
+    },
+    {
+     "speed": 1.158,
+     "style": "zigzag",
+     "buildings": 6,
+     "seed": 20013
+    },
+    {
+     "speed": 1.69,
+     "style": "mixed",
+     "buildings": 8,
+     "seed": 20015
+    },
+    {
+     "speed": 1.0,
+     "style": "curved",
+     "buildings": 6,
+     "seed": 20022
+    },
+    {
+     "speed": 1.394,
+     "style": "uturn",
+     "buildings": 6,
+     "seed": 20014
+    },
+    {
+     "speed": 1.488,
+     "style": "uturn",
+     "buildings": 4,
+     "seed": 20010
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "dist": {
+    "speed_mean": 1.310725,
+    "speed_std": 0.18783677851655023,
+    "style_p": [
+     0.25,
+     0.2865853658536585,
+     0.21341463414634146,
+     0.25
+    ],
+    "buildings_p": [
+     0.13772455089820362,
+     0.10179640718562875,
+     0.2095808383233533,
+     0.10179640718562875,
+     0.13772455089820362,
+     0.17365269461077845,
+     0.13772455089820362
+    ],
+    "uniform": false
+   },
+   "thetas": [
+    {
+     "speed": 1.33,
+     "style": "zigzag",
+     "buildings": 9,
+     "seed": 21000
+    },
+    {
+     "speed": 1.118,
+     "style": "mixed",
+     "buildings": 5,
+     "seed": 21001
+    },
+    {
+     "speed": 1.385,
+     "style": "mixed",
+     "buildings": 9,
+     "seed": 21002
+    },
+    {
+     "speed": 1.676,
+     "style": "mixed",
+     "buildings": 4,
+     "seed": 21003
+    },
+    {
+     "speed": 1.325,
+     "style": "curved",
+     "buildings": 10,
+     "seed": 21004
+    },
+    {
+     "speed": 1.316,
+     "style": "zigzag",
+     "buildings": 6,
+     "seed": 21005
+    },
+    {
+     "speed": 1.238,
+     "style": "uturn",
+     "buildings": 6,
+     "seed": 21006
+    },
+    {
+     "speed": 1.569,
+     "style": "uturn",
+     "buildings": 5,
+     "seed": 21007
+    },
+    {
+     "speed": 0.938,
+     "style": "uturn",
+     "buildings": 5,
+     "seed": 21008
+    },
+    {
+     "speed": 1.299,
+     "style": "uturn",
+     "buildings": 8,
+     "seed": 21009
+    },
+    {
+     "speed": 1.367,
+     "style": "uturn",
+     "buildings": 8,
+     "seed": 21010
+    },
+    {
+     "speed": 1.396,
+     "style": "uturn",
+     "buildings": 4,
+     "seed": 21011
+    },
+    {
+     "speed": 1.325,
+     "style": "uturn",
+     "buildings": 4,
+     "seed": 21012
+    },
+    {
+     "speed": 1.256,
+     "style": "uturn",
+     "buildings": 4,
+     "seed": 21013
+    },
+    {
+     "speed": 1.602,
+     "style": "uturn",
+     "buildings": 10,
+     "seed": 21014
+    },
+    {
+     "speed": 1.426,
+     "style": "curved",
+     "buildings": 8,
+     "seed": 21015
+    },
+    {
+     "speed": 1.39,
+     "style": "zigzag",
+     "buildings": 10,
+     "seed": 21016
+    },
+    {
+     "speed": 1.395,
+     "style": "curved",
+     "buildings": 8,
+     "seed": 21017
+    },
+    {
+     "speed": 1.174,
+     "style": "zigzag",
+     "buildings": 6,
+     "seed": 21018
+    },
+    {
+     "speed": 1.101,
+     "style": "uturn",
+     "buildings": 7,
+     "seed": 21019
+    },
+    {
+     "speed": 1.443,
+     "style": "curved",
+     "buildings": 8,
+     "seed": 21020
+    },
+    {
+     "speed": 1.215,
+     "style": "uturn",
+     "buildings": 9,
+     "seed": 21021
+    },
+    {
+     "speed": 1.599,
+     "style": "zigzag",
+     "buildings": 9,
+     "seed": 21022
+    },
+    {
+     "speed": 1.28,
+     "style": "curved",
+     "buildings": 4,
+     "seed": 21023
+    }
+   ],
+   "robustness": [
+    -0.2899,
+    0.6368,
+    0.9272,
+    1.1295,
+    0.9449,
+    -1.6864,
+    1.1494,
+    1.4641,
+    1.0894,
+    1.1017,
+    1.181,
+    1.4398,
+    0.6608,
+    -0.2827,
+    1.4035,
+    0.15,
+    0.6403,
+    1.6156,
+    1.295,
+    1.4526,
+    1.4717,
+    0.4403,
+    1.3622,
+    1.493
+   ],
+   "satisfied": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "failed_parts": [
+    "safety",
+    "none",
+    "none",
+    "none",
+    "none",
+    "safety+seen",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "safety",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none"
+   ],
+   "elites": [
+    {
+     "speed": 1.316,
+     "style": "zigzag",
+     "buildings": 6,
+     "seed": 21005
+    },
+    {
+     "speed": 1.33,
+     "style": "zigzag",
+     "buildings": 9,
+     "seed": 21000
+    },
+    {
+     "speed": 1.256,
+     "style": "uturn",
+     "buildings": 4,
+     "seed": 21013
+    },
+    {
+     "speed": 1.426,
+     "style": "curved",
+     "buildings": 8,
+     "seed": 21015
+    },
+    {
+     "speed": 1.215,
+     "style": "uturn",
+     "buildings": 9,
+     "seed": 21021
+    },
+    {
+     "speed": 1.118,
+     "style": "mixed",
+     "buildings": 5,
+     "seed": 21001
+    },
+    {
+     "speed": 1.39,
+     "style": "zigzag",
+     "buildings": 10,
+     "seed": 21016
+    },
+    {
+     "speed": 1.325,
+     "style": "uturn",
+     "buildings": 4,
+     "seed": 21012
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "dist": {
+    "speed_mean": 1.3066075,
+    "speed_std": 0.1591382764912661,
+    "style_p": [
+     0.21341463414634146,
+     0.3121951219512195,
+     0.26097560975609757,
+     0.21341463414634146
+    ],
+    "buildings_p": [
+     0.17005988023952096,
+     0.10898203592814373,
+     0.1844311377245509,
+     0.07305389221556888,
+     0.13413173652694613,
+     0.19520958083832335,
+     0.13413173652694613
+    ],
+    "uniform": false
+   },
+   "thetas": [
+    {
+     "speed": 1.211,
+     "style": "uturn",
+     "buildings": 8,
+     "seed": 22000
+    },
+    {
+     "speed": 1.353,
+     "style": "mixed",
+     "buildings": 6,
+     "seed": 22001
+    },
+    {
+     "speed": 0.934,
+     "style": "uturn",
+     "buildings": 7,
+     "seed": 22002
+    },
+    {
+     "speed": 1.334,
+     "style": "uturn",
+     "buildings": 10,
+     "seed": 22003
+    },
+    {
+     "speed": 1.241,
+     "style": "zigzag",
+     "buildings": 4,
+     "seed": 22004
+    },
+    {
+     "speed": 1.318,
+     "style": "uturn",
+     "buildings": 5,
+     "seed": 22005
+    },
+    {
+     "speed": 1.11,
+     "style": "zigzag",
+     "buildings": 5,
+     "seed": 22006
+    },
+    {
+     "speed": 1.33,
+     "style": "mixed",
+     "buildings": 5,
+     "seed": 22007
+    },
+    {
+     "speed": 1.575,
+     "style": "mixed",
+     "buildings": 9,
+     "seed": 22008
+    },
+    {
+     "speed": 1.097,
+     "style": "mixed",
+     "buildings": 8,
+     "seed": 22009
+    },
+    {
+     "speed": 1.183,
+     "style": "uturn",
+     "buildings": 8,
+     "seed": 22010
+    },
+    {
+     "speed": 1.412,
+     "style": "zigzag",
+     "buildings": 5,
+     "seed": 22011
+    },
+    {
+     "speed": 1.24,
+     "style": "mixed",
+     "buildings": 8,
+     "seed": 22012
+    },
+    {
+     "speed": 1.03,
+     "style": "uturn",
+     "buildings": 6,
+     "seed": 22013
+    },
+    {
+     "speed": 1.293,
+     "style": "uturn",
+     "buildings": 4,
+     "seed": 22014
+    },
+    {
+     "speed": 1.305,
+     "style": "uturn",
+     "buildings": 6,
+     "seed": 22015
+    },
+    {
+     "speed": 1.307,
+     "style": "zigzag",
+     "buildings": 6,
+     "seed": 22016
+    },
+    {
+     "speed": 1.443,
+     "style": "uturn",
+     "buildings": 7,
+     "seed": 22017
+    },
+    {
+     "speed": 0.95,
+     "style": "mixed",
+     "buildings": 9,
+     "seed": 22018
+    },
+    {
+     "speed": 1.112,
+     "style": "uturn",
+     "buildings": 6,
+     "seed": 22019
+    },
+    {
+     "speed": 1.554,
+     "style": "mixed",
+     "buildings": 4,
+     "seed": 22020
+    },
+    {
+     "speed": 1.306,
+     "style": "zigzag",
+     "buildings": 4,
+     "seed": 22021
+    },
+    {
+     "speed": 1.276,
+     "style": "zigzag",
+     "buildings": 9,
+     "seed": 22022
+    },
+    {
+     "speed": 1.329,
+     "style": "curved",
+     "buildings": 10,
+     "seed": 22023
+    }
+   ],
+   "robustness": [
+    0.4561,
+    0.3642,
+    1.2134,
+    1.4385,
+    1.3686,
+    0.5652,
+    0.6484,
+    0.6818,
+    1.2663,
+    0.6318,
+    0.8482,
+    0.7752,
+    1.434,
+    1.4108,
+    1.3727,
+    1.2375,
+    1.5961,
+    1.5266,
+    1.0301,
+    1.4105,
+    1.0795,
+    1.2937,
+    1.3955,
+    -30.3541
+   ],
+   "satisfied": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "failed_parts": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "safety+near+seen"
+   ],
+   "elites": [
+    {
+     "speed": 1.329,
+     "style": "curved",
+     "buildings": 10,
+     "seed": 22023
+    },
+    {
+     "speed": 1.353,
+     "style": "mixed",
+     "buildings": 6,
+     "seed": 22001
+    },
+    {
+     "speed": 1.211,
+     "style": "uturn",
+     "buildings": 8,
+     "seed": 22000
+    },
+    {
+     "speed": 1.318,
+     "style": "uturn",
+     "buildings": 5,
+     "seed": 22005
+    },
+    {
+     "speed": 1.097,
+     "style": "mixed",
+     "buildings": 8,
+     "seed": 22009
+    },
+    {
+     "speed": 1.11,
+     "style": "zigzag",
+     "buildings": 5,
+     "seed": 22006
+    },
+    {
+     "speed": 1.33,
+     "style": "mixed",
+     "buildings": 5,
+     "seed": 22007
+    },
+    {
+     "speed": 1.412,
+     "style": "zigzag",
+     "buildings": 5,
+     "seed": 22011
+    }
+   ]
+  }
+ ]
+}

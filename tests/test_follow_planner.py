@@ -200,3 +200,25 @@ def test_lead_moves_the_follow_goal_along_the_walking_direction():
         return x
     assert follow_goal(None) == pytest.approx(1.5 - 6.0, abs=0.2)                # 6 m behind (1.5, 0)
     assert follow_goal(1.5) == pytest.approx(1.5 - 6.0 + 1.5 * 1.5, abs=0.2)     # led by 1.5 s of travel
+
+
+def test_corner_advance_aims_past_a_corner_point_the_drone_is_close_to():
+    boxes = [building()]                              # 10 x 10 box at the origin
+    drone, corner = (4.0, -7.0), (6.8, -6.8)
+    route = [drone, corner, (12.0, 0.0)]              # the leg corner -> (12, 0) keeps the margin
+    aims = lambda radius, route, at: FollowPlanner(boxes, settings(advance_radius_m=radius)).next_waypoint(route, at)  # noqa: E731
+    assert aims(None, route, drone) == corner         # baseline: always the next point
+    assert aims(2.0, route, drone) == corner          # 2.8 m from it: not close enough yet
+    assert aims(2.0, route, (5.5, -7.0)) == route[2]  # within 2 m of the corner point: aims at the one after
+    blocked = [drone, corner, (-12.0, 0.0)]           # that leg would cross the building
+    assert aims(2.0, blocked, (5.5, -7.0)) == corner
+    assert aims(2.0, [drone, corner], (5.5, -7.0)) == corner     # last point: nothing after it
+
+
+def test_corner_advance_needs_the_leg_to_keep_the_advance_margin():
+    boxes = [building()]
+    drone, corner, after = (5.5, -6.4), (6.8, -6.4), (7.0, -3.0)     # the leg to `after` passes 1.1 m from the box
+    aims = lambda margin: FollowPlanner(boxes, settings(advance_radius_m=2.0, advance_margin_m=margin)).next_waypoint(  # noqa: E731
+        [drone, corner, after], drone)
+    assert aims(1.0) == after
+    assert aims(1.5) == corner

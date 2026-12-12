@@ -1,0 +1,43 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_city.scenic",
+  "groups": [
+    {
+      "num_runs": 1,
+      "base_seed": 21001,
+      "params": {
+        "layout": "city",
+        "numBuildings": 5,
+        "walkSpeed": 1.118,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21002,
+      "params": {
+        "layout": "city",
+        "numBuildings": 9,
+        "walkSpeed": 1.385,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 1,
+      "base_seed": 21003,
+      "params": {
+        "layout": "city",
+        "numBuildings": 4,
+        "walkSpeed": 1.676,
+        "droneController": "follow_controller"
+      }
+    }
+  ],
+  "out_dir": "results/adversary/lead/r1_mixed",
+  "walk": {
+    "style": "mixed"
+  },
+  "follow": {
+    "lead_s": 3.0
+  }
+}
