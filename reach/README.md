@@ -7,6 +7,7 @@ through `drone/` imports).
 |---|---|
 | `greybox.py` | **Round 3 model.** Known position-hold law (flight_core.py) replayed from the logs + identified plant (tilt command -> acceleration); held-out prediction error; W (`python -m reach.greybox`, ~20 s, writes `results/reach/greybox_model.txt`, `greybox.npz`). |
 | `greybox_reach.py` | **Round 3 analysis.** Sound zonotope reachability of the grey-box closed loop (clamp + rate limiter relaxed soundly), empirical tube, validation and repair tables for two setpoint schedules (`python -m reach.greybox_reach`, ~10 min, writes `results/reach/greybox_table.txt`, `greybox_bounds.png`). |
+| `fig_sets.py` | Figure of the sound position sets (zonotopes) after one switch, with W and with e = 0 (`python -m reach.fig_sets [run walk_time]`, writes `results/figures/reach_zonotope_sets.png`). |
 | `lead.py` | Pursuit lead: Follow-lag reachability G(d_h <= 15) and the switch analysis on any run batch (see 'Pursuit lead'). |
 | `model_fit.py` | Round 2 black-box model x_{k+1} = A x_k + B u_k + D e_k (kept as the comparison baseline). |
 | `zonotope.py` | Zonotope class and exact 2D tests against convex polygons (distance, separation). |

@@ -107,6 +107,7 @@ Walks are scored with the occlusion filter (an ideal follower loses sight at lea
 | `results/figures/tracking_runs.png`, `finalreport/figures/tracking_runs.png` | tracking-run figure used in the reports |
 | `results/figures/city_maps.png`, `tracking_moment_3d.png`, `tracking_moment_webots.png` | scene maps and a tracking moment in 3D and in Webots (midterm report figures) |
 | `results/figures/vacuum_*.png` | midterm vacuum-robot study (replication) |
+| `results/figures/reach_zonotope_sets.png` (`python -m reach.fig_sets`) | the model's reachable position sets (zonotopes) at 0-4 s after one baseline switch (run 6, 52.8 s), with and without the disturbance bound, over the building, the 0.5 m margin and the flown path |
 | `results/reach/greybox_bounds.png`, `switch_bounds.png`, `lead_follow.png` | reachability bounds; model vs logged distance (the lead figure was cut from the 5-page report, still reproducible with `python -m reach.lead table`) |
 | `results/media/tracking_3d_baseline_run_031.{mp4,gif}`, `tracking_3d_baseline_contacts_run_009/015/027.{mp4,gif}` | 3D renderings of baseline failures |
 | `docs/media/tracking_3d_run_015.gif` | 3D animation of baseline run 015 |
