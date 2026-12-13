@@ -38,3 +38,12 @@ def test_real_path_ends_at_the_first_contact():
     path, contact = fs.real_path(case)
     assert np.allclose(path[-1], case.real_p[400]) and np.allclose(contact, case.real_p[400])
     assert len(path) == 400 - (case.j_sw - int(fs.SECONDS_BEFORE_SWITCH_SHOWN / gr.DT)) + 1
+
+
+def test_a_set_far_from_the_building_is_clear_and_a_touching_one_is_not():
+    foot = np.array([[3.0, 1.0], [5.0, 1.0], [5.0, 3.0], [3.0, 3.0]])
+    far = np.array([[-3.0, -3.0], [-2.0, -3.0], [-2.0, -2.0], [-3.0, -2.0]])
+    near = np.array([[2.8, 1.5], [3.3, 1.5], [3.3, 2.0], [2.8, 2.0]])
+    assert not fs.reaches_danger_zone(far, foot)
+    assert fs.reaches_danger_zone(near, foot)
+    assert fs.reaches_danger_zone(np.array([[2.6, 1.5], [2.7, 1.5], [2.7, 2.0], [2.6, 2.0]]), foot)      # 0.3 m away
