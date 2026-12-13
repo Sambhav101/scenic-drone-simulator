@@ -55,7 +55,7 @@ def slab_colour(kind):
 
 
 def draw_walk(ax, points):
-    """The person's path: a thick line with a white halo, an arrow every 15 m of walking, a start dot and an end cross."""
+    """The target's path: a thick line with a white halo, an arrow every 15 m of walking, a start dot and an end cross."""
     halo = [effects.withStroke(linewidth=6.5, foreground="white")]
     ax.plot(points[:, 0], points[:, 1], color=WALK_COLOUR, linewidth=3, path_effects=halo, zorder=4, solid_capstyle="round")
     steps = np.hypot(*np.diff(points, axis=0).T)
@@ -102,7 +102,7 @@ def make_maps(config, seeds):
     for ax, seed in zip(np.atleast_1d(axes), seeds):
         data, walk = sample(seed)
         draw_top_down(ax, data, walk, s, f"seed {seed}")
-    plotting.note(fig, "Pink line with arrows: the person's walk (ring: start, cross: end); purple square: the drone's start. Block ground: dark grey = high-rise "
+    plotting.note(fig, "Pink line with arrows: the target's walk (ring: start, cross: end); purple square: the drone's start. Block ground: dark grey = high-rise "
                        "(22-45 m), light grey = mid-rise (10-22 m), green = low-rise (3-7 m); buildings are shaded the same way "
                        "(blue-grey, grey, tan). Dark grey: streets and alleys (3-6 m, through about 60% of the blocks); light grey rim round every block: the 2 m sidewalk.", s)
     return plotting.save(fig, config, "city_grid_maps.png", s, bottom_space=0.06)
@@ -138,7 +138,7 @@ def make_3d(config, seed):
     ax.set_box_aspect((1, 1, 0.45))
     ax.view_init(elev=38, azim=-62)
     ax.set_axis_off()
-    fig.suptitle(f"Grid city, seed {seed}: {data['city']['districts']} blocks, walk in pink", x=0.02, ha="left")
+    fig.suptitle(f"Grid city, seed {seed}: {data['city']['districts']} blocks, target's walk in pink", x=0.02, ha="left")
     return plotting.save(fig, config, "city_grid_3d.png", s)
 
 
