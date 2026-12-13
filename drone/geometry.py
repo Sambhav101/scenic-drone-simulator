@@ -117,8 +117,9 @@ def distance_between_points(a, b):
     return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
 
 
-def segment_hits_box(a, b, box):
-    """True if the segment a-b touches or crosses the solid box (slab method)."""
+def segment_box_entry(a, b, box):
+    """Fraction (0..1) along the segment a-b at which it first touches the solid box (0 if a is inside),
+    or None if it misses the box (slab method)."""
     start = world_to_box_frame(a, box)
     end = world_to_box_frame(b, box)
     t_low, t_high = 0.0, 1.0
@@ -127,15 +128,20 @@ def segment_hits_box(a, b, box):
         direction = end[axis] - start[axis]
         if abs(direction) < 1e-12:
             if abs(start[axis]) > half:
-                return False
+                return None
             continue
         t1 = (-half - start[axis]) / direction
         t2 = (half - start[axis]) / direction
         t_low = max(t_low, min(t1, t2))
         t_high = min(t_high, max(t1, t2))
         if t_low > t_high:
-            return False
-    return True
+            return None
+    return t_low
+
+
+def segment_hits_box(a, b, box):
+    """True if the segment a-b touches or crosses the solid box."""
+    return segment_box_entry(a, b, box) is not None
 
 
 def horizontal_distance(point, box):

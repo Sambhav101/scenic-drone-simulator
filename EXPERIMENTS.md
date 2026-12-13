@@ -114,6 +114,7 @@ Walks are scored with the occlusion filter (an ideal follower loses sight at lea
 | `results/tracking/videos*` (four camera tries, 1.4 GB in total), `results/tracking/videos/tracking_run_015.mp4`, `tracking_run_027.mp4` | Webots videos |
 | `results/figures/city_grid_maps.png`, `city_grid_3d.png` | four sampled grid cities (districts, alleys, sidewalks, joined buildings; pink line = the target's walk) and one in 3D |
 | `results/figures/route_cases.png`, `results/media/route_corner_stop_L30_run_031.mp4`, `route_route_flip_L30_new_run_012.mp4` (gifs next to them are git-ignored, rebuilt by `python -m analysis.route_cases anim`) | corner-point stop (seed 5001) and route flip (seed 6012): top-down maps, time series, 3D animations of the logged flights |
+| `results/media/render_city_L30_run_017.mp4`, `render_city_L30_run_011.mp4` (`python -m analysis.render_shot`, needs Blender 4.2+) | rendered replays of two grid-city flights with the 3 s lead: run 17 satisfies the rule through a U-turn and a 2.5 s occlusion; run 11 comes 0.15 m from a wall at 54.4 s. Drawn from the logs, not recorded in Webots; colours, windows, road markings, dusk light and the enlarged drone (3x) and target (1.5x) are picture choices; the light beam shows the logged line of sight (white = visible, red = blocked, ending at the first wall) |
 | `results/media/drone_*`, `results/vacuum/vacuum_run.mp4`, `results/media/vacuum_run_brightened.*` | earlier delivery-drone and vacuum clips |
 | `archive/` (untracked) | superseded animations, old report versions, delivery-drone study |
 

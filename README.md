@@ -131,6 +131,7 @@ Tracking baseline (Webots runs unattended, one scene per world load; finished ru
 DRONE_JOB_FILE=drone/jobs/tracking_baseline.json tools/run_webots.sh drone/worlds/city.wbt 3000 results/tracking/baseline/logs/baseline
 ./venv/bin/python -m analysis.score_tracking results/tracking/baseline
 ./venv/bin/python -m analysis.anim_tracking_3d baseline 15      # 3D animation of run 15
+./venv/bin/python -m analysis.render_shot city_L30 17 11        # rendered replays (needs Blender 4.2+ and ffmpeg)
 ```
 
 Vacuum replication (build the C controller once with `make` in
