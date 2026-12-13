@@ -92,7 +92,6 @@ def load_case(spec, results):
     wanted = [r for r in rows if r["goal_x"] != "" and spec["start_s"] <= float(r["controller_time"]) <= spec["end_s"]]
     data = {name: column(wanted, name) for name in ("controller_time", "x", "y", "goal_x", "goal_y", "waypoint_x", "waypoint_y")}
     data["seen"] = column(wanted, "seen") > 0
-    data["mode"] = [r["mode"] for r in wanted]
     # The speed is the slope of the logged position over 0.4 s (the log is a row every 8 ms).
     all_t, all_x, all_y = (column(rows, n) for n in ("controller_time", "x", "y"))
     gap = 25
@@ -102,7 +101,7 @@ def load_case(spec, results):
     data["node_id"] = [node_index(tuple(w), planner.nodes) for w in waypoint]
     data["d_waypoint"] = np.hypot(data["waypoint_x"] - data["x"], data["waypoint_y"] - data["y"])
     data["d_goal"] = np.hypot(data["goal_x"] - data["x"], data["goal_y"] - data["y"])
-    return {"folder": folder, "planner": planner, "boxes": given["buildings"], "data": data, "spec": spec}
+    return {"folder": folder, "planner": planner, "boxes": given["buildings"], "data": data, "spec": spec, "log": rows}
 
 
 def route_at(case, k):
@@ -207,8 +206,10 @@ def build_case_animation(case, score, settings):
     s = plotting.style()
     ax = fig.axes[0]
     d, planner = case["data"], case["planner"]
-    log = read_csv_rows(case["folder"] / "controller.csv")
+    log = case["log"]
     clock = column(log, "controller_time")
+    # The base animation's clock is the 2D text at the top left (empty until its first frame is drawn).
+    time_text = next(text for text in ax.texts if text.get_position() == (0.02, 0.97))
     node_plot, = ax.plot([], [], [], "D", color=s["muted"], markersize=5, zorder=6)
     route_plot, = ax.plot([], [], [], "--", color=s["ink"], linewidth=1.6, zorder=26)
     waypoint_plot, = ax.plot([], [], [], "*", color=s["fail"], markersize=16, markeredgecolor=s["ink"], zorder=27)
@@ -229,9 +230,7 @@ def build_case_animation(case, score, settings):
         row = rows[min(n, len(rows) - 1)]
         k = min(max(int(np.searchsorted(clock, run["webots_time"][row], side="right")) - 1, 0), len(log) - 1)
         entry = log[k]
-        for text in ax.texts:
-            if text.get_text().startswith("t = "):
-                text.set_text(f"flight t = {clock[k]:5.1f} s")
+        time_text.set_text(f"flight t = {clock[k]:5.1f} s")
         x, y, z = float(entry["x"]), float(entry["y"]), float(entry["z"])
         xlim, ylim = ax.get_xlim(), ax.get_ylim()
         inside = nodes[(nodes[:, 0] > xlim[0]) & (nodes[:, 0] < xlim[1]) & (nodes[:, 1] > ylim[0]) & (nodes[:, 1] < ylim[1])]

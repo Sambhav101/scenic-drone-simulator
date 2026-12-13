@@ -28,7 +28,7 @@ import time
 
 from drone.batch import CallbackSlot, numbered_folder, run_next, sample_job_scene, simulate
 from drone.follow_planner import default_follow_settings
-from drone.city_grid import CITY_SIZE_M, ground_slabs
+from drone.city_grid import WALK_SETTINGS as GRID_WALK_SETTINGS, ground_slabs
 from drone.looks import add_ground_looks, add_obstacle_looks
 from drone.scene_io import scene_to_dict, write_json
 from drone.tracking_log import TrackingRecorder
@@ -56,7 +56,7 @@ def walk_look_points(walk, eye_height, follow_height):
 # Walk route (drone/walk.py) for each layout of tracking_city.scenic.
 WALK_ROUTE = {"city": "random", "road": "alley", "grid": "random"}
 # Walk settings a layout needs (the grid city is 160 m across, the walk's default block is 100 m).
-LAYOUT_WALK_SETTINGS = {"grid": {"block_half_m": CITY_SIZE_M / 2}}
+LAYOUT_WALK_SETTINGS = {"grid": GRID_WALK_SETTINGS}
 
 
 def group_job(job, index):

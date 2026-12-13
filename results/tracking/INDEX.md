@@ -28,9 +28,18 @@
 | tracking/L30_adv_new | 40 | 1 | 0 | 1.05 | lead_s=3.0; advance_radius_m=2.0; advance_margin_m=1.0 | tracking_L30_adv_new.json |
 | tracking/L30_new | 40 | 3 | 0 | 0.99 | lead_s=3.0 | tracking_L30_new.json |
 | tracking/L40 | 40 | 1 | 0 | 0.44 | lead_s=4.0 | tracking_L40.json |
+| tracking/aborted_city_L30_before_sidewalks | 1 | 0 | 0 | 0.49 | default | - |
+| tracking/aborted_city_adv_before_sidewalks | 1 | 0 | 0 | 0.08 | default | - |
+| tracking/aborted_city_base_before_sidewalks | 1 | 0 | 0 | 0.12 | default | - |
+| tracking/aborted_city_test_before_joins | 2 | 1 | 1 | 0.90 | default | - |
 | tracking/baseline | 40 | 14 | 6 | -1.08 | default | tracking_baseline.json |
 | tracking/baseline_contacts | 30 | 14 | 6 | -1.88 | default | tracking_baseline_contacts.json |
 | tracking/baseline_new | 40 | 13 | 6 | -0.21 | default | tracking_baseline_new.json |
+| tracking/city_L30 | 40 | 2 | 2 | 1.36 | require_occlusion=True; lead_s=3.0 | tracking_city_L30.json |
+| tracking/city_L30_brake_diag | 2 | 2 | 2 | -0.32 | require_occlusion=True; lead_s=3.0; brake_decel_mps2=1.5 | tracking_city_L30_brake_diag.json |
+| tracking/city_adv | 40 | 2 | 2 | 1.25 | require_occlusion=True; lead_s=3.0; advance_radius_m=2.0; advance_margin_m=1.0 | tracking_city_adv.json |
+| tracking/city_base | 40 | 20 | 10 | -1.53 | require_occlusion=True | tracking_city_base.json |
+| tracking/city_test | 2 | 0 | 0 | 1.87 | require_occlusion=True; lead_s=3.0 | tracking_city_test.json |
 | tracking/fam_curved_L30 | 30 | 4 | 3 | 0.58 | style=curved; lead_s=3.0 | tracking_fam_curved_L30.json |
 | tracking/fam_curved_base | 30 | 18 | 10 | -1.85 | style=curved | tracking_fam_curved_base.json |
 | tracking/fam_dense_L30 | 30 | 4 | 2 | 0.33 | lead_s=3.0 | tracking_fam_dense_L30.json |

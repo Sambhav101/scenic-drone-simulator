@@ -7,5 +7,7 @@ name="$1"; timeout_s="${2:-14000}"
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p "results/tracking/$name/logs"
 DRONE_JOB_FILE="drone/jobs/tracking_$name.json" tools/run_webots.sh drone/worlds/city.wbt "$timeout_s" "results/tracking/$name/logs/run" > /dev/null 2>&1
+status=$?
 ./venv/bin/python -m analysis.score_tracking "results/tracking/$name" > "results/tracking/$name/score.txt" 2>&1
-echo "$name finished $(date +%T)"
+echo "$name finished $(date +%T) (webots exit status $status)"
+exit "$status"

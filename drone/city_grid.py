@@ -34,7 +34,16 @@ LOTS = 2                       # lots along each side of a block
 # street; with the setbacks (at least 0.5 m on each side) every street gap is at least 4.5 m. Narrower
 # passages were studied separately (report, "narrow road" family).
 STREET_WIDTH_M = (3.5, 10.0)
-# DESIGN CHOICE: setback = distance between a building and the edge of its lot; two neighbours in a block
+# DESIGN CHOICE: a 2 m sidewalk runs along every block edge that faces a street. The lot setback is measured from
+# the sidewalk's inner edge there, so a building is at least SIDEWALK_M + setback from the street. Alleys are shared
+# surfaces without sidewalks (a 3 m alley has no room for one), so buildings still meet the alley edge.
+SIDEWALK_M = 2.0
+# DESIGN CHOICE: neighbouring lots in a block are joined (a 5 cm seam instead of the two setbacks) with probability
+# JOIN_SHARE, so a block is a mix of terraces and free-standing buildings. One draw per pair of neighbours, so the
+# building count stays fixed. The seam is not 0: Scenic counts flush faces as a collision and rejects the scene.
+JOIN_SHARE = 0.4
+JOIN_GAP_M = 0.05
+# DESIGN CHOICE: setback = distance between a building and the edge of its lot; two unjoined neighbours in a block
 # are 2 setbacks apart, so high-rise blocks are nearly closed walls (1-4 m gaps) and low-rise blocks are open.
 # Heights follow the earlier families: low 3-7 m (below the 8 m follow height), the rest 10-45 m.
 # DESIGN CHOICE: alleys 3-6 m wide between building faces, in about 60% of blocks. 3 m is the narrowest the drone can
@@ -51,6 +60,8 @@ DISTRICT_NAMES = tuple(DISTRICTS)
 BUILDINGS = (BLOCKS * LOTS) ** 2
 NUMBERS_PER_BUILDING = 5
 NUMBERS_PER_ALLEY = 3
+# Walk settings every walk in this city needs (the walk's default block is 100 m across).
+WALK_SETTINGS = {"block_half_m": CITY_SIZE_M / 2}
 
 
 def lerp(low_high, u):
@@ -100,8 +111,9 @@ def city_plan(widths_x, widths_y, p_high, p_low, block_u, building_u, alley_u):
     buildings, blocks, number = [], [], 0
     for j, (y0, y1) in enumerate(spans_y):
         for i, (x0, x1) in enumerate(spans_x):
-            district = district_of(block_u[j * BLOCKS + i], p_high, p_low)
-            present, direction, width = alley_u[(j * BLOCKS + i) * NUMBERS_PER_ALLEY:(j * BLOCKS + i + 1) * NUMBERS_PER_ALLEY]
+            index = j * BLOCKS + i
+            district = district_of(block_u[index], p_high, p_low)
+            present, direction, width = alley_u[index * NUMBERS_PER_ALLEY:(index + 1) * NUMBERS_PER_ALLEY]
             alley = None
             if present < ALLEY_SHARE:
                 alley = {"axis": "y" if direction < 0.5 else "x", "width": lerp(ALLEY_WIDTH_M, width)}
@@ -109,14 +121,31 @@ def city_plan(widths_x, widths_y, p_high, p_low, block_u, building_u, alley_u):
             rules = DISTRICTS[district]
             across_x = alley["width"] if alley and alley["axis"] == "y" else 0.0      # gap between the two lot columns
             across_y = alley["width"] if alley and alley["axis"] == "x" else 0.0
+            first = index * LOTS ** 2           # lots are numbered row by row, so lot (row b, column a) is first + b * LOTS + a
+            # the draw of one lot of each pair decides whether the pair is joined: the setback draw facing its neighbour
+            joined_x = [building_u[(first + b * LOTS) * NUMBERS_PER_BUILDING + 1] < JOIN_SHARE for b in range(LOTS)]
+            joined_y = [building_u[(first + a) * NUMBERS_PER_BUILDING + 3] < JOIN_SHARE for a in range(LOTS)]
             for b, (ly0, ly1) in enumerate(lot_spans(y0, y1, across_y)):
                 for a, (lx0, lx1) in enumerate(lot_spans(x0, x1, across_x)):
                     left, right, bottom, top, height = building_u[number * NUMBERS_PER_BUILDING:(number + 1) * NUMBERS_PER_BUILDING]
                     left, right, bottom, top = (lerp(rules["setback_m"], u) for u in (left, right, bottom, top))
-                    if across_x:        # the building touches the alley's edge: no setback on that side
+                    if across_x:        # the side facing the alley: no setback (the alley is the gap)
                         left, right = (left, 0.0) if a == 0 else (0.0, right)
+                    elif joined_x[b]:   # the side facing a joined neighbour: half the seam each
+                        left, right = (left, JOIN_GAP_M / 2) if a == 0 else (JOIN_GAP_M / 2, right)
                     if across_y:
                         bottom, top = (bottom, 0.0) if b == 0 else (0.0, top)
+                    elif joined_y[a]:
+                        bottom, top = (bottom, JOIN_GAP_M / 2) if b == 0 else (JOIN_GAP_M / 2, top)
+                    # the lot sides on the block edge face a street: the sidewalk lies between
+                    if a == 0:
+                        left += SIDEWALK_M
+                    else:
+                        right += SIDEWALK_M
+                    if b == 0:
+                        bottom += SIDEWALK_M
+                    else:
+                        top += SIDEWALK_M
                     xa, xb, ya, yb = lx0 + left, lx1 - right, ly0 + bottom, ly1 - top
                     buildings.append(((xa + xb) / 2, (ya + yb) / 2, xb - xa, yb - ya, lerp(rules["height_m"], height)))
                     number += 1
@@ -140,10 +169,13 @@ def street_point(plan, axis_u, street_u, along_u, margin_m=8.0, size=CITY_SIZE_M
 
 
 def ground_slabs(plan):
-    """What to draw on the ground (picture only): [(centre x, centre y, size x, size y, kind)]: one slab per
-    block (kind = its district), then one per alley (kind "alley", drawn over the block's slab)."""
-    slabs = [((b["x0"] + b["x1"]) / 2, (b["y0"] + b["y1"]) / 2, b["x1"] - b["x0"], b["y1"] - b["y0"], b["district"])
+    """What to draw on the ground (picture only): [(centre x, centre y, size x, size y, kind)], bottom layer first:
+    one slab per block in the sidewalk colour (kind "sidewalk"), the same slab shrunk by SIDEWALK_M on every side in
+    the block's district colour, then one per alley (kind "alley", over both)."""
+    slabs = [((b["x0"] + b["x1"]) / 2, (b["y0"] + b["y1"]) / 2, b["x1"] - b["x0"], b["y1"] - b["y0"], "sidewalk")
              for b in plan["blocks"]]
+    slabs += [((b["x0"] + b["x1"]) / 2, (b["y0"] + b["y1"]) / 2, b["x1"] - b["x0"] - 2 * SIDEWALK_M,
+               b["y1"] - b["y0"] - 2 * SIDEWALK_M, b["district"]) for b in plan["blocks"]]
     for b in plan["blocks"]:
         if b["alley"]:
             width = b["alley"]["width"]
@@ -160,9 +192,3 @@ def summary(plan):
             "districts": {name: sum(1 for b in plan["blocks"] if b["district"] == name) for name in DISTRICT_NAMES},
             "alleys": sum(1 for b in plan["blocks"] if b["alley"]),
             "city_size_m": CITY_SIZE_M}
-
-
-def footprint_area_share(plan):
-    """Share of the city's ground covered by buildings (a density measure)."""
-    return sum(w * l for _, _, w, l, _ in plan["buildings"]) / CITY_SIZE_M ** 2
-

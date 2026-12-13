@@ -58,9 +58,12 @@ def test_each_district_keeps_to_its_height_and_setback_range():
             block = plan["blocks"][k // grid.LOTS ** 2]
             rules = grid.DISTRICTS[block["district"]]
             assert rules["height_m"][0] <= h <= rules["height_m"][1]
+            row, column = divmod(k % grid.LOTS ** 2, grid.LOTS)
             if block["alley"] is None:
-                lot_w, lot_l = (block["x1"] - block["x0"]) / grid.LOTS, (block["y1"] - block["y0"]) / grid.LOTS
-                assert lot_w - w >= 2 * rules["setback_m"][0] - 1e-9 and lot_l - l >= 2 * rules["setback_m"][0] - 1e-9
+                # the sides on the block edge keep sidewalk + the district's minimum setback from it
+                least = grid.SIDEWALK_M + rules["setback_m"][0]
+                assert (x - w / 2 - block["x0"] if column == 0 else block["x1"] - x - w / 2) >= least - 1e-9
+                assert (y - l / 2 - block["y0"] if row == 0 else block["y1"] - y - l / 2) >= least - 1e-9
 
 
 def test_district_shares_decide_the_block_types():
@@ -140,9 +143,48 @@ def test_alley_is_exactly_its_drawn_width_between_building_faces():
     assert 0.45 < sum(shares) / len(shares) < 0.75
 
 
+def test_every_building_is_a_sidewalk_away_from_each_street_it_faces():
+    for seed in range(30):
+        plan = plan_from(seed)
+        for k, (x, y, w, l, _) in enumerate(plan["buildings"]):
+            block = plan["blocks"][k // grid.LOTS ** 2]
+            row, column = divmod(k % grid.LOTS ** 2, grid.LOTS)      # lot (0, 0) is at the block's low x, low y corner
+            street_gap = (x - w / 2 - block["x0"]) if column == 0 else (block["x1"] - x - w / 2)
+            assert street_gap >= grid.SIDEWALK_M - 1e-9
+            street_gap = (y - l / 2 - block["y0"]) if row == 0 else (block["y1"] - y - l / 2)
+            assert street_gap >= grid.SIDEWALK_M - 1e-9
+
+
+def test_some_neighbours_share_a_wall_and_the_rest_keep_a_gap():
+    joined = gaps = 0
+    for seed in range(40):
+        plan = plan_from(seed)
+        for block_index, block in enumerate(plan["blocks"]):
+            if block["alley"]:
+                continue
+            lots = plan["buildings"][block_index * grid.LOTS ** 2:(block_index + 1) * grid.LOTS ** 2]
+            pairs = [((lots[0], lots[1]), 0), ((lots[2], lots[3]), 0), ((lots[0], lots[2]), 1), ((lots[1], lots[3]), 1)]
+            for (low, high), axis in pairs:            # neighbours along x, then along y
+                gap = (high[axis] - high[axis + 2] / 2) - (low[axis] + low[axis + 2] / 2)
+                joined += abs(gap - grid.JOIN_GAP_M) < 1e-9
+                gaps += gap > grid.JOIN_GAP_M + 1e-9
+                assert gap >= grid.JOIN_GAP_M - 1e-9        # never touching or overlapping
+    assert 0.25 < joined / (joined + gaps) < 0.55            # JOIN_SHARE is 0.4
+
+
+def test_sidewalk_slab_rims_the_block_and_the_district_slab_is_inset():
+    plan = plan_from(3)
+    slabs = grid.ground_slabs(plan)
+    for block, sidewalk, district in zip(plan["blocks"], slabs[:9], slabs[9:18]):
+        assert sidewalk[2:4] == (block["x1"] - block["x0"], block["y1"] - block["y0"])
+        assert district[2] == pytest.approx(sidewalk[2] - 2 * grid.SIDEWALK_M)
+        assert district[3] == pytest.approx(sidewalk[3] - 2 * grid.SIDEWALK_M)
+
+
 def test_alley_slabs_follow_the_block_slabs_in_the_ground_picture():
     plan = plan_from(2)
     slabs = grid.ground_slabs(plan)
     alleys = [b for b in plan["blocks"] if b["alley"]]
-    assert len(slabs) == grid.BLOCKS ** 2 + len(alleys)
-    assert [slab[4] for slab in slabs[grid.BLOCKS ** 2:]] == ["alley"] * len(alleys)
+    assert [slab[4] for slab in slabs[:grid.BLOCKS ** 2]] == ["sidewalk"] * grid.BLOCKS ** 2
+    assert [slab[4] for slab in slabs[grid.BLOCKS ** 2:2 * grid.BLOCKS ** 2]] == [b["district"] for b in plan["blocks"]]
+    assert [slab[4] for slab in slabs[2 * grid.BLOCKS ** 2:]] == ["alley"] * len(alleys)

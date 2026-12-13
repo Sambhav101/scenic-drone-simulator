@@ -82,6 +82,24 @@ Walks are scored with the occlusion filter (an ideal follower loses sight at lea
 - Result: 3, 3, 1 of 24 failing, no gain over uniform round 0 (12%, interval 4-31%). Pooled 7 of 72 fail, 6 by a wall hit; 5 of 7 had 9-10 buildings (5/18 vs 2/54, p = 0.009, found after the fact). The planned test on 30 fresh 10-building scenes did not confirm it (lead 4 of 30; baseline 19 of 30).
 - State and every scene (`state.json`) are tracked; per-round flights are in `results/adversary/lead/r*_*`.
 
+### 9. Grid city, all scene families in one layout (`tracking_city_grid.scenic`, `drone/city_grid.py`, jobs `tracking_city_{base,L30,adv}.json`)
+- Scene: a random 160 m x 160 m city per scene (Scenic draws everything, so each scene is a different city): 3 x 3 blocks, each a high-rise (22-45 m), mid-rise (10-22 m) or low-rise (3-7 m) district; 36 buildings with district-dependent setbacks; streets 3.5-10 m wide; an alley 3-6 m wide through about 60% of the blocks; a 2 m sidewalk along every block edge that faces a street (none in alleys); 40% of neighbouring building pairs share a wall (5 cm seam, because Scenic rejects flush faces). The ground colours and sidewalks are picture only (no collision). Person: 0.8-1.8 m/s, 60 s walk, one of four styles per group (mixed, U-turn, zigzag, curved), scenes kept only when an ideal follower loses sight at least once (`require_occlusion`). 4 styles x 10 scenes (seeds 9100/9200/9300/9400, runs 0-9, 10-19, 20-29, 30-39), flown once per controller on the same 40 scenes.
+- Offline checks before flying (not flights): the layout tests (`tests/test_city_grid.py`) and a walk-acceptance probe on the same 40 scenes (`analysis/scratch_2026-12-12/city_walk_probe.py`: 40 of 40 have a walk for their style); a two-scene smoke flight (`city_test`, runs 0 and 25) scored clean.
+- Results (`results/tracking/city_*/robustness.csv`, one flight per scene; 40 scenes each):
+
+| Controller | Failing | Safety part | Nearness part | Regain-sight part | Runs with a wall contact | Runs with any hidden time | Median robustness |
+|---|---|---|---|---|---|---|---|
+| Baseline (`city_base`) | 20 of 40 (50%, Wilson 95% 35-65%) | 10 | 13 | 12 | 9 | 37 | 0.04 |
+| Lead 3.0 (`city_L30`) | 2 of 40 (5%, 1.4-16.5%) | 2 | 0 | 0 | 2 | 17 | 1.17 |
+| Lead 3.0 + corner advance (`city_adv`) | 2 of 40 | 2 | 0 | 0 | 2 | 17 | 1.08 |
+
+  Baseline vs lead on the same 40 scenes: the lead fixes 18 baseline failures, breaks none, and the same 2 scenes fail under both (exact McNemar p = 8e-6). Failing per walk style (baseline / lead): mixed 6 / 0, U-turn 6 / 2, zigzag 4 / 0, curved 4 / 0. Longest hidden stretch: baseline 28.5 s, lead 3.9 s.
+- Corner advance changed the logged flights (robustness differs in 25 of 40 scenes) but not the pass count: the same two scenes fail under both lead controllers. With a 2-vs-2 tie on one sample this says nothing for or against the rule.
+- The two lead failures (log diagnosis in `results/tracking/city_L30/runs/run_011` and `run_014`, seeds 9201 and 9204, both U-turn walks): real contacts (3 contact steps each) with building_10 (0.152 m) and building_9 (0.215 m). The person walks along a building face (1.2 m and 2.1 m from the wall), reverses, and the lead point jumps to the other side of the person while the drone is closing at 2.1-3.0 m/s (run 11) and 1.3-2.2 m/s (run 14). The drone cannot stop in time and overshoots the person's line by about 2.4 m and 1.8 m, into the wall behind it. The 1.5 m building margin applies to goal points and straight paths, not to stopping distance.
+- Diagnostic re-flight of those two scenes with the existing safe-approach-speed brake on (`city_L30_brake_diag`, `brake_decel_mps2` 1.5; the rule is off in the other batches): both still touch (0.153 m, 0.216 m). The brake engaged about 0.8 s before contact in run 11 and cut the speed from 2.3 to 1.6 m/s, too late; the drone seems to slow at roughly 1 m/s^2, below the 1.5 the rule assumes (estimated from the logged speeds, not measured). This is a diagnostic on two known failures, not a result for the table; no fix has been tested, and tuning the brake on these two scenes would need fresh scenes to count.
+- Not covered by this batch: the other 10 baseline safety failures were not diagnosed; these are one sample of 40 scenes per controller; the baseline's 20 of 40 is not comparable with the 14 of 40 of experiment 1 (a different scenario, different geometry).
+- Built and removed on request, saved only as a patch (`analysis/scratch_2026-12-12/diagonal_avenue_and_review_cleanups.patch`): an axis-aligned wide street and a diagonal avenue (the patch is the diagonal version); the user dropped the broadway before any flights on it. Scaffolding on buildings was discussed and not built. Partial runs of the earlier layouts are kept in `results/tracking/aborted_city_*` and `aborted_city_test_before_joins` (not results).
+
 ## Figures and 3D renderings
 
 | File | Content |
@@ -93,13 +111,14 @@ Walks are scored with the occlusion filter (an ideal follower loses sight at lea
 | `results/media/tracking_3d_baseline_run_031.{mp4,gif}`, `tracking_3d_baseline_contacts_run_009/015/027.{mp4,gif}` | 3D renderings of baseline failures |
 | `docs/media/tracking_3d_run_015.gif` | 3D animation of baseline run 015 |
 | `results/tracking/videos*` (four camera tries, 1.4 GB in total), `results/tracking/videos/tracking_run_015.mp4`, `tracking_run_027.mp4` | Webots videos |
+| `results/figures/city_grid_maps.png`, `city_grid_3d.png` | four sampled grid cities (districts, alleys, sidewalks, joined buildings; pink line = the person's walk) and one in 3D |
 | `results/figures/route_cases.png`, `results/media/route_corner_stop_L30_run_031.mp4`, `route_route_flip_L30_new_run_012.mp4` (gifs next to them are git-ignored, rebuilt by `python -m analysis.route_cases anim`) | corner-point stop (seed 5001) and route flip (seed 6012): top-down maps, time series, 3D animations of the logged flights |
 | `results/media/drone_*`, `results/vacuum/vacuum_run.mp4`, `results/media/vacuum_run_brightened.*` | earlier delivery-drone and vacuum clips |
 | `archive/` (untracked) | superseded animations, old report versions, delivery-drone study |
 
 ## Not done / known weaknesses
 
-Polygon buildings, street grid, learned predictor, repair for narrow gaps and zigzag walls, a route that does not flip between points; the
-adversarial search was small (72 flights) and did not beat uniform sampling; all sets are 30-40 scenes, one seed set each; the lead size was
+Polygon buildings (a request for triangular buildings was not built: every module assumes box footprints), learned predictor, repair for narrow gaps and zigzag walls, a route that does not flip between points; the
+adversarial search was small (72 flights) and did not beat uniform sampling; all sets are 30-40 scenes, one seed set each (the grid-city batch has no separate design and unseen sets, nothing was tuned on it); the lead size was
 chosen on the design set; reachability bounds are empirical and replay logged setpoints; no 3D renderings were made of the diagnosed failures
-or of the corner-advance flights.
+or of the corner-advance flights; the grid-city failures are diagnosed from logs only for the two lead failures.

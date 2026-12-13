@@ -86,17 +86,17 @@ def add_obstacle_looks(supervisor, obstacles):
 # DESIGN CHOICE: block ground by district, so a video shows where the high-rise, mid-rise and low-rise
 # quarters are: paved grey, light grey, grass green. The streets stay the world's asphalt floor.
 GROUND_COLOURS = {"high": (0.42, 0.43, 0.46), "mid": (0.62, 0.62, 0.58), "low": (0.38, 0.55, 0.30),
-                  "alley": (0.16, 0.16, 0.17)}
+                  "sidewalk": (0.80, 0.79, 0.75), "alley": (0.16, 0.16, 0.17)}
 GROUND_THICKNESS_M = 0.04
-ALLEY_THICKNESS_M = 0.05      # a little above the block slab it lies on
+SLAB_THICKNESS_M = {"sidewalk": 0.03, "alley": 0.05}      # the sidewalk lies under the block slab, the alley over it
 
 
 def ground_look(slab, index):
-    """Webots node text for one block's ground: slab = (centre x, centre y, size x, size y, district or "alley")."""
+    """Webots node text for one ground slab: slab = (centre x, centre y, size x, size y, district, "sidewalk" or "alley")."""
     x, y, size_x, size_y, kind = slab
-    thickness = ALLEY_THICKNESS_M if kind == "alley" else GROUND_THICKNESS_M
+    thickness = SLAB_THICKNESS_M.get(kind, GROUND_THICKNESS_M)
     return (f"DEF LOOK_BLOCK_{index} " +
-            box_shape([x, y, thickness / 2], [size_x, size_y, thickness], GROUND_COLOURS.get(kind, DEFAULT_COLOUR), 1))
+            box_shape([x, y, thickness / 2], [size_x, size_y, thickness], GROUND_COLOURS[kind], 1))
 
 
 def add_ground_looks(supervisor, slabs):
