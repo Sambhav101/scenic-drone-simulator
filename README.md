@@ -85,6 +85,15 @@ The lead was chosen on the design scenes only. Zigzag walks, U-turns and gaps na
 fail; the report traces some of these.
 
 <p align="center">
+  <img src="docs/media/render_city_L30_run_011.gif" width="520"
+       alt="Rendered replay of a grid-city flight with the lead: the target turns back beside a building and the drone touches the wall">
+</p>
+
+*One of the failures that remain with the lead (grid city, seed 9201), drawn in Blender from the logs.
+The target makes a U-turn beside a building, the drone switches to Reacquire and comes within 0.15 m
+of the wall. Full replay: `results/media/render_city_L30_run_011.mp4`.*
+
+<p align="center">
   <img src="results/figures/before_after.png" width="520"
        alt="The scene of run 15 flown by the baseline, which hits the wall, and by the lead, which passes">
 </p>

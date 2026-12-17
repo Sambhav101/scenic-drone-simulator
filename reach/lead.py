@@ -315,7 +315,7 @@ def table():
             head = (f"{b:<13} {d['n_switches']:>3} {len(cs):>3} {viol.sum():>4} {real.min():>8.2f}"
                     if kind == "goal" else " " * 36)
             say(f"{head} | {kind:<6} " + " ".join(f"{x:>12}" for x in cells))
-    say("  baseline row reproduces reach/README.md round 3 if the code is unchanged (53 cases, 7 violations).")
+    say("  baseline row reproduces the baseline results in reach/README.md if the code is unchanged (53 cases, 7 violations).")
     (RESULTS / "lead_table.txt").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 
