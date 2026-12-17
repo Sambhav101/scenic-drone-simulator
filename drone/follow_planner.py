@@ -75,7 +75,7 @@ def default_follow_settings():
         "predict_horizon_s": None,
         # Pursuit lead: in Follow the goal is moved on along the person's heading by speed x lead_s.
         # Holding speed v needs a standing setpoint error of (kd + drag/gain)/kp * v = 2.9 s * v
-        # (reach/README.md, "Pursuit lead"; kd/kp alone is 1.5 s), so a lead near 3 s removes the
+        # (results/reach/lead_table.txt; kd/kp alone is 1.5 s), so a lead near 3 s removes the
         # steady lag behind a walking target. None = no lead (baseline).
         "lead_s": None,
         # Corner advance: the drone follows the route through points just outside building corners and
