@@ -1,0 +1,35 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_city.scenic",
+  "groups": [
+    {
+      "num_runs": 10,
+      "base_seed": 8300,
+      "params": {
+        "layout": "road",
+        "roadWidth": 3.5,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 10,
+      "base_seed": 8400,
+      "params": {
+        "layout": "road",
+        "roadWidth": 3.0,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 10,
+      "base_seed": 8500,
+      "params": {
+        "layout": "road",
+        "roadWidth": 2.5,
+        "droneController": "follow_controller"
+      }
+    }
+  ],
+  "out_dir": "results/tracking/fam_narrow_base",
+  "follow": {}
+}

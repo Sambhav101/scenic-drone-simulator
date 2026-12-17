@@ -1,0 +1,23 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_city.scenic",
+  "groups": [
+    {
+      "num_runs": 1,
+      "base_seed": 22023,
+      "params": {
+        "layout": "city",
+        "numBuildings": 10,
+        "walkSpeed": 1.329,
+        "droneController": "follow_controller"
+      }
+    }
+  ],
+  "out_dir": "results/adversary/lead/r2_curved",
+  "walk": {
+    "style": "curved"
+  },
+  "follow": {
+    "lead_s": 3.0
+  }
+}

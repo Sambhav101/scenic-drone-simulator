@@ -1,0 +1,17 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_city.scenic",
+  "groups": [
+    {
+      "num_runs": 30,
+      "base_seed": 8900,
+      "params": {
+        "layout": "city",
+        "numBuildings": 10,
+        "droneController": "follow_controller"
+      }
+    }
+  ],
+  "out_dir": "results/tracking/fam_dense_base",
+  "follow": {}
+}

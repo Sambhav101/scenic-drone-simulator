@@ -1,0 +1,4 @@
+2 runs scored, 0 without a walk; satisfied 0 of 2
+failed parts: {'safety': 2}
+  run_011 seed 9201: rho   -0.3468 (safety); closest building 0.153 m, farthest 12.932 m, longest hidden 3.920 s, reacquire 0.065
+  run_014 seed 9204: rho   -0.2836 (safety); closest building 0.216 m, farthest 11.187 m, longest hidden 0.000 s, reacquire 0.000

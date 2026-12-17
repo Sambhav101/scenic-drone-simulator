@@ -1,0 +1,83 @@
+{
+  "buildings": [
+    {
+      "name": "building_0",
+      "centre": [
+        26.094020490904654,
+        -11.897284638855904,
+        9.476849655592297
+      ],
+      "size": [
+        11.741391722625172,
+        10.03663333965585,
+        18.953599311184593
+      ],
+      "yaw": 2.815608448617926
+    },
+    {
+      "name": "building_1",
+      "centre": [
+        10.10787913761239,
+        -6.493264423531841,
+        5.915771186324507
+      ],
+      "size": [
+        9.850989718449483,
+        10.747382315178635,
+        11.831442372649013
+      ],
+      "yaw": 2.815608448617926
+    },
+    {
+      "name": "building_2",
+      "centre": [
+        -21.81261612160903,
+        5.572933695831381,
+        5.114419186652168
+      ],
+      "size": [
+        11.727635240610947,
+        12.194808206328734,
+        10.228738373304337
+      ],
+      "yaw": -1.896317679040969
+    },
+    {
+      "name": "building_3",
+      "centre": [
+        20.19454040455637,
+        27.164791379773966,
+        6.734080831445685
+      ],
+      "size": [
+        14.729190772818207,
+        12.529404448974521,
+        13.46806166289137
+      ],
+      "yaw": 0.6180592486851242
+    }
+  ],
+  "follow_settings": {
+    "follow_distance_m": 6.0,
+    "follow_height_m": 8.0,
+    "ceiling_m": 20.0,
+    "building_margin_m": 1.5,
+    "node_extra_m": 0.3,
+    "candidate_count": 24,
+    "climb_done_margin_m": 0.5,
+    "replan_period_s": 0.1,
+    "heading_window_s": 0.5,
+    "min_walking_speed_mps": 0.2,
+    "slew_mps": 1.5,
+    "filter_tau_s": null,
+    "slew_window_s": null,
+    "slew_near_mps": null,
+    "slew_far_mps": 3.3,
+    "slew_ramp_m": 4.0,
+    "brake_decel_mps2": null,
+    "brake_margin_m": 1.0,
+    "brake_gain": 3.0,
+    "predict_horizon_s": null
+  },
+  "control": {}
+}

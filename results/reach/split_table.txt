@@ -1,0 +1,12 @@
+Sound switch analysis with the start set split into k^4 cells (k per split direction: velocity x, y and model error x, y). Proven = clearance bound >= 0.5 m on every step of every one of the 7 switch-time branches, for every cell. Counts are cumulative in k.
+
+batch      start  switches     1    16    81   256   real violations (proven safe)   contradicted
+baseline   1.0 s        53    27    39    40    42         7 (0)                          0
+baseline   2.0 s        53     4    21    34    38         7 (0)                          0
+baseline   3.0 s        53     0     4    20    28         7 (0)                          0
+L30        1.0 s        28     9    18    23    27         0 (0)                          0
+L30        2.0 s        28     3     8    11    17         0 (0)                          0
+L30        3.0 s        28     0     4     5    11         0 (0)                          0
+
+contradicted = proven switches whose bound exceeds the real closest approach (all start times) or the closest sampled model trajectory of the unsplit analysis (2.0 s only); must be 0.
+The 1-cell column at 2.0 s is the unsplit analysis of lead_switches_<batch>.json (routed, lb_w).

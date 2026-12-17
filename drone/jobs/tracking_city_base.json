@@ -1,0 +1,43 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_city_grid.scenic",
+  "groups": [
+    {
+      "num_runs": 10,
+      "base_seed": 9100,
+      "params": {
+        "walkStyle": "mixed",
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 10,
+      "base_seed": 9200,
+      "params": {
+        "walkStyle": "uturn",
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 10,
+      "base_seed": 9300,
+      "params": {
+        "walkStyle": "zigzag",
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 10,
+      "base_seed": 9400,
+      "params": {
+        "walkStyle": "curved",
+        "droneController": "follow_controller"
+      }
+    }
+  ],
+  "out_dir": "results/tracking/city_base",
+  "walk": {
+    "require_occlusion": true
+  },
+  "follow": {}
+}

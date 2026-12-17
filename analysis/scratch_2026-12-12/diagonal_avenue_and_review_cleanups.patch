@@ -1,0 +1,612 @@
+diff --git a/analysis/fig_city_grid.py b/analysis/fig_city_grid.py
+index 1554b45..b66c1e9 100644
+--- a/analysis/fig_city_grid.py
++++ b/analysis/fig_city_grid.py
+@@ -7,7 +7,7 @@ Writes: results/figures/city_grid_maps.png   top-down maps: block ground by dist
+         results/figures/city_grid_3d.png     one scene in 3D
+ """
+ 
+-import random
++import functools
+ import sys
+ 
+ import numpy as np
+@@ -19,41 +19,44 @@ from analysis import plotting
+ from analysis.config import default_config
+ from analysis.geometry import footprint_corners
+ from drone import city_grid as grid
+-from drone.city_grid import ground_slabs
+-from drone.looks import GROUND_COLOURS
+-from drone.scene_io import scene_to_dict
++from drone.city_grid import ground_slabs, slab_corners
++from drone.looks import GROUND_COLOURS, SLAB_THICKNESS_M
++from drone.scene_io import sample_scene, scene_to_dict
+ from drone.walk import default_walk_settings, generate_walk
+ 
+ DEFAULT_SEEDS = (9100, 9210, 9320, 9430)
+ HEIGHT_COLOURS = ((7, "#d9b38c"), (22, "#c3c2b7"), (1e9, "#8c93a3"))     # low, mid, high
++STREET_COLOUR = "#4a4a4a"
++CENTRE_LINE_COLOUR = "#e8c72e"
+ 
+ 
+ def height_colour(height):
+     return next(colour for limit, colour in HEIGHT_COLOURS if height <= limit)
+ 
+ 
++@functools.lru_cache(maxsize=None)
+ def sample(seed, style=None):
+     """(scene data, walk) of one city scene; the walk style defaults to the one the scene drew."""
+     scenario = scenic.scenarioFromFile(str(default_config()["root"] / "tracking_city_grid.scenic"), params={"stepCallback": None})
+-    random.seed(seed)
+-    np.random.seed(seed)
+-    scene, _ = scenario.generate(maxIterations=20000)
++    scene, _, _ = sample_scene(scenario, seed, 20000)
+     data = scene_to_dict(scene)
+-    settings = {**default_walk_settings(), "style": style or scene.params["walkStyle"], "block_half_m": grid.CITY_SIZE_M / 2}
++    settings = {**default_walk_settings(), **grid.WALK_SETTINGS, "style": style or scene.params["walkStyle"]}
+     walk = generate_walk(data["obstacles"], data["drone_start"]["position"], float(scene.params["walkSpeed"]),
+                          int(scene.params["walkSeed"]), settings)
+     return {**data, "city": scene.params["cityLayout"], "style": settings["style"], "speed": float(scene.params["walkSpeed"])}, walk
+ 
+ 
++def slab_colour(kind):
++    """Picture colour of a ground slab: the block's district, street asphalt for alleys, the centre line."""
++    return {"alley": STREET_COLOUR, "avenue": STREET_COLOUR, "centreline": CENTRE_LINE_COLOUR}.get(kind, tuple(GROUND_COLOURS[kind]))
++
++
+ def draw_top_down(ax, data, walk, s, title):
+     half = grid.CITY_SIZE_M / 2
+-    ax.add_patch(Rectangle((-half, -half), 2 * half, 2 * half, facecolor="#4a4a4a", edgecolor="none", zorder=0))
+-    for b in data["city"]["blocks"]:
+-        ax.add_patch(Rectangle((b["x0"], b["y0"]), b["x1"] - b["x0"], b["y1"] - b["y0"], zorder=1, edgecolor="none",
+-                               facecolor=tuple(GROUND_COLOURS[b["district"]])))
+-    for x, y, size_x, size_y, kind in ground_slabs(data["city"]):
+-        if kind == "alley":
+-            ax.add_patch(Rectangle((x - size_x / 2, y - size_y / 2), size_x, size_y, facecolor="#4a4a4a", edgecolor="none", zorder=1.5))
++    ax.add_patch(Rectangle((-half, -half), 2 * half, 2 * half, facecolor=STREET_COLOUR, edgecolor="none", zorder=0))
++    for slab in ground_slabs(data["city"]):
++        ax.add_patch(PolygonPatch(slab_corners(slab), closed=True, edgecolor="none", facecolor=slab_colour(slab[4]),
++                                  zorder=1 + SLAB_THICKNESS_M.get(slab[4], 0.0)))
+     for box in data["obstacles"]:
+         ax.add_patch(PolygonPatch(footprint_corners(box), closed=True, zorder=2, facecolor=height_colour(box["size"][2]),
+                                   edgecolor=s["ink_soft"], linewidth=0.5))
+@@ -65,22 +68,23 @@ def draw_top_down(ax, data, walk, s, title):
+     ax.set_xlim(-half, half)
+     ax.set_ylim(-half, half)
+     shares = data["city"]["districts"]
+-    ax.set_title(f"{title}\n{data['style']} walk, {data['speed']:.1f} m/s; high/mid/low blocks {shares['high']}/{shares['mid']}/{shares['low']}, {data['city']['alleys']} alleys",
+-                 fontsize=s["font_size"] - 1)
++    ax.set_title(f"{title}: {data['style']} walk, {data['speed']:.1f} m/s\n"
++                 f"blocks high/mid/low {shares['high']}/{shares['mid']}/{shares['low']}\n"
++                 f"{data['city']['alleys']} alleys, {data['city']['avenue']['width']:.0f} m diagonal broadway", fontsize=s["font_size"] - 1)
+     ax.set_xticks([])
+     ax.set_yticks([])
+ 
+ 
+ def make_maps(config, seeds):
+     s = plotting.apply_style()
+-    fig, axes = plotting.plt.subplots(1, len(seeds), figsize=(4.1 * len(seeds), 4.6))
++    fig, axes = plotting.plt.subplots(1, len(seeds), figsize=(4.1 * len(seeds), 5.0))
+     for ax, seed in zip(np.atleast_1d(axes), seeds):
+         data, walk = sample(seed)
+         draw_top_down(ax, data, walk, s, f"seed {seed}")
+     plotting.note(fig, "Blue line: the person's walk (green dot: start); purple square: the drone's start. Block ground: dark grey = high-rise "
+                        "(22-45 m), light grey = mid-rise (10-22 m), green = low-rise (3-7 m); buildings are shaded the same way "
+-                       "(blue-grey, grey, tan). Dark grey: streets and alleys (3-6 m, through about 60% of the blocks).", s)
+-    return plotting.save(fig, config, "city_grid_maps.png", s, bottom_space=0.06)
++                       "(blue-grey, grey, tan). Dark grey: streets and alleys (3-6 m, through about 60% of the blocks); the diagonal avenue with a yellow centre line is the broadway (12-16 m).", s)
++    return plotting.save(fig, config, "city_grid_maps.png", s, bottom_space=0.06, top_space=0.03)
+ 
+ 
+ def make_3d(config, seed):
+@@ -90,13 +94,11 @@ def make_3d(config, seed):
+     ax = fig.add_subplot(1, 1, 1, projection="3d", computed_zorder=False)
+     half = grid.CITY_SIZE_M / 2
+     ax.add_collection3d(Poly3DCollection([[(-half, -half, 0), (half, -half, 0), (half, half, 0), (-half, half, 0)]],
+-                                         facecolor="#4a4a4a", edgecolor="none"))
+-    for x, y, size_x, size_y, kind in ground_slabs(data["city"]):
+-        z = 0.1 if kind == "alley" else 0.05
+-        colour = "#4a4a4a" if kind == "alley" else GROUND_COLOURS[kind]
+-        ax.add_collection3d(Poly3DCollection([[(x - size_x / 2, y - size_y / 2, z), (x + size_x / 2, y - size_y / 2, z),
+-                                               (x + size_x / 2, y + size_y / 2, z), (x - size_x / 2, y + size_y / 2, z)]],
+-                                             facecolor=colour, edgecolor="none"))
++                                         facecolor=STREET_COLOUR, edgecolor="none"))
++    for slab in ground_slabs(data["city"]):
++        z = 0.05 + SLAB_THICKNESS_M.get(slab[4], 0.0)
++        ax.add_collection3d(Poly3DCollection([[(x, y, z) for x, y in slab_corners(slab)]], facecolor=slab_colour(slab[4]),
++                                             edgecolor="none"))
+     for box in data["obstacles"]:
+         corners = footprint_corners(box)
+         height = box["size"][2]
+diff --git a/drone/city_grid.py b/drone/city_grid.py
+index 8eec6a3..c464cad 100644
+--- a/drone/city_grid.py
++++ b/drone/city_grid.py
+@@ -9,6 +9,7 @@ Ranges, so Scenic's seeding makes every scene reproducible; tests call the same
+ numbers):
+ 
+     street_widths      two vertical and two horizontal streets, STREET_WIDTH_M each
++    avenue_u           the broadway, a wide diagonal avenue: angle, which diagonal, offset from the centre, width
+     alley_u            three numbers per block: is there an alley, which way does it run, how wide
+     p_high, p_low      share of high-rise and low-rise blocks in this city (the rest is mid-rise)
+     block_u            one number per block (row-major): which district it is
+@@ -26,6 +27,8 @@ Plan (all axis-aligned, metres, origin at the city centre, x east, y north):
+ Nothing here depends on Scenic or Webots.
+ """
+ 
++import math
++
+ CITY_SIZE_M = 160.0
+ RING_M = 5.0
+ BLOCKS = 3                     # blocks along each axis
+@@ -37,6 +40,16 @@ STREET_WIDTH_M = (3.5, 10.0)
+ # DESIGN CHOICE: setback = distance between a building and the edge of its lot; two neighbours in a block
+ # are 2 setbacks apart, so high-rise blocks are nearly closed walls (1-4 m gaps) and low-rise blocks are open.
+ # Heights follow the earlier families: low 3-7 m (below the 8 m follow height), the rest 10-45 m.
++# DESIGN CHOICE: one broadway per city, like Manhattan's: a straight avenue 12-16 m wide cutting diagonally across the
++# grid, 25-65 degrees from the x axis in either diagonal direction, its centre line up to 30 m off the city centre.
++# Buildings keep AVENUE_SETBACK_M from its edges: a lot it crosses gets the largest axis-aligned footprint that fits
++# beside the avenue, and if none is at least MIN_FOOTPRINT_M square a MIN_FOOTPRINT_M kiosk at the lot's far corner (its
++# near corner may then reach into the avenue's setback). The scene count of buildings stays fixed (Scenic needs that).
++AVENUE_WIDTH_M = (12.0, 16.0)
++AVENUE_ANGLE_DEG = (25.0, 65.0)
++AVENUE_OFFSET_M = (-30.0, 30.0)
++AVENUE_SETBACK_M = 1.0
++MIN_FOOTPRINT_M = 4.0
+ # DESIGN CHOICE: alleys 3-6 m wide between building faces, in about 60% of blocks. 3 m is the narrowest the drone can
+ # enter (1.5 m from each wall) and the person can walk 1 m from walls down 2 m, so the narrow end tests the drone's
+ # planner without being impossible for the person.
+@@ -51,6 +64,9 @@ DISTRICT_NAMES = tuple(DISTRICTS)
+ BUILDINGS = (BLOCKS * LOTS) ** 2
+ NUMBERS_PER_BUILDING = 5
+ NUMBERS_PER_ALLEY = 3
++NUMBERS_PER_AVENUE = 4
++# Walk settings every walk in this city needs (the walk's default block is 100 m across).
++WALK_SETTINGS = {"block_half_m": CITY_SIZE_M / 2}
+ 
+ 
+ def lerp(low_high, u):
+@@ -78,6 +94,66 @@ def axis_layout(widths, size=CITY_SIZE_M, ring=RING_M, blocks=BLOCKS):
+     return spans, centres
+ 
+ 
++def avenue_line(angle_u, direction_u, offset_u, width_u, size=CITY_SIZE_M):
++    """The broadway: {"angle", "normal", "offset", "width", "centre": (x, y), "length"}.
++
++    Points p of its centre line satisfy normal . p = offset; `centre` and `length` describe the stretch of the
++    line inside the city (the chord), for drawing and for the drone's start.
++    """
++    angle = math.radians(lerp(AVENUE_ANGLE_DEG, angle_u)) * (1.0 if direction_u < 0.5 else -1.0)
++    direction, normal = (math.cos(angle), math.sin(angle)), (-math.sin(angle), math.cos(angle))
++    offset = lerp(AVENUE_OFFSET_M, offset_u)
++    foot = (offset * normal[0], offset * normal[1])          # the centre line's point nearest the city centre
++    limit = size / 2 - RING_M / 2
++    low, high = -math.inf, math.inf
++    for axis in (0, 1):                                      # clip foot + t * direction to the square |x|, |y| <= limit
++        t1, t2 = (-limit - foot[axis]) / direction[axis], (limit - foot[axis]) / direction[axis]
++        low, high = max(low, min(t1, t2)), min(high, max(t1, t2))
++    middle = (low + high) / 2
++    return {"angle": angle, "normal": normal, "offset": offset, "width": lerp(AVENUE_WIDTH_M, width_u),
++            "centre": (foot[0] + middle * direction[0], foot[1] + middle * direction[1]), "length": high - low,
++            "direction": direction}
++
++
++def fit_beside_avenue(rect, avenue):
++    """(xa, xb, ya, yb, kiosk): `rect` cut down so it lies beside the avenue, keeping AVENUE_SETBACK_M from its edge.
++
++    Unchanged if it already does. Otherwise the largest axis-aligned rectangle with a corner on the lot's far
++    corner on one side of the avenue (the larger of the two sides); if that is under MIN_FOOTPRINT_M in either
++    direction, a MIN_FOOTPRINT_M square at the far corner of the roomier side (kiosk = 1; it may reach into the setback).
++    """
++    xa, xb, ya, yb = rect
++    clear = avenue["width"] / 2 + AVENUE_SETBACK_M
++    nx, ny = avenue["normal"]
++    corners = [(x, y) for x in (xa, xb) for y in (ya, yb)]
++    distances = [nx * x + ny * y - avenue["offset"] for x, y in corners]
++    if min(distances) >= clear or max(distances) <= -clear:
++        return xa, xb, ya, yb, 0
++    best = None                         # (area, w, l, far corner, inward x, inward y) of the best side
++    roomiest = None                     # (slack, far corner, inward x, inward y)
++    for side in (1.0, -1.0):
++        sx, sy = side * nx, side * ny
++        far_x, far_y = (xb if sx > 0 else xa), (yb if sy > 0 else ya)
++        slack = side * (nx * far_x + ny * far_y - avenue["offset"]) - clear
++        inward = (-1.0 if far_x == xb else 1.0, -1.0 if far_y == yb else 1.0)
++        if roomiest is None or slack > roomiest[0]:
++            roomiest = (slack, (far_x, far_y), *inward)
++        if slack <= 0:
++            continue
++        width_max, length_max = xb - xa, yb - ya
++        for k in range(41):
++            w = width_max * k / 40
++            l = min(length_max, (slack - abs(sx) * w) / abs(sy))
++            if l > 0 and (best is None or w * l > best[0]):
++                best = (w * l, w, l, (far_x, far_y), *inward)
++    if best is not None and best[1] >= MIN_FOOTPRINT_M and best[2] >= MIN_FOOTPRINT_M:
++        _, w, l, (fx, fy), dx, dy = best
++        return min(fx, fx + dx * w), max(fx, fx + dx * w), min(fy, fy + dy * l), max(fy, fy + dy * l), 0
++    _, (fx, fy), dx, dy = roomiest
++    return (min(fx, fx + dx * MIN_FOOTPRINT_M), max(fx, fx + dx * MIN_FOOTPRINT_M),
++            min(fy, fy + dy * MIN_FOOTPRINT_M), max(fy, fy + dy * MIN_FOOTPRINT_M), 1)
++
++
+ def lot_spans(start, end, alley_width):
+     """The two lots along one block side as ((start, end), (start, end)), split at the middle or by an alley."""
+     middle = (start + end) / 2
+@@ -85,23 +161,28 @@ def lot_spans(start, end, alley_width):
+     return (start, middle - half_gap), (middle + half_gap, end)
+ 
+ 
+-def city_plan(widths_x, widths_y, p_high, p_low, block_u, building_u, alley_u):
++def city_plan(widths_x, widths_y, p_high, p_low, block_u, building_u, alley_u, avenue_u):
+     """The whole city: {"buildings": [(x, y, width, length, height)], "blocks": [...], "streets_x", "streets_y"}.
+ 
+     widths_x / widths_y: the street widths in [0, 1) (scaled to STREET_WIDTH_M here), one per street.
+     alley_u: per block (presence, direction, width); presence < ALLEY_SHARE means the block has an alley,
+     direction < 0.5 an alley along y (splitting the block in x), else along x.
++    avenue_u: (angle, direction, offset, width) of the broadway; direction < 0.5 leans it towards +y (angle above
++    the x axis), else towards -y.
+     Buildings are listed block by block (row-major, y first), lot by lot.
+     """
+     wx = [lerp(STREET_WIDTH_M, u) for u in widths_x]
+     wy = [lerp(STREET_WIDTH_M, u) for u in widths_y]
++    avenue = avenue_line(*avenue_u)
++    kiosks = 0
+     spans_x, centres_x = axis_layout(wx)
+     spans_y, centres_y = axis_layout(wy)
+     buildings, blocks, number = [], [], 0
+     for j, (y0, y1) in enumerate(spans_y):
+         for i, (x0, x1) in enumerate(spans_x):
+-            district = district_of(block_u[j * BLOCKS + i], p_high, p_low)
+-            present, direction, width = alley_u[(j * BLOCKS + i) * NUMBERS_PER_ALLEY:(j * BLOCKS + i + 1) * NUMBERS_PER_ALLEY]
++            index = j * BLOCKS + i
++            district = district_of(block_u[index], p_high, p_low)
++            present, direction, width = alley_u[index * NUMBERS_PER_ALLEY:(index + 1) * NUMBERS_PER_ALLEY]
+             alley = None
+             if present < ALLEY_SHARE:
+                 alley = {"axis": "y" if direction < 0.5 else "x", "width": lerp(ALLEY_WIDTH_M, width)}
+@@ -117,39 +198,60 @@ def city_plan(widths_x, widths_y, p_high, p_low, block_u, building_u, alley_u):
+                         left, right = (left, 0.0) if a == 0 else (0.0, right)
+                     if across_y:
+                         bottom, top = (bottom, 0.0) if b == 0 else (0.0, top)
+-                    xa, xb, ya, yb = lx0 + left, lx1 - right, ly0 + bottom, ly1 - top
++                    xa, xb, ya, yb, kiosk = fit_beside_avenue((lx0 + left, lx1 - right, ly0 + bottom, ly1 - top), avenue)
++                    kiosks += kiosk
+                     buildings.append(((xa + xb) / 2, (ya + yb) / 2, xb - xa, yb - ya, lerp(rules["height_m"], height)))
+                     number += 1
+     return {"buildings": buildings, "blocks": blocks, "streets_x": centres_x, "streets_y": centres_y,
+-            "street_widths_x": wx, "street_widths_y": wy}
++            "street_widths_x": wx, "street_widths_y": wy, "avenue": {**avenue, "kiosks": kiosks}}
+ 
+ 
+ def street_point(plan, axis_u, street_u, along_u, margin_m=8.0, size=CITY_SIZE_M):
+-    """A point on the centre line of a street (the two inner streets and the ring road all round), as (x, y).
++    """A point on the centre line of a street (the two inner streets, the ring road all round) or of the broadway.
+ 
+-    axis_u < 0.5: a street running north-south (x fixed), else east-west. The point is at least margin_m
+-    from the city edge along the street. Used for the drone's start.
++    axis_u < 0.4: a street running north-south (x fixed); < 0.8: east-west; else the broadway. The point is at
++    least margin_m from the city edge along the street. Used for the drone's start.
+     """
+     ring_centre = size / 2 - RING_M / 2
++    if axis_u >= 0.8:
++        avenue = plan["avenue"]
++        reach = max(avenue["length"] / 2 - margin_m, 0.0)
++        t = lerp((-reach, reach), along_u)
++        return avenue["centre"][0] + t * avenue["direction"][0], avenue["centre"][1] + t * avenue["direction"][1]
+     vertical = [-ring_centre, *plan["streets_x"], ring_centre]
+     horizontal = [-ring_centre, *plan["streets_y"], ring_centre]
+     along = lerp((-size / 2 + margin_m, size / 2 - margin_m), along_u)
+-    if axis_u < 0.5:
++    if axis_u < 0.4:
+         return vertical[min(int(street_u * len(vertical)), len(vertical) - 1)], along
+     return along, horizontal[min(int(street_u * len(horizontal)), len(horizontal) - 1)]
+ 
+ 
++CENTRE_LINE_M = 0.4         # the broadway's painted centre line (picture only)
++
++
++def slab_corners(slab):
++    """The four corners (x, y) of a ground slab (centre x, centre y, size x, size y, kind, yaw)."""
++    x, y, size_x, size_y, _, yaw = slab
++    cos_yaw, sin_yaw = math.cos(yaw), math.sin(yaw)
++    return [(x + cos_yaw * u - sin_yaw * v, y + sin_yaw * u + cos_yaw * v)
++            for u, v in ((-size_x / 2, -size_y / 2), (size_x / 2, -size_y / 2), (size_x / 2, size_y / 2), (-size_x / 2, size_y / 2))]
++
++
+ def ground_slabs(plan):
+-    """What to draw on the ground (picture only): [(centre x, centre y, size x, size y, kind)]: one slab per
+-    block (kind = its district), then one per alley (kind "alley", drawn over the block's slab)."""
+-    slabs = [((b["x0"] + b["x1"]) / 2, (b["y0"] + b["y1"]) / 2, b["x1"] - b["x0"], b["y1"] - b["y0"], b["district"])
++    """What to draw on the ground (picture only): [(centre x, centre y, size x, size y, kind, yaw)], bottom layer first:
++    one slab per block (kind = its district), one per alley (kind "alley"), the broadway (kind "avenue", over the
++    blocks it crosses) and its centre line (kind "centreline")."""
++    slabs = [((b["x0"] + b["x1"]) / 2, (b["y0"] + b["y1"]) / 2, b["x1"] - b["x0"], b["y1"] - b["y0"], b["district"], 0.0)
+              for b in plan["blocks"]]
+     for b in plan["blocks"]:
+         if b["alley"]:
+             width = b["alley"]["width"]
+             along_y = b["alley"]["axis"] == "y"
+             slabs.append(((b["x0"] + b["x1"]) / 2, (b["y0"] + b["y1"]) / 2, width if along_y else b["x1"] - b["x0"],
+-                          b["y1"] - b["y0"] if along_y else width, "alley"))
++                          b["y1"] - b["y0"] if along_y else width, "alley", 0.0))
++    avenue = plan["avenue"]
++    for kind, width in (("avenue", avenue["width"]), ("centreline", CENTRE_LINE_M)):
++        slabs.append((*avenue["centre"], avenue["length"], width, kind, avenue["angle"]))
+     return slabs
+ 
+ 
+@@ -158,11 +260,5 @@ def summary(plan):
+     return {"blocks": plan["blocks"], "streets_x": plan["streets_x"], "streets_y": plan["streets_y"],
+             "street_widths_x": plan["street_widths_x"], "street_widths_y": plan["street_widths_y"],
+             "districts": {name: sum(1 for b in plan["blocks"] if b["district"] == name) for name in DISTRICT_NAMES},
+-            "alleys": sum(1 for b in plan["blocks"] if b["alley"]),
++            "alleys": sum(1 for b in plan["blocks"] if b["alley"]), "avenue": plan["avenue"],
+             "city_size_m": CITY_SIZE_M}
+-
+-
+-def footprint_area_share(plan):
+-    """Share of the city's ground covered by buildings (a density measure)."""
+-    return sum(w * l for _, _, w, l, _ in plan["buildings"]) / CITY_SIZE_M ** 2
+-
+diff --git a/drone/looks.py b/drone/looks.py
+index 9f1c594..25f1d69 100644
+--- a/drone/looks.py
++++ b/drone/looks.py
+@@ -86,17 +86,18 @@ def add_obstacle_looks(supervisor, obstacles):
+ # DESIGN CHOICE: block ground by district, so a video shows where the high-rise, mid-rise and low-rise
+ # quarters are: paved grey, light grey, grass green. The streets stay the world's asphalt floor.
+ GROUND_COLOURS = {"high": (0.42, 0.43, 0.46), "mid": (0.62, 0.62, 0.58), "low": (0.38, 0.55, 0.30),
+-                  "alley": (0.16, 0.16, 0.17)}
++                  "alley": (0.16, 0.16, 0.17), "avenue": (0.16, 0.16, 0.17), "centreline": (0.92, 0.78, 0.18)}
+ GROUND_THICKNESS_M = 0.04
+-ALLEY_THICKNESS_M = 0.05      # a little above the block slab it lies on
++# Slabs that lie on another slab or on the street asphalt are a little thicker than the block slab it lies on.
++SLAB_THICKNESS_M = {"alley": 0.05, "avenue": 0.06, "centreline": 0.07}
+ 
+ 
+ def ground_look(slab, index):
+-    """Webots node text for one block's ground: slab = (centre x, centre y, size x, size y, district or "alley")."""
+-    x, y, size_x, size_y, kind = slab
+-    thickness = ALLEY_THICKNESS_M if kind == "alley" else GROUND_THICKNESS_M
+-    return (f"DEF LOOK_BLOCK_{index} " +
+-            box_shape([x, y, thickness / 2], [size_x, size_y, thickness], GROUND_COLOURS.get(kind, DEFAULT_COLOUR), 1))
++    """Webots node text for one block's ground: slab = (centre x, centre y, size x, size y, kind, yaw)."""
++    x, y, size_x, size_y, kind, yaw = slab
++    thickness = SLAB_THICKNESS_M.get(kind, GROUND_THICKNESS_M)
++    return (f"DEF LOOK_BLOCK_{index} Pose {{ translation {numbers([x, y, 0])} rotation 0 0 1 {yaw:.6f} children [ " +
++            box_shape([0, 0, thickness / 2], [size_x, size_y, thickness], GROUND_COLOURS[kind], 1) + " ] }")
+ 
+ 
+ def add_ground_looks(supervisor, slabs):
+diff --git a/drone/tracking_batch.py b/drone/tracking_batch.py
+index 5563937..aaf4547 100644
+--- a/drone/tracking_batch.py
++++ b/drone/tracking_batch.py
+@@ -28,7 +28,7 @@ import time
+ 
+ from drone.batch import CallbackSlot, numbered_folder, run_next, sample_job_scene, simulate
+ from drone.follow_planner import default_follow_settings
+-from drone.city_grid import CITY_SIZE_M, ground_slabs
++from drone.city_grid import WALK_SETTINGS as GRID_WALK_SETTINGS, ground_slabs
+ from drone.looks import add_ground_looks, add_obstacle_looks
+ from drone.scene_io import scene_to_dict, write_json
+ from drone.tracking_log import TrackingRecorder
+@@ -56,7 +56,7 @@ def walk_look_points(walk, eye_height, follow_height):
+ # Walk route (drone/walk.py) for each layout of tracking_city.scenic.
+ WALK_ROUTE = {"city": "random", "road": "alley", "grid": "random"}
+ # Walk settings a layout needs (the grid city is 160 m across, the walk's default block is 100 m).
+-LAYOUT_WALK_SETTINGS = {"grid": {"block_half_m": CITY_SIZE_M / 2}}
++LAYOUT_WALK_SETTINGS = {"grid": GRID_WALK_SETTINGS}
+ 
+ 
+ def group_job(job, index):
+diff --git a/tests/test_city_grid.py b/tests/test_city_grid.py
+index a30923b..afc5db6 100644
+--- a/tests/test_city_grid.py
++++ b/tests/test_city_grid.py
+@@ -1,6 +1,6 @@
+ """The grid city: the pure layout, the Scenic scenario that draws it, and the walks on it."""
+ 
+-import random
++import math
+ from pathlib import Path
+ 
+ import numpy as np
+@@ -11,7 +11,7 @@ from shapely.geometry import LineString, Polygon, box as rectangle
+ from drone import city_grid as grid
+ from drone.geometry import footprint_corners, horizontal_distance
+ from drone.looks import ground_look
+-from drone.scene_io import scene_to_dict
++from drone.scene_io import sample_scene, scene_to_dict
+ from drone.walk import WALK_STYLES, default_walk_settings, generate_walk
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
+ def plan_from(seed, p_high=0.3, p_low=0.3):
+     rng = np.random.default_rng(seed)
+     return grid.city_plan(rng.random(2), rng.random(2), p_high, p_low, rng.random(9),
+-                          rng.random(grid.BUILDINGS * grid.NUMBERS_PER_BUILDING), rng.random(9 * grid.NUMBERS_PER_ALLEY))
++                          rng.random(grid.BUILDINGS * grid.NUMBERS_PER_BUILDING), rng.random(9 * grid.NUMBERS_PER_ALLEY), rng.random(grid.NUMBERS_PER_AVENUE))
+ 
+ 
+ def footprints(plan):
+@@ -74,11 +74,11 @@ def test_district_shares_decide_the_block_types():
+ def test_street_points_lie_on_a_street_centre_line_or_the_ring_road():
+     plan = plan_from(1)
+     ring = grid.CITY_SIZE_M / 2 - grid.RING_M / 2
+-    for axis_u in (0.1, 0.9):
++    for axis_u in (0.1, 0.5):
+         for street_u in (0.0, 0.3, 0.6, 0.99):
+             x, y = grid.street_point(plan, axis_u, street_u, 0.5)
+-            fixed = x if axis_u < 0.5 else y
+-            assert any(abs(fixed - c) < 1e-9 for c in (*plan["streets_x" if axis_u < 0.5 else "streets_y"], -ring, ring))
++            fixed = x if axis_u < 0.4 else y
++            assert any(abs(fixed - c) < 1e-9 for c in (*plan["streets_x" if axis_u < 0.4 else "streets_y"], -ring, ring))
+ 
+ 
+ @pytest.fixture(scope="module")
+@@ -86,9 +86,7 @@ def scenes():
+     scenario = scenic.scenarioFromFile(str(ROOT / "tracking_city_grid.scenic"), params={"stepCallback": None})
+     result = []
+     for seed in range(9100, 9108):
+-        random.seed(seed)
+-        np.random.seed(seed)
+-        scene, _ = scenario.generate(maxIterations=20000)
++        scene, _, _ = sample_scene(scenario, seed, 20000)
+         result.append((scene, scene_to_dict(scene)))
+     return result
+ 
+@@ -106,18 +104,27 @@ def test_scenario_draws_the_planned_city_and_a_clear_drone_start(scenes):
+ def test_a_walk_exists_for_every_style_and_keeps_clear_of_buildings(scenes):
+     for scene, data in scenes[:3]:
+         for style in WALK_STYLES:
+-            settings = {**default_walk_settings(), "style": style, "block_half_m": grid.CITY_SIZE_M / 2}
++            settings = {**default_walk_settings(), **grid.WALK_SETTINGS, "style": style}
+             walk = generate_walk(data["obstacles"], data["drone_start"]["position"], 1.2, int(scene.params["walkSeed"]), settings)
+             route = LineString(walk.waypoints)
+             assert min(Polygon(footprint_corners(b)).distance(route) for b in data["obstacles"]) >= 1.0 - 1e-9
+ 
+ 
+ def test_ground_slab_is_a_flat_picture_without_collision():
+-    text = ground_look((10.0, -5.0, 40.0, 30.0, "low"), 4)
+-    assert text.startswith("DEF LOOK_BLOCK_4 Pose") and "translation 10.0000 -5.0000 0.0200" in text
++    text = ground_look((10.0, -5.0, 40.0, 30.0, "low", 0.5), 4)
++    assert text.startswith("DEF LOOK_BLOCK_4 Pose") and "translation 10.0000 -5.0000 0.0000" in text
++    assert "rotation 0 0 1 0.500000" in text and "translation 0.0000 0.0000 0.0200" in text
+     assert "Solid" not in text and "size 40.0000 30.0000 0.0400" in text
+ 
+ 
++def avenue_touches(plan, block):
++    """True if the avenue (with its setback) reaches into the block's rectangle."""
++    avenue = plan["avenue"]
++    nx, ny = avenue["normal"]
++    d = [nx * x + ny * y - avenue["offset"] for x in (block["x0"], block["x1"]) for y in (block["y0"], block["y1"])]
++    return not (min(d) >= avenue["width"] / 2 + grid.AVENUE_SETBACK_M or max(d) <= -(avenue["width"] / 2 + grid.AVENUE_SETBACK_M))
++
++
+ def test_alley_is_exactly_its_drawn_width_between_building_faces():
+     seen = 0
+     for seed in range(30):
+@@ -125,7 +132,7 @@ def test_alley_is_exactly_its_drawn_width_between_building_faces():
+         polygons = footprints(plan)
+         for index, block in enumerate(plan["blocks"]):
+             alley = block["alley"]
+-            if alley is None:
++            if alley is None or avenue_touches(plan, block):
+                 continue
+             seen += 1
+             assert grid.ALLEY_WIDTH_M[0] - 1e-9 <= alley["width"] <= grid.ALLEY_WIDTH_M[1] + 1e-9
+@@ -135,7 +142,7 @@ def test_alley_is_exactly_its_drawn_width_between_building_faces():
+             low = max(p.bounds[index_axis + 2] for p in lots if p.bounds[index_axis + 2] <= middle)
+             high = min(p.bounds[index_axis] for p in lots if p.bounds[index_axis] >= middle)
+             assert high - low == pytest.approx(alley["width"])
+-    assert seen > 40            # about 60% of 9 blocks in 30 cities
++    assert seen > 25            # about 60% of 9 blocks in 30 cities, minus the blocks the avenue crosses
+     shares = [p["alley"] is not None for seed in range(60) for p in plan_from(seed)["blocks"]]
+     assert 0.45 < sum(shares) / len(shares) < 0.75
+ 
+@@ -144,5 +151,66 @@ def test_alley_slabs_follow_the_block_slabs_in_the_ground_picture():
+     plan = plan_from(2)
+     slabs = grid.ground_slabs(plan)
+     alleys = [b for b in plan["blocks"] if b["alley"]]
+-    assert len(slabs) == grid.BLOCKS ** 2 + len(alleys)
+-    assert [slab[4] for slab in slabs[grid.BLOCKS ** 2:]] == ["alley"] * len(alleys)
++    assert len(slabs) == grid.BLOCKS ** 2 + len(alleys) + 2           # blocks, alleys, the avenue and its centre line
++    assert [slab[4] for slab in slabs[grid.BLOCKS ** 2:]] == ["alley"] * len(alleys) + ["avenue", "centreline"]
++
++
++def corners_of(building):
++    x, y, w, l, _ = building
++    return [(x + sx * w / 2, y + sy * l / 2) for sx in (-1, 1) for sy in (-1, 1)]
++
++
++def test_avenue_is_a_straight_diagonal_through_the_city_in_both_directions():
++    signs, lengths = set(), []
++    for seed in range(40):
++        avenue = plan_from(seed)["avenue"]
++        assert grid.AVENUE_WIDTH_M[0] <= avenue["width"] <= grid.AVENUE_WIDTH_M[1]
++        degrees = abs(math.degrees(avenue["angle"]))
++        assert grid.AVENUE_ANGLE_DEG[0] <= degrees <= grid.AVENUE_ANGLE_DEG[1]
++        assert grid.AVENUE_OFFSET_M[0] <= avenue["offset"] <= grid.AVENUE_OFFSET_M[1]
++        nx, ny = avenue["normal"]
++        cx, cy = avenue["centre"]
++        assert nx * cx + ny * cy == pytest.approx(avenue["offset"])          # the chord's middle is on the line
++        assert avenue["length"] > grid.CITY_SIZE_M / 2                       # it crosses the whole city
++        signs.add(avenue["angle"] > 0)
++        lengths.append(avenue["length"])
++    assert signs == {True, False}
++
++
++@pytest.mark.parametrize("seed", range(40))
++def test_buildings_stay_beside_the_avenue_except_the_few_small_kiosks(seed):
++    plan = plan_from(seed)
++    avenue = plan["avenue"]
++    nx, ny = avenue["normal"]
++    clear = avenue["width"] / 2 + grid.AVENUE_SETBACK_M
++    intruders = []
++    for building in plan["buildings"]:
++        distances = [nx * x + ny * y - avenue["offset"] for x, y in corners_of(building)]
++        if min(abs(d) for d in distances) < clear - 1e-9 or min(distances) < 0 < max(distances):
++            intruders.append(building)
++    assert all(b[2] == pytest.approx(grid.MIN_FOOTPRINT_M) and b[3] == pytest.approx(grid.MIN_FOOTPRINT_M) for b in intruders)
++    assert len(intruders) <= avenue["kiosks"] <= 8
++
++
++def test_fit_beside_avenue_keeps_a_lot_that_does_not_touch_it_and_cuts_one_that_does():
++    avenue = grid.avenue_line(0.5, 0.0, 0.5, 0.5)                    # 45 degrees through the city centre, 14 m wide
++    far = (50.0, 70.0, -75.0, -55.0)
++    assert grid.fit_beside_avenue(far, avenue) == (*far, 0)
++    xa, xb, ya, yb, kiosk = grid.fit_beside_avenue((-10.0, 10.0, -10.0, 10.0), avenue)      # right on the centre line
++    assert kiosk == 0 and 4.0 <= xb - xa < 5.0 and (xa, yb) == (-10.0, 10.0)                 # a small building in the far corner
++    xa, xb, ya, yb, kiosk = grid.fit_beside_avenue((-6.0, 6.0, -6.0, 6.0), avenue)           # nothing fits beside it
++    assert kiosk == 1 and xb - xa == pytest.approx(grid.MIN_FOOTPRINT_M) == yb - ya
++    xa, xb, ya, yb, kiosk = grid.fit_beside_avenue((0.0, 20.0, -4.0, 16.0), avenue)
++    assert (xb - xa) * (yb - ya) < 400            # something was cut
++
++
++def test_slab_corners_follow_the_yaw():
++    corners = grid.slab_corners((0.0, 0.0, 10.0, 2.0, "avenue", math.pi / 2))
++    assert corners[0] == pytest.approx((1.0, -5.0)) and corners[2] == pytest.approx((-1.0, 5.0))
++
++
++def test_the_drone_can_start_on_the_avenue_centre_line():
++    plan = plan_from(4)
++    x, y = grid.street_point(plan, 0.9, 0.5, 0.3)
++    nx, ny = plan["avenue"]["normal"]
++    assert nx * x + ny * y == pytest.approx(plan["avenue"]["offset"])
+diff --git a/tracking_city_grid.scenic b/tracking_city_grid.scenic
+index dbc2990..22d0d0c 100644
+--- a/tracking_city_grid.scenic
++++ b/tracking_city_grid.scenic
+@@ -2,7 +2,8 @@
+ 
+ A 160 m x 160 m city of 3 x 3 blocks separated by streets (drone/city_grid.py). Each block is a
+ high-rise (22-45 m, closed rows), mid-rise (10-22 m) or low-rise (3-7 m, open) district, drawn per
+-block; about 60% of the blocks also have a 3-6 m alley through the middle; the share of each differs from city to city, so one scenario yields dense downtowns, quiet
++block; about 60% of the blocks also have a 3-6 m alley through the middle, and a 12-16 m diagonal avenue (the broadway)
++cuts across the grid; the share of each differs from city to city, so one scenario yields dense downtowns, quiet
+ low-rise quarters and mixtures. Street widths (3.5-10 m) are drawn per street. One building per lot,
+ 36 in all, all axis-aligned.
+ 
+@@ -20,8 +21,8 @@ from scenic.core.distributions import distributionFunction
+ 
+ from drone.step_hook import StepHook
+ from drone.city_lib import Building, Drone, groundRegion
+-from drone.city_grid import (BUILDINGS, BLOCKS, NUMBERS_PER_ALLEY, NUMBERS_PER_BUILDING, CITY_SIZE_M, city_plan,
+-                             street_point, summary)
++from drone.city_grid import (BUILDINGS, BLOCKS, NUMBERS_PER_ALLEY, NUMBERS_PER_AVENUE, NUMBERS_PER_BUILDING,
++                             CITY_SIZE_M, city_plan, street_point, summary)
+ from drone.geometry import point_to_box_distance
+ from drone.scene_io import object_to_box
+ 
+@@ -50,7 +51,8 @@ shareLow = rawLow / (rawHigh + rawLow + rawMid)
+ blockDraws = [Range(0, 1) for _ in range(BLOCKS * BLOCKS)]
+ buildingDraws = [Range(0, 1) for _ in range(BUILDINGS * NUMBERS_PER_BUILDING)]
+ alleyDraws = [Range(0, 1) for _ in range(BLOCKS * BLOCKS * NUMBERS_PER_ALLEY)]
+-plan = plan_of(streetWidthsX, streetWidthsY, shareHigh, shareLow, blockDraws, buildingDraws, alleyDraws)
++avenueDraws = [Range(0, 1) for _ in range(NUMBERS_PER_AVENUE)]
++plan = plan_of(streetWidthsX, streetWidthsY, shareHigh, shareLow, blockDraws, buildingDraws, alleyDraws, avenueDraws)
+ param cityLayout = summary_of(plan)
+ 
+ buildings = []

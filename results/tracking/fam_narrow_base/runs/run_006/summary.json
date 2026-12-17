@@ -1,0 +1,13 @@
+{
+  "steps": 6239,
+  "sim_duration_s": 49.904,
+  "walk_duration_s": 38.52541756303941,
+  "walk_start_s": 11.376,
+  "takeoff_timed_out": false,
+  "first_touch_walk_time_s": null,
+  "first_touch_building": null,
+  "touch_steps": 0,
+  "run": 6,
+  "seed": 8306,
+  "wall_clock_s": 20.7
+}

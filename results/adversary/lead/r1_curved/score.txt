@@ -1,0 +1,7 @@
+5 runs scored, 0 without a walk; satisfied 5 of 5
+failed parts: {'none': 5}
+  run_000 seed 21004: rho    0.9449 (none); closest building 1.445 m, farthest 11.279 m, longest hidden 1.680 s, reacquire 0.028
+  run_001 seed 21015: rho    0.1500 (none); closest building 0.650 m, farthest 9.816 m, longest hidden 1.848 s, reacquire 0.031
+  run_002 seed 21017: rho    1.6156 (none); closest building 2.116 m, farthest 10.617 m, longest hidden 0.000 s, reacquire 0.000
+  run_003 seed 21020: rho    1.4717 (none); closest building 1.972 m, farthest 10.411 m, longest hidden 0.000 s, reacquire 0.000
+  run_004 seed 21023: rho    1.4930 (none); closest building 2.057 m, farthest 10.887 m, longest hidden 1.408 s, reacquire 0.024

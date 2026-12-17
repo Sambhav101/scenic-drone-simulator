@@ -1,0 +1,45 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_city.scenic",
+  "groups": [
+    {
+      "num_runs": 30,
+      "base_seed": 3000,
+      "params": {
+        "layout": "city",
+        "numBuildings": 6,
+        "droneController": "follow_controller"
+      }
+    },
+    {
+      "num_runs": 10,
+      "base_seed": 5000,
+      "params": {
+        "layout": "road",
+        "droneController": "follow_controller"
+      }
+    }
+  ],
+  "out_dir": "results/tracking/L15_s25",
+  "follow": {
+    "lead_s": 1.5,
+    "slew_mps": 2.5
+  },
+  "only_runs": [
+    6,
+    13,
+    14,
+    15,
+    20,
+    25,
+    9,
+    10,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+  ]
+}

@@ -1,0 +1,7 @@
+run,seed,walk_start_s,takeoff_timed_out,safety,near,seen,robustness,satisfied,failed_parts,closest_building_m,farthest_from_person_m,longest_hidden_s,hidden_fraction,reacquire_fraction,wall_clock_s
+run_000,20002,11.38,False,1.3189,6.0797,1.2926,1.2926,True,none,1.819,8.920,2.680,0.070,0.070,80.25
+run_001,20007,11.38,False,1.3704,6.3043,1.2022,1.2022,True,none,1.870,8.696,2.176,0.036,0.036,83.03
+run_002,20009,11.38,False,1.3716,7.1720,2.2451,1.3716,True,none,1.872,7.828,0.000,0.000,0.000,78.25
+run_003,20011,11.38,False,1.4246,6.1394,1.9460,1.4246,True,none,1.925,8.861,1.024,0.017,0.017,52.98
+run_004,20013,11.38,False,0.5805,5.8652,1.5839,0.5805,True,none,1.081,9.135,0.000,0.000,0.000,52.43
+run_005,20023,11.38,False,1.1901,7.4931,1.5082,1.1901,True,none,1.690,7.507,0.000,0.000,0.000,79.17

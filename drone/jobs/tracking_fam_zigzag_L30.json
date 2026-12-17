@@ -1,0 +1,22 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_city.scenic",
+  "groups": [
+    {
+      "num_runs": 30,
+      "base_seed": 8100,
+      "params": {
+        "layout": "city",
+        "numBuildings": 6,
+        "droneController": "follow_controller"
+      }
+    }
+  ],
+  "out_dir": "results/tracking/fam_zigzag_L30",
+  "walk": {
+    "style": "zigzag"
+  },
+  "follow": {
+    "lead_s": 3.0
+  }
+}

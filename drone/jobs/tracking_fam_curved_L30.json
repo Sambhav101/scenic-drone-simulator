@@ -1,0 +1,22 @@
+{
+  "mode": "tracking",
+  "scenario": "tracking_city.scenic",
+  "groups": [
+    {
+      "num_runs": 30,
+      "base_seed": 8200,
+      "params": {
+        "layout": "city",
+        "numBuildings": 6,
+        "droneController": "follow_controller"
+      }
+    }
+  ],
+  "out_dir": "results/tracking/fam_curved_L30",
+  "walk": {
+    "style": "curved"
+  },
+  "follow": {
+    "lead_s": 3.0
+  }
+}

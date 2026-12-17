@@ -1,0 +1,201 @@
+{
+  "obstacles": [
+    {
+      "name": "building_0",
+      "centre": [
+        -34.564384233425606,
+        24.95563209444893,
+        19.882066438847623
+      ],
+      "size": [
+        15.087360127109305,
+        13.509550852970108,
+        39.76403287769524
+      ],
+      "yaw": 0.8783193609630193
+    },
+    {
+      "name": "building_1",
+      "centre": [
+        -1.656130096361366,
+        -29.589480580338332,
+        11.873884598273593
+      ],
+      "size": [
+        12.188091945367098,
+        8.008187362436043,
+        23.747669196547186
+      ],
+      "yaw": -1.5274507668002935
+    },
+    {
+      "name": "building_2",
+      "centre": [
+        32.66533986827396,
+        16.093520188740875,
+        15.421088901485081
+      ],
+      "size": [
+        9.335684342587825,
+        9.75052045256442,
+        30.842077802970163
+      ],
+      "yaw": 2.97379408091617
+    },
+    {
+      "name": "building_3",
+      "centre": [
+        25.846436290518824,
+        -9.770806013620081,
+        17.099028491900125
+      ],
+      "size": [
+        9.040276750960436,
+        15.378657493620965,
+        34.197956983800246
+      ],
+      "yaw": -2.3064567314074274
+    },
+    {
+      "name": "building_4",
+      "centre": [
+        5.868944302893624,
+        28.107749702638742,
+        5.906805011458273
+      ],
+      "size": [
+        13.5603324441301,
+        15.591623046043981,
+        11.813510022916546
+      ],
+      "yaw": 2.1723587078907323
+    },
+    {
+      "name": "building_5",
+      "centre": [
+        16.187481759199024,
+        -23.81874235025694,
+        13.662532189727845
+      ],
+      "size": [
+        14.998099990034301,
+        13.525568154282606,
+        27.32496437945569
+      ],
+      "yaw": -2.11328013400626
+    }
+  ],
+  "drone_start": {
+    "position": [
+      -15.041044827413181,
+      -41.41156941163473,
+      0.10005
+    ],
+    "yaw": 2.4691854210167996
+  },
+  "message_to_controller": "{}",
+  "run": 19,
+  "seed": 3019,
+  "scenario": "tracking_city.scenic",
+  "params": {
+    "layout": "city",
+    "numBuildings": 6,
+    "droneController": "follow_controller"
+  },
+  "walk_speed_mps": 1.4996618493149998,
+  "walk_seed": 834615400,
+  "walk_settings": {
+    "route": "random",
+    "duration_s": 60.0,
+    "clearance_m": 1.0,
+    "block_half_m": 50.0,
+    "edge_margin_m": 2.0,
+    "leg_length_m": [
+      8.0,
+      25.0
+    ],
+    "max_turn_deg": 120.0,
+    "corner_move_probability": 0.5,
+    "corner_offset_m": [
+      0.0,
+      1.0
+    ],
+    "face_run_m": [
+      3.0,
+      10.0
+    ],
+    "start_distance_m": 6.0,
+    "eye_height_m": 1.0,
+    "follow_distance_m": 6.0,
+    "follow_height_m": 8.0,
+    "sight_check_step_s": 0.25,
+    "tries_per_leg": 30,
+    "max_attempts": 200
+  },
+  "follow_settings": {
+    "follow_distance_m": 6.0,
+    "follow_height_m": 8.0,
+    "ceiling_m": 20.0,
+    "building_margin_m": 1.5,
+    "node_extra_m": 0.3,
+    "candidate_count": 24,
+    "climb_done_margin_m": 0.5,
+    "replan_period_s": 0.1,
+    "heading_window_s": 0.5,
+    "min_walking_speed_mps": 0.2,
+    "slew_mps": null,
+    "filter_tau_s": null,
+    "slew_window_s": null,
+    "setpoint_radius_m": null,
+    "slew_near_mps": null,
+    "slew_far_mps": 3.3,
+    "slew_ramp_m": 4.0,
+    "brake_decel_mps2": null,
+    "brake_margin_m": 1.0,
+    "brake_gain": 3.0,
+    "predict_horizon_s": null,
+    "lead_s": 2.0
+  },
+  "control": {},
+  "sampling_iterations": 9,
+  "sampling_seconds": 0.03784513473510742,
+  "walk": {
+    "waypoints": [
+      [
+        -17.564284840303248,
+        -35.967925426458024
+      ],
+      [
+        -16.027898790299872,
+        -24.398891712204865
+      ],
+      [
+        -42.09065189792405,
+        19.100456449927073
+      ],
+      [
+        -47.069038218056676,
+        23.2300720555221
+      ],
+      [
+        -41.78431034399071,
+        29.600983894926262
+      ],
+      [
+        -42.04265681474771,
+        28.81275400061642
+      ],
+      [
+        -46.6404071465483,
+        23.27001599754187
+      ],
+      [
+        -42.9284204294149,
+        20.19089009426581
+      ]
+    ],
+    "speed_mps": 1.4996618493149998,
+    "duration_s": 60.0,
+    "attempts": 1
+  }
+}

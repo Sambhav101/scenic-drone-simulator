@@ -1,0 +1,17 @@
+15 runs scored, 0 without a walk; satisfied 8 of 15
+failed parts: {'safety+seen': 2, 'near+seen': 1, 'none': 8, 'safety+near+seen': 3, 'safety': 1}
+  run_006 seed 3006: rho   -3.5858 (safety+seen); closest building 0.043 m, farthest 12.965 m, longest hidden 7.224 s, reacquire 0.164
+  run_009 seed 3009: rho  -29.1704 (near+seen); closest building 1.480 m, farthest 44.170 m, longest hidden 38.960 s, reacquire 0.649
+  run_010 seed 3010: rho    1.1583 (none); closest building 1.658 m, farthest 11.473 m, longest hidden 3.000 s, reacquire 0.050
+  run_013 seed 3013: rho   -7.3183 (safety+near+seen); closest building 0.170 m, farthest 17.623 m, longest hidden 10.136 s, reacquire 0.169
+  run_014 seed 3014: rho   -0.1543 (safety); closest building 0.346 m, farthest 11.008 m, longest hidden 4.072 s, reacquire 0.068
+  run_015 seed 3015: rho   -3.3083 (safety+seen); closest building 0.152 m, farthest 9.899 m, longest hidden 7.816 s, reacquire 0.130
+  run_020 seed 3020: rho   -5.7091 (safety+near+seen); closest building 0.168 m, farthest 20.709 m, longest hidden 6.392 s, reacquire 0.174
+  run_025 seed 3025: rho  -12.5135 (safety+near+seen); closest building 0.069 m, farthest 27.514 m, longest hidden 13.704 s, reacquire 0.318
+  run_031 seed 5001: rho    1.3187 (none); closest building 1.819 m, farthest 13.087 m, longest hidden 4.040 s, reacquire 0.153
+  run_032 seed 5002: rho    1.6582 (none); closest building 2.299 m, farthest 12.695 m, longest hidden 3.560 s, reacquire 0.197
+  run_033 seed 5003: rho    1.1388 (none); closest building 1.639 m, farthest 10.111 m, longest hidden 3.624 s, reacquire 0.131
+  run_034 seed 5004: rho    1.7806 (none); closest building 2.281 m, farthest 11.755 m, longest hidden 3.264 s, reacquire 0.172
+  run_035 seed 5005: rho    1.3982 (none); closest building 1.898 m, farthest 9.672 m, longest hidden 3.264 s, reacquire 0.139
+  run_036 seed 5006: rho    1.1745 (none); closest building 1.675 m, farthest 13.093 m, longest hidden 3.760 s, reacquire 0.091
+  run_037 seed 5007: rho    1.3067 (none); closest building 1.807 m, farthest 10.357 m, longest hidden 2.768 s, reacquire 0.116
