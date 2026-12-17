@@ -8,6 +8,7 @@ through `drone/` imports).
 | `greybox.py` | **Round 3 model.** Known position-hold law (flight_core.py) replayed from the logs + identified plant (tilt command -> acceleration); held-out prediction error; W (`python -m reach.greybox`, ~20 s, writes `results/reach/greybox_model.txt`, `greybox.npz`). |
 | `greybox_reach.py` | **Round 3 analysis.** Sound zonotope reachability of the grey-box closed loop (clamp + rate limiter relaxed soundly), empirical tube, validation and repair tables for two setpoint schedules (`python -m reach.greybox_reach`, ~10 min, writes `results/reach/greybox_table.txt`, `greybox_bounds.png`). |
 | `fig_sets.py` | Figure: four snapshots of the sound position set (zonotope, with W) after one switch (`python -m reach.fig_sets [run walk_time]`, writes `results/figures/reach_zonotope_sets.png`). |
+| `split.py` | **Set splitting** of the sound switch analysis: the start box cut into k^4 cells, worst cell decides (see 'Set splitting'). |
 | `lead.py` | Pursuit lead: Follow-lag reachability G(d_h <= 15) and the switch analysis on any run batch (see 'Pursuit lead'). |
 | `model_fit.py` | Round 2 black-box model x_{k+1} = A x_k + B u_k + D e_k (kept as the comparison baseline). |
 | `zonotope.py` | Zonotope class and exact 2D tests against convex polygons (distance, separation). |
@@ -92,6 +93,43 @@ tube q95 34/54. The 3 remaining tube false alarms (routed) are near misses: real
 schedule replays the real run's waypoints, so it does not cover other routings; the planner's
 dependence on the drone state is not modelled. Proofs (3-4 cases) are for the model only. Yaw is
 assumed constant at its start value (checked, not measured). Contact dynamics are outside the model.
+
+## Set splitting (split.py, 2026-12-14)
+
+**Why.** The single sound zonotope proves 4 of 53 baseline switches. Measured on three switches (runs 6, 28, 39), its
+position half-width 4 s after the switch is 2.3 to 5.3 m while 512 sampled model trajectories spread 0.5 to 1.0 m: the
+set is sound but padded. The padding comes from the relaxations of the push clamp and the tilt rate limiter, which add
+fresh width whenever the set straddles them and compound (pushed through 30 s of logged setpoints from the first Follow
+row, run 28: half-width 0.29 m at 2 s, 15 m at 10 s, 452 m at 30 s; sampled spread below 1 m). A smaller set straddles
+the limits less often.
+
+**Method.** The start box (state +- HALF0, e in W) is cut into k pieces along four of its generators (velocity x, y and
+model error x, y; `SPLIT_COLUMNS`), k^4 cells. Each cell goes through `greybox_reach.zono_bound`, the same code path as
+the unsplit analysis (same model, W, routed schedule, 7 switch-time branches). The cells cover the box exactly
+(`grid_cells`), so the minimum bound over the cells is a sound bound for the whole box. k = 1, 2, 3, 4 is tried in turn,
+stopping at the first k that proves the switch; within one k the search stops at the first failing cell, so a stored
+bound below 0.5 m is an upper estimate of that k's minimum, not the minimum.
+
+**Results** (`python -m reach.split run BATCH [BEFORE_S]`, `python -m reach.split table`, `results/reach/split_table.txt`):
+
+| batch | start before the switch | switches | proven with 1 / 16 / 81 / 256 cells | real violations (proven safe) |
+|---|---|---|---|---|
+| baseline | 2.0 s (the report's) | 53 | 4 / 21 / 34 / 38 | 7 (0) |
+| L30 | 2.0 s | 28 | 3 / 8 / 11 / 17 | 0 (0) |
+| baseline | 1.0 s | 53 | 27 / 39 / 40 / 42 | 7 (0) |
+| L30 | 1.0 s | 28 | 9 / 18 / 23 / 27 | 0 (0) |
+| baseline | 3.0 s | 53 | 0 / 4 / 20 / 28 | 7 (0) |
+| L30 | 3.0 s | 28 | 0 / 4 / 5 / 11 | 0 (0) |
+
+Checks: the 1-cell bounds equal `lead_switches_<batch>.json` (routed, lb_w) on all 53 baseline switches; no proven bound
+exceeds the real closest approach or the closest stored sampled model trajectory.
+
+**Limits.** (1) Eight safe baseline switches stay unproven at 256 cells (real clearance 0.59 to 2.52 m), and on two
+trial switches the bound levelled off below 0.5 m at 1296 cells: a cell is small at the start but still grows and
+straddles the limits later, and W alone moves trajectories by up to ~2 m in 6 s. (2) The counts depend on the start
+time (table): an earlier start covers more ways of arriving at the switch and proves less. (3) Splitting does not stop
+the growth on long windows. (4) Only the switch property is split; the Follow-lag property G(d_h <= 15) and the
+family and unseen batches are not. (5) As before: proofs hold for the model with W and the logged setpoints.
 
 ## Pursuit lead (lead.py; lead_s = 3.0 vs baseline)
 

@@ -61,7 +61,8 @@ Walks are scored with the occlusion filter (an ideal follower loses sight at lea
 
 ### 5. Reachability (`reach/`, results in `results/reach/`)
 - Grey-box model (known PD hold law replayed from logs, fitted plant: gain about 0.32, drag 0.68/s), zonotope reach sets, empirical disturbance bound and error tube. Proofs hold for the model, not for Webots.
-- Baseline switches: sound sets prove 4 of 53; the empirical tube flags 10 with all 7 real violations caught (`greybox_table.txt`).
+- Baseline switches: sound sets prove 4 of 53 as single sets; the empirical tube flags 10 with all 7 real violations caught (`greybox_table.txt`).
+- Set splitting (`reach/split.py`, `split_table.txt`): the start box cut into up to 256 cells (velocity and model error, x and y), each cell analysed alone, worst cell decides; still sound because the cells cover the box. Proven: 38 of 53 baseline switches and 17 of 28 lead switches, no real violation among them. The count depends on the start time before the switch: 42 / 38 / 28 of 53 for 1 / 2 / 3 s (lead: 27 / 17 / 11 of 28).
 - Lead: model matches logged distance to 0.01 m; G(d_h <= 15) proven in 23% of lead windows vs 3% of baseline windows (`lead_table.txt`, `lead_follow.png`); no lead switch on the original scenes is a real violation.
 - Families (`lead_family_table.txt`): 7% of 671 baseline and 24% of 792 lead windows proven; the tube never misses a real violation; wall approaches below 0.5 m at 30 of 184 baseline and 7 of 94 lead switches (the lead's 7: zigzag 3, narrow 2, U-turn 1, curved 1).
 - Not covered: the unselected and dense sets, the corner-advance flights; runs replay logged setpoints instead of closing the loop with the planner.
@@ -105,6 +106,7 @@ Walks are scored with the occlusion filter (an ideal follower loses sight at lea
 | File | Content |
 |---|---|
 | `results/figures/tracking_runs.png`, `finalreport/figures/tracking_runs.png` | tracking-run figure used in the reports |
+| `results/figures/before_after.png` (`python -m analysis.fig_before_after`) | scene of run 15 flown by the baseline (0.15 m from a wall) and by the 3 s lead (1.52 m, target never hidden), same frame |
 | `results/figures/city_maps.png`, `tracking_moment_3d.png`, `tracking_moment_webots.png` | scene maps and a tracking moment in 3D and in Webots (midterm report figures) |
 | `results/figures/vacuum_*.png` | midterm vacuum-robot study (replication) |
 | `results/figures/reach_zonotope_sets.png` (`python -m reach.fig_sets`) | four snapshots (0-3 s after one baseline switch, run 6 at 52.8 s) of the model's reachable position set (a zonotope, with the disturbance bound) against the building, its 0.5 m danger zone and the drone's real position |

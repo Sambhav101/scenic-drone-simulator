@@ -64,12 +64,12 @@ class Zonotope:
         rad = np.abs(self.G).sum(axis=1)
         return self.c - rad, self.c + rad
 
-    def split(self, i):
-        """Exact split along generator i: Z = Z1 u Z2 with a_i in [-1, 0] and [0, 1]."""
-        g = self.G[:, i] / 2
+    def split(self, i, k=2):
+        """Exact split along generator i into k zonotopes whose coefficient ranges a_i tile [-1, 1]
+        (k = 2: a_i in [-1, 0] and [0, 1]); their union is Z."""
         G = self.G.copy()
-        G[:, i] = g
-        return Zonotope(self.c - g, G), Zonotope(self.c + g, G)
+        G[:, i] = self.G[:, i] / k
+        return tuple(Zonotope(self.c + (2 * j + 1 - k) / k * self.G[:, i], G) for j in range(k))
 
     # ---- over-approximations ----
     def reduce(self, max_order):

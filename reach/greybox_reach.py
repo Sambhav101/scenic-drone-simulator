@@ -92,9 +92,9 @@ class Case:
         return len(self.u)
 
 
-def load_case(r, tau, model, k_sw, walk_time):
-    k0 = k_sw - BEFORE_ROWS
-    n = BEFORE_ROWS + AFTER_ROWS
+def load_case(r, tau, model, k_sw, walk_time, before_rows=BEFORE_ROWS):
+    k0 = k_sw - before_rows
+    n = before_rows + AFTER_ROWS
     if k0 < 2 or k0 + n + 1 >= len(r["t"]):
         return None, "log too short"
     if gb.first_contact(r) <= k0:
@@ -103,7 +103,7 @@ def load_case(r, tau, model, k_sw, walk_time):
     lo = k_sw + min(SHIFTS)
     return Case(r["run"], walk_time, [np.array(footprint_corners(b)) for b in r["boxes"]],
                 gb.rot(gb.start_yaw(r["run"])), gb.state_from_log(r, tau, model, k0), r["u"][idx[:-1]],
-                r["goal"][idx[:-1]], r["mode"][idx[:-1]] == "reacquire", BEFORE_ROWS, r["p"][idx],
+                r["goal"][idx[:-1]], r["mode"][idx[:-1]] == "reacquire", before_rows, r["p"][idx],
                 float(np.nanmin(r["d_o"][lo:idx[-1] + 1])), gb.first_contact(r) - k0,
                 gb.state_from_log(r, tau, model, lo)), None
 
@@ -244,6 +244,28 @@ class Result:
     runtime_s: float
 
 
+def schedules(case, shifts, repair=None, routed=False):
+    """Setpoint schedule per switch-time branch."""
+    return [sw.schedule(case, s, repair, dt=DT, routed=routed) for s in shifts]
+
+
+def zono_bound(model, case, c, G, schedules, first, stop_below=-np.inf):
+    """Sound clearance lower bound (m) of the set (c, G) given at row 0, from row `first` to the end of the
+    window, over every setpoint schedule in `schedules` (they must agree before row `first`).
+    Returns early, with a value below stop_below, once the bound is below stop_below."""
+    for k in range(first):                                                  # shared prefix (Follow, logged waypoints)
+        c, G = step_set(model, case.R, c, G, schedules[0][k])
+    lb = finite_min(np.inf, clearance_lb(c, G, case.feet))
+    for U in schedules:
+        assert np.allclose(U[:first], schedules[0][:first])
+        for k, ck, Gk in reach_branch(model, case, c, G, U, first):
+            if lb < stop_below:
+                return lb
+            if k < case.n:
+                lb = finite_min(lb, clearance_lb(ck, Gk, case.feet))
+    return lb
+
+
 def analyse(model, case, w, repair=None, shifts=SHIFTS, n_samples=N_SAMPLES, seed=0,
             routed=False, zono=True):
     """Zonotope lower bound (skipped if not zono: lb = nan) and closest sampled model trajectory."""
@@ -251,24 +273,13 @@ def analyse(model, case, w, repair=None, shifts=SHIFTS, n_samples=N_SAMPLES, see
     first = case.j_sw + min(shifts)
     rng = np.random.default_rng(seed)
     X0, E = samples(case, w, n_samples, rng)
-    c, G = initial_set(case, w)
-    U0 = sw.schedule(case, 0, repair, dt=DT, routed=routed)
-    for k in range(first if zono else 0):                                   # shared prefix (Follow, logged waypoints)
-        c, G = step_set(model, case.R, c, G, U0[k])
-    lb, wit = np.inf, np.inf
-    for s in shifts:
-        U = sw.schedule(case, s, repair, dt=DT, routed=routed)
-        assert np.allclose(U[:first], U0[:first])
-        if zono:
-            lb = finite_min(lb, clearance_lb(c, G, case.feet))
-        for k, ck, Gk in (reach_branch(model, case, c, G, U, first) if zono else ()):
-            if k < case.n:
-                lb = finite_min(lb, clearance_lb(ck, Gk, case.feet))
+    branches = schedules(case, shifts, repair, routed)
+    lb = zono_bound(model, case, *initial_set(case, w), branches, first) if zono else np.nan
+    wit = np.inf
+    for U in branches:
         P = model.simulate(X0, U, case.R, E)                 # (N+1, n_samples, 2)
         for F in case.feet:
             wit = min(wit, float(sw.points_polygon_distance(P[first:].reshape(-1, 2), F).min()))
-    if not zono:
-        lb = np.nan
     verdict = "PROVEN" if lb >= CLEAR_MIN_M else ("UNSAFE-REACHABLE" if wit < CLEAR_MIN_M else "UNKNOWN")
     return Result(verdict, float(lb), float(wit), time.time() - t0)
 

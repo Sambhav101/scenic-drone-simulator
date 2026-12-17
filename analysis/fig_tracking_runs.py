@@ -23,7 +23,8 @@ RUNS = ((27, "passes", "none"), (15, "slides into a wall", "safety+seen"), (9, "
         (32, "road, passes", "none"))
 
 
-def draw_run(ax, folder, score, story, s):
+def draw_run(ax, folder, score, story, s, title=None):
+    """One flight from above. title replaces the default "run N: story / rho" heading."""
     scene = read_json(folder / "scene.json")
     rows = walking_rows(folder)
     person = np.column_stack([column(rows, "person_x"), column(rows, "person_y")])
@@ -51,9 +52,10 @@ def draw_run(ax, folder, score, story, s):
     ax.set_xlim(centre[0] - half, centre[0] + half)
     ax.set_ylim(centre[1] - half, centre[1] + half)
     failed = score["failed_parts"]
-    plotting.label_axes(ax, "x (east) [m]", None,
-                        f"run {scene['run']}: {story}\nrho = {float(score['robustness']):.2f}"
-                        + ("" if failed == "none" else f" ({failed})"))
+    if title is None:
+        title = (f"run {scene['run']}: {story}\nrho = {float(score['robustness']):.2f}"
+                 + ("" if failed == "none" else f" ({failed})"))
+    plotting.label_axes(ax, "x (east) [m]", None, title)
 
 
 def main():

@@ -185,14 +185,14 @@ def follow_batch(model, batch, tube, n):
 
 # ---------------------------------------------------------------- B: switches
 
-def switch_cases(model, batch):
+def switch_cases(model, batch, before_rows=gr.BEFORE_ROWS):
     cases, skipped = [], []
     with runs_dir(ALL_BATCHES[batch]):
         for run in run_ids():
             r = mf.load_run(run)
             tau = gb.replay(r)
             for k in mf.switch_indices(r["mode"]):
-                c, why = gr.load_case(r, tau, model, k, float(r["walk"][k]))
+                c, why = gr.load_case(r, tau, model, k, float(r["walk"][k]), before_rows)
                 (cases.append(c) if c is not None else skipped.append((run, float(r["walk"][k]), why)))
     return cases, skipped
 
