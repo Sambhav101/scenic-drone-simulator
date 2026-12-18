@@ -24,4 +24,4 @@ baseline_new   53  46    2     0.07 | goal    41:2TP/39FP  26:2TP/24FP  14:2TP/1
                                      | routed  40:2TP/38FP   11:2TP/9FP    7:2TP/5FP    6:2TP/4FP
 L30_new        31  27    0     0.85 | goal    26:0TP/26FP  17:0TP/17FP  10:0TP/10FP  10:0TP/10FP
                                      | routed  25:0TP/25FP  11:0TP/11FP    1:0TP/1FP    0:0TP/0FP
-  baseline row reproduces reach/README.md round 3 if the code is unchanged (53 cases, 7 violations).
+  baseline row reproduces the baseline results in reach/README.md if the code is unchanged (53 cases, 7 violations).

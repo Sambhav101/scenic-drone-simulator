@@ -9,8 +9,8 @@ Model and assumptions (see reach/README.md, "Limits"):
     is given, so the planner's Follow output is treated as a function of time: in Follow u_k is the
     real run's logged waypoint; in Reacquire the baseline holds the fixed goal l logged by the real
     run (goal_x/goal_y). The real baseline routes towards l round corners (its waypoint differs
-    from l by up to 12.4 m inside the check window; round 2 wrongly said ~1.5 m); the analysis uses l
-    itself (round 3 also offers `routed`: the logged Reacquire waypoint).
+    from l by up to 12.4 m inside the check window; an earlier note wrongly said ~1.5 m); the analysis uses l
+    itself (greybox_reach.py also offers `routed`: the logged Reacquire waypoint).
   * Repaired variants act on that schedule during Reacquire only (in Follow u_f = u):
       filter: u_f <- u_f + (dt/tau)(u - u_f), starting from the last Follow setpoint;
       slew:   u_f moves towards u by at most rate*dt per step.
@@ -24,7 +24,7 @@ Model and assumptions (see reach/README.md, "Limits"):
   * Disturbance e (residual of the position row, metres per step), two options:
       'corr': e constant over the window, |e_i| <= w_corr (2 generators for the whole window),
               w_corr = 1.5 x the largest |mean residual| over all 6 s windows of the 40 runs;
-      'ind':  e_k independent per step in |e_i| <= w_half (round 1; 2 generators per step).
+      'ind':  e_k independent per step in |e_i| <= w_half (the first version; 2 generators per step).
   * Diagnostic (not part of the zonotope analysis): an EMPIRICAL ERROR TUBE. Per horizon step,
     the open-loop position error of the model from a real state with the logged setpoints, over
     every window of the 40 runs: 'max' x 1.2 (an empirical bound in the same sense as W) and the
@@ -444,7 +444,7 @@ def main(argv=()):
             for row in csv.DictReader(f):
                 say(f"  {row['run']} closest_building_m {row['closest_building_m']} failed {row['failed_parts']}")
     else:
-        say(f"No Webots filter runs to compare with: {REPAIR_CSV} does not exist.")
+        say(f"No Webots filter runs to compare with: {REPAIR_CSV.relative_to(RESULTS.parent.parent)} does not exist.")
     say(f"Runtime {time.time() - t_start:.0f} s")
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "switch_table.txt").write_text("\n".join(lines) + "\n")

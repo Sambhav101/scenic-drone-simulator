@@ -143,6 +143,11 @@ The scenario, world, protos and C controller source are unchanged. Scenic is dis
 BSD 3-Clause License; its license text is in `vacuum/LICENSE-Scenic`. The Webots-derived files
 (`protos/Create.proto`, the C controller and its Makefiles) keep their own license headers.
 
+## License
+
+The code written for this project is under the MIT License (`LICENSE`). The files copied from Scenic
+and Webots in `vacuum/` keep their own licenses, as described above.
+
 ## Running
 
 Requirements: macOS or Linux, Python 3.11, Webots R2025a, ffmpeg (videos only).

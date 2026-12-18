@@ -55,7 +55,7 @@ from reach.zonotope import Zonotope, polygon_distance
 DT = gb.DT
 CLEAR_MIN_M = sw.CLEAR_MIN_M
 BEFORE_ROWS = 250                                   # initial set 2.0 s before the switch
-AFTER_ROWS = 504                                    # horizon 4.03 s after it (as round 2)
+AFTER_ROWS = 504                                    # horizon 4.03 s after it (as in reach/switches.py)
 SHIFTS = tuple(12 * s for s in range(-3, 4))        # switch-time branches in rows (+-0.288 s)
 HALF0 = np.array([0.02, 0.02, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05])
 MAX_GEN, KEEP_GEN = 90, 60
@@ -370,7 +370,7 @@ def main(argv=()):
     say("Columns: lb = sound zonotope clearance lower bound (m) over switch-0.29 s .. +4.03 s, 7 switch-time branches, "
         "with W / with e = 0; wit = closest of 64 sampled concrete model trajectories with W (an inner estimate, "
         "not a bound); tube = nominal grey-box path - empirical tube (not a proof); in = real path inside the W set.")
-    say("Schedule 'goal': Reacquire setpoint = logged goal (as round 2). 'routed': = logged Reacquire waypoint.")
+    say("Schedule 'goal': Reacquire setpoint = logged goal (as in reach/switches.py). 'routed': = logged Reacquire waypoint.")
     rows = {}
     for kind in ("goal", "routed"):
         routed = kind == "routed"
