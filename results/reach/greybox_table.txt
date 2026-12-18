@@ -3,7 +3,7 @@ Cases: 53 analysable Follow->Reacquire switches; skipped 7: run 0 57.0 s (log to
 Empirical tube (grey-box closed-loop prediction error, max x 1.2, all runs) at +1/+2/+3/+4.32 s: 0.07 / 0.20 / 0.34 / 0.46 m; held-out starts leaving the train tube: 0.00% of 10738
 Soundness check (9 cases x 2 branches, 64 concrete model trajectories each, every row): inside the sets 100.00%
 Columns: lb = sound zonotope clearance lower bound (m) over switch-0.29 s .. +4.03 s, 7 switch-time branches, with W / with e = 0; wit = closest of 64 sampled concrete model trajectories with W (an inner estimate, not a bound); tube = nominal grey-box path - empirical tube (not a proof); in = real path inside the W set.
-Schedule 'goal': Reacquire setpoint = logged goal (as round 2). 'routed': = logged Reacquire waypoint.
+Schedule 'goal': Reacquire setpoint = logged goal (as in reach/switches.py). 'routed': = logged Reacquire waypoint.
 
 == schedule 'goal'
 run  t_sw  real | W: verdict          lb   wit | e=0: verdict        lb |  tube |   in

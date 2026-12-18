@@ -80,5 +80,5 @@ run  t_sw  real | baseline              | filter 0.5 s          | filter 1 s    
  20  16.6  0.18 | UNSAFE 0.00 -4.64 -1.88 | UNSAFE 0.00 -4.95 -1.97 | UNSAFE 0.00 -5.15 -2.05 | UNSAFE 0.00 -5.14 -1.96 | UNSAFE 0.00 -4.96 -1.77 | UNSAFE 0.00 -5.15 -1.96
  25   9.0  0.50 | UNSAFE 0.00 -3.58 -0.47 | UNSAFE 0.00 -3.43 -0.50 | UNSAFE 0.00 -3.29 -0.51 | UNSAFE 0.00 -3.14 -0.50 | UNSAFE 0.00 -3.26 -0.43 | UNSAFE 0.00 -3.47 -0.41
  25  40.9  0.17 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.34 -2.15 | UNSAFE 0.00 -5.34 -2.15
-No Webots filter runs to compare with: /Users/sambhav/projects/scenic-drone-simulator/results/tracking/v1b_filter/robustness.csv does not exist.
+No Webots filter runs to compare with: results/tracking/v1b_filter/robustness.csv does not exist.
 Runtime 47 s

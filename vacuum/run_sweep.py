@@ -93,6 +93,13 @@ def launch_chunk(settings: dict, chunk_config_path: Path, log_prefix: Path, out_
     }
 
 
+def absolute_dirs(config: dict, project_dir: Path):
+    """Relative output_dir / meta_dir in the config are taken relative to the project folder."""
+    for key in ("output_dir", "meta_dir"):
+        if key in config:
+            config[key] = str(project_dir / config[key])    # an absolute value stays as it is
+
+
 def run_sweep(settings: dict, config: dict, log_dir: Path):
     out_dir = Path(config["output_dir"]).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -167,6 +174,7 @@ def main():
     config.setdefault("skip", [])
     # DESIGN CHOICE: make paths absolute. Webots starts each controller in its own folder, so
     # a relative config path handed over in the environment would not be found there.
+    absolute_dirs(config, project_dir)
     run_sweep(settings, config, Path(args.log_dir).resolve())
 
 

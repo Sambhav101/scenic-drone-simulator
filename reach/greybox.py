@@ -26,7 +26,7 @@ these modes soundly.
 
 Disturbance: e is an acceleration residual (world frame). Per-step e is dominated by the 1e-4 m
 log quantisation (/dt^2), so W is defined on means: 'corr' = e constant over the analysis window,
-|e_i| <= (1 + margin) x the largest |6 s window mean of e| (as in round 2).
+|e_i| <= (1 + margin) x the largest |6 s window mean of e| (as for the black-box model).
 
 Run: python -m reach.greybox   (identification, held-out prediction error, W; writes
 results/reach/greybox_model.txt and greybox.npz)
@@ -51,7 +51,7 @@ MAX_TILT = CFG["max_tilt_command"]
 RATE = CFG["tilt_change_per_s"] * DT              # largest change of each tilt command per 8 ms step
 SCALE = np.array([1.0, 50 / 30])                  # roll_push_scale of the follow controller
 HORIZONS_S = (1.0, 2.0, 3.0, 4.3)
-ROUND2_TUBE = (0.20, 1.17, 2.75, 5.34)            # round 2 black-box tube max x 1.2 (switch_table.txt)
+BLACKBOX_TUBE = (0.20, 1.17, 2.75, 5.34)            # black-box tube max x 1.2 (switch_table.txt)
 WINDOW_S, CORR_MARGIN = 6.0, 0.5
 SMOOTH = 12                                       # fit on 96 ms moving means (per-row a is quantisation noise)
 RESULTS = Path(__file__).resolve().parent.parent / "results" / "reach"
@@ -269,7 +269,7 @@ def prediction_errors(model, r, tau, horizons_s=HORIZONS_S, every=12, rows=None)
 
 
 def blackbox_errors(loaded, runs=range(20, 40)):
-    """Round 2's black-box open-loop errors at HORIZONS_S on the same rows as the grey-box
+    """The black-box model's open-loop errors at HORIZONS_S on the same rows as the grey-box
     (rows after the first contact masked out), for a like-for-like comparison."""
     from reach import switches as sw
     bb = mf.load_or_fit()
@@ -339,9 +339,9 @@ def main(argv=()):
                     ("q95", lambda e: np.quantile(e, 0.95, axis=0)), ("median", lambda e: np.median(e, axis=0))):
         say(f"  {name:<9}: {' / '.join(f'{x:.2f}' for x in f(err_te))} m   (train runs: "
             f"{' / '.join(f'{x:.2f}' for x in f(err_tr))})")
-    say(f"  round 2 black-box tube max x 1.2 (all runs, its own data mask): {' / '.join(f'{x:.2f}' for x in ROUND2_TUBE)} m")
+    say(f"  black-box tube max x 1.2 (all runs, its own data mask): {' / '.join(f'{x:.2f}' for x in BLACKBOX_TUBE)} m")
     bb = blackbox_errors(loaded)
-    say(f"  round 2 black-box model on THIS data mask (pre-contact rows; runs 20-39, model fit on all 40): "
+    say(f"  black-box model on THIS data mask (pre-contact rows; runs 20-39, model fit on all 40): "
         f"max x 1.2 {' / '.join(f'{x:.2f}' for x in 1.2 * bb.max(axis=0))}, q95 "
         f"{' / '.join(f'{x:.2f}' for x in np.quantile(bb, 0.95, axis=0))} m ({len(bb)} starts)")
     wm_te = window_mean_max(m_tr, loaded, taus, test)
